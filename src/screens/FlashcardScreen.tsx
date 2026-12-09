@@ -212,13 +212,18 @@ export default function FlashcardScreen() {
   const reviewed = (todaySession?.reviewed || 0) + unsavedCount;
   const correct = (todaySession?.correct || 0) + unsavedCorrect;
 
-  const frontRotateY = flipAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '180deg'],
+  // A flat flip on purpose: the front narrows to nothing, then the back
+  // widens out. Rotating the faces in 3D (rotateY + perspective) made iOS
+  // drop half the screen around the card, showing dark bars over the score
+  // row and grade buttons, even at rest with the hidden face turned 180°.
+  // Scaling X keeps every layer 2D.
+  const frontScaleX = flipAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1, 0, 0],
   });
-  const backRotateY = flipAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['180deg', '360deg'],
+  const backScaleX = flipAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [0, 0, 1],
   });
 
   if ((settingsLoadError && !settingsLoaded) || (weightsLoadError && !weightsLoaded)) return (
@@ -293,7 +298,7 @@ export default function FlashcardScreen() {
               styles.card,
               {
                 backgroundColor: colors.card,
-                transform: [{ perspective: 1000 }, { rotateY: frontRotateY }],
+                transform: [{ scaleX: frontScaleX }],
               },
             ]}
           >
@@ -343,7 +348,7 @@ export default function FlashcardScreen() {
               {
                 backgroundColor: colors.flashcardBack,
                 borderColor: colors.practiceBorder,
-                transform: [{ perspective: 1000 }, { rotateY: backRotateY }],
+                transform: [{ scaleX: backScaleX }],
               },
             ]}
           >
@@ -493,7 +498,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 4,
-    backfaceVisibility: 'hidden',
   },
   frontContent: {
     ...StyleSheet.absoluteFill,
