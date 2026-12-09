@@ -1,9 +1,3 @@
-New: 自動詞・他動詞 pairs! Pick the verb that fits a real sentence, like 開く or 開ける, with 180 pairs from N5 to N1 and a "Why?" that names the deciding phrase.
-
-• 240+ more verbs, for 1,900+ in all
-• Search lists exact spellings, readings and romaji first
-• Each verb's page links to its pair partner
-• A more reliable Tip Jar
-• Already using the app? Turn on Transitivity Pairs in the quiz's Settings
+Fixed: dark bars could cover the score and the Got it / Missed buttons on the Flashcards screen on recent iPhones. Cards now turn with a flat flip, and everything stays visible.
 
 Thanks for studying with ConjuGo!
