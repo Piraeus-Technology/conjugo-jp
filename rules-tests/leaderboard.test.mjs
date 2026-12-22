@@ -33,9 +33,9 @@ const seed = (owner, data, inWeek = week) => env.withSecurityRulesDisabled(conte
   setDoc(doc(context.firestore(), 'weeks', inWeek, 'scores', owner), data));
 const ago = ms => Timestamp.fromMillis(Date.now() - ms);
 
-test('a player writes, reads and deletes their own row', async () => {
+test('a player writes and deletes their own row but cannot read it directly', async () => {
   await assertSucceeds(setDoc(row('ann'), score()));
-  await assertSucceeds(getDoc(row('ann')));
+  await assertFails(getDoc(row('ann')));
   await assertSucceeds(deleteDoc(row('ann')));
 });
 
@@ -57,7 +57,15 @@ test('the board and the count of players ahead can be read, up to 500 rows', asy
   await assertFails(getDocs(query(collection(db(null), 'weeks', week, 'scores'), limit(50))));
 });
 
-test('writes are at least 20 seconds apart, and points may go down', async () => {
+test('past and future boards reject both lists and counts', async () => {
+  for (const offset of [-2, 2]) {
+    const scores = collection(db('ann'), 'weeks', key(monday(offset)), 'scores');
+    await assertFails(getDocs(query(scores, orderBy('points', 'desc'), limit(10))));
+    await assertFails(getCountFromServer(query(scores, where('points', '>', 10), limit(500))));
+  }
+});
+
+test('updates are at least 20 seconds apart, and points may go down', async () => {
   await seed('ann', score({ updatedAt: ago(5000) }));
   await assertFails(setDoc(row('ann'), score({ points: 130 })));
   await seed('ann', score({ updatedAt: ago(25000) }));
@@ -77,7 +85,7 @@ test('a score has exactly the expected fields, in range', async () => {
   await assertFails(setDoc(row('ann'), { points: 120, name: [3, 18, 482] }));
 });
 
-test('only a week that is open somewhere in the world accepts scores', async () => {
+test('closed weeks and invalid week keys reject scores', async () => {
   for (const bad of [
     key(monday(-2)), key(monday(2)), key(new Date(monday().getTime() + DAY)), '2026-02-30', 'now', '2026-1-5',
   ]) await assertFails(setDoc(row('ann', 'ann', bad), score({ points: 10 })), bad);
