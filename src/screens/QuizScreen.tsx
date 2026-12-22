@@ -138,6 +138,12 @@ export default function QuizScreen() {
   const isCorrect = selectedAnswer === view?.correctAnswer;
   const answered = selectedAnswer !== null;
 
+  // Reveal Next once after the answer renders, even if the content height
+  // stays the same. Leave subsequent explanation and manual scrolling alone.
+  useEffect(() => {
+    if (answered) scrollView.current?.scrollToEnd({ animated: false });
+  }, [answered]);
+
   const handleAnswer = (answer: string) => {
     // Synchronous ref guard: `answered` is stale state on a rapid double-tap,
     // which would otherwise record the same question twice.
@@ -270,8 +276,6 @@ export default function QuizScreen() {
       ref={scrollView}
       style={[styles.container, { backgroundColor: colors.bg }]}
       contentContainerStyle={styles.content}
-      // On a short screen the explanation pushes Next below the fold.
-      onContentSizeChange={() => { if (answered) scrollView.current?.scrollToEnd({ animated: true }); }}
     >
       <View>
       <GameStrip

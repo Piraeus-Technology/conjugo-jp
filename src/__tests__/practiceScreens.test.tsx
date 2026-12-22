@@ -285,7 +285,7 @@ it('gives the word a star and the form a right answer in the quiz, and shows the
   expect(screen.getByLabelText(/1 of 20 answers today\. Rank 10-kyū, 10 points$/)).toBeTruthy();
 });
 
-it('brings Next into view after an answer makes the quiz taller, and starts the next question at the top', async () => {
+it('reveals Next without animation on a right answer and returns to the top on Next', async () => {
   const screen = await ready(<QuizScreen />);
   const scroll = screen.UNSAFE_getByType(ScrollView);
   const { scrollToEnd, scrollTo } = scroll.instance;
@@ -293,11 +293,22 @@ it('brings Next into view after an answer makes the quiz taller, and starts the 
   jest.mocked(scrollTo).mockClear();
   fireEvent(scroll, 'contentSizeChange', 375, 600);
   expect(scrollToEnd).not.toHaveBeenCalled();
-  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
-  fireEvent(scroll, 'contentSizeChange', 375, 640);
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
   expect(scrollToEnd).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByLabelText('Next question'));
   expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
+});
+
+it('reveals Next once on a miss and leaves Why? scrolling alone', async () => {
+  const screen = await ready(<QuizScreen />);
+  const scroll = screen.UNSAFE_getByType(ScrollView);
+  const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  expect(end).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByText('Why?'));
+  fireEvent(scroll, 'contentSizeChange', 375, 720);
+  expect(end).toHaveBeenCalledTimes(1);
 });
 
 it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {
