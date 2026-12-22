@@ -94,6 +94,14 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     return [...new Set([...weeks, ...(sent ? [sent.week] : []), weekStartKey(today), weekStartKey(today, 1)])];
   };
 
+  // Persist uncertainty before starting a request that might outlive the app.
+  const invalidate = async (weeks: string[]) => {
+    const { sent } = get();
+    if (!sent || !weeks.includes(sent.week)) return;
+    set({ sent: null, board: null });
+    if (!(await save({ sent: null }))) throw new Error('Could not clear saved score');
+  };
+
   const updateRow = async () => {
     const today = getTodayKey();
     const progress = readGameProgress(today);
@@ -111,7 +119,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const sentPoints = sent?.week === week ? sent.points : 0;
     // The week that just ended stays up for players whose Sunday is not over.
     const oldWeeks = get().weeks.filter(item => item < weekStartKey(today, 1));
-    const canWrite = points !== sentPoints && (points === 0 || Date.now() - lastWriteAt >= MIN_WRITE_GAP_MS);
+    const canWrite = (points !== sentPoints || (points === 0 && get().weeks.includes(week))) && (points === 0 || Date.now() - lastWriteAt >= MIN_WRITE_GAP_MS);
     if (!canWrite && oldWeeks.length === 0) return;
 
     const api = loadApi();
@@ -120,10 +128,12 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     if (!player) return;
 
     if (canWrite && points === 0) {
+      await invalidate([week]);
       await api.deleteScores([week], uid);
-      await save({ sent: null });
+      await save({ weeks: get().weeks.filter(item => item !== week) });
     } else if (canWrite) {
       if (!get().weeks.includes(week) && !(await save({ weeks: [...get().weeks, week] }))) return;
+      await invalidate([week]);
       lastWriteAt = Date.now();
       await api.writeScore(week, uid, player.name, points);
       await save({ sent: { week, points } });
@@ -131,6 +141,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
     for (const oldWeek of oldWeeks) {
       if (!get().weeks.includes(oldWeek)) continue;
+      await invalidate([oldWeek]);
       await api.deleteScores([oldWeek], uid);
       await save({ weeks: get().weeks.filter(item => item !== oldWeek) });
     }
@@ -176,7 +187,9 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         try {
           const api = loadApi();
           const uid = await signIn(api);
-          await api.deleteScores(cleanupWeeks(), uid);
+          const weeks = cleanupWeeks();
+          await invalidate(weeks);
+          await api.deleteScores(weeks, uid);
           if (!(await save(notJoined))) return;
           left = true;
           lastWriteAt = 0;
@@ -193,6 +206,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       await get().loadLeaderboard();
       await queue.enqueue(async () => {
         if (!get().player) return;
+        set({ board: null });
         const change = { resetting: true, weeks: cleanupWeeks(), sent: null };
         if (!(await save(change))) set(change);
       });
@@ -218,7 +232,8 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         try {
           const api = loadApi();
           await signIn(api);
-          const rows = await api.fetchTopRows(week);
+          const rows = (await api.fetchTopRows(week)).filter(row =>
+            row.uid !== get().player?.uid || (get().sent?.week === week && row.points === get().sent?.points));
           const { sent } = get();
           let position: number | null = null;
           if (sent?.week === week) {

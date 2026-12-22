@@ -149,6 +149,21 @@ describe('store', () => {
     expect(server.removePlayer).not.toHaveBeenCalled();
   });
 
+  it('repairs an unconfirmed deletion without new points', async () => {
+    await join();
+    await store().syncScore();
+    server.deleteScores.mockImplementationOnce(async () => {
+      rows.clear();
+      throw new Error('lost response');
+    });
+    expect(await store().leaveLeaderboard()).toBe(false);
+    await store().refreshBoard();
+    expect(store().board?.position).toBeNull();
+    jest.advanceTimersByTime(30000);
+    await store().syncScore();
+    expect(rows.get(`${thisWeek}/me`)?.points).toBe(120);
+  });
+
   it('takes the row down when a reset clears the points', async () => {
     await join();
     await store().syncScore();
