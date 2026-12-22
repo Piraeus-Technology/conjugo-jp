@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import ProgressBar from './ProgressBar';
 import { useGameProgress } from '../hooks/useGameProgress';
 import { RANKS, formatPoints } from '../utils/game';
@@ -17,6 +17,9 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
   onPress: () => void;
 }) {
   const colors = useColors();
+  const { width } = useWindowDimensions();
+  // Borrow from the screen's 24-point gutters on narrow phones.
+  const inset = Math.min(0, Math.max(-spacing.md, (width - 360) / 2));
   const { progress, dailyGoal, loadError } = useGameProgress(todayKey);
   const answers = (progress?.answersToday ?? 0) + unsavedCount;
   const goalMet = answers >= dailyGoal;
@@ -25,7 +28,7 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
 
   return (
     <TouchableOpacity
-      style={[styles.strip, { backgroundColor: colors.card }]}
+      style={[styles.strip, { backgroundColor: colors.card, marginHorizontal: inset }]}
       onPress={onPress}
       activeOpacity={0.7}
       hitSlop={{ top: 4, bottom: 4 }}
@@ -49,7 +52,7 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
             </Text>
           </View>
           <Text {...text} style={[styles.value, { color: colors.primaryText }]}>
-            {rank?.name} <Text style={{ color: colors.textSecondary }}>{formatPoints(progress?.points ?? 0)} pts</Text>
+            {rank?.name} <Text {...text} style={{ color: colors.textSecondary }}>{formatPoints(progress?.points ?? 0)} pts</Text>
           </Text>
         </View>
       )}
@@ -69,5 +72,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   goal: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   bar: { flex: 1, minWidth: 0 },
-  value: { fontSize: fonts.sizes.xs, fontWeight: fonts.weights.semibold },
+  value: { flexShrink: 0, fontSize: fonts.sizes.xs, fontWeight: fonts.weights.semibold },
 });
