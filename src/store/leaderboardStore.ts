@@ -186,27 +186,36 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       return joined;
     },
 
-    leaveLeaderboard: async () => {
-      let left = false;
-      await queue.enqueue(async () => {
-        if (!get().player) return;
+    leaveLeaderboard: () => new Promise<boolean>(resolve => {
+      let expired = false;
+      const timer = setTimeout(() => {
+        expired = true;
+        resolve(false);
+      }, 30000);
+      void queue.enqueue(async () => {
+        if (expired || !get().player) return;
         try {
           const api = loadApi();
           const uid = await signIn(api);
           const weeks = cleanupWeeks();
+          if (expired) return;
           await invalidate(weeks);
+          if (expired) return;
           await api.deleteScores(weeks, uid);
-          if (!(await save(notJoined))) return;
-          left = true;
+          if (expired || !(await save(notJoined))) return;
+          // Keep account cleanup serialized with Join, outside the UI wait.
+          resolve(true);
           lastWriteAt = -Infinity;
           set({ board: null, boardError: false, scoreError: false });
           await api.removePlayer();
         } catch (e) {
           console.warn('Failed to leave the leaderboard:', e);
         }
+      }).finally(() => {
+        clearTimeout(timer);
+        resolve(false);
       });
-      return left;
-    },
+    }),
 
     resetScores: async () => {
       await get().loadLeaderboard();
@@ -233,27 +242,34 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     },
 
     refreshBoard: async () => {
-      if (!get().player) return;
-      await queue.enqueue(async () => {
-        if (!get().player) return;
-        const week = weekStartKey(getTodayKey());
+      const { player, sent } = get();
+      if (!isLeaderboardConfigured || !player) return;
+      const week = weekStartKey(getTodayKey());
+      const current = () => get().player === player && get().sent === sent && weekStartKey(getTodayKey()) === week;
+      const read = async () => {
         try {
           const api = loadApi();
-          await signIn(api);
+          if (await api.currentUid() !== player.uid) {
+            await queue.enqueue(async () => {
+              if (current()) await signIn(api);
+            });
+            return;
+          }
           const rows = (await api.fetchTopRows(week)).filter(row =>
             row.uid !== get().player?.uid || (get().sent?.week === week && row.points === get().sent?.points));
-          const { sent } = get();
+          if (!current()) return;
           let position: number | null = null;
           if (sent?.week === week) {
             position = boardPosition(rows, sent.points);
             if (position > BOARD_SIZE) position = await api.countPlayersAhead(week, sent.points) + 1;
           }
-          set({ board: { week, rows, position }, boardError: false });
+          if (current()) set({ board: { week, rows, position }, boardError: false });
         } catch (e) {
           console.warn('Failed to load the leaderboard:', e);
-          set({ boardError: true });
+          if (current()) set({ boardError: true });
         }
-      });
+      };
+      await read();
     },
   };
 });

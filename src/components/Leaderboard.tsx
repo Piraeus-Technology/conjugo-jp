@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { isLeaderboardConfigured } from '../lib/firebaseConfig';
@@ -13,7 +13,7 @@ const SHORT_BOARD = 10;
 const RETRY_MS = 30000;
 
 /** This week's leaderboard. Contacts the server only for a player who joined. */
-export default function Leaderboard({ weekPoints, today }: { weekPoints: number; today: string }) {
+export default function Leaderboard({ weekPoints, today }: { weekPoints: number | null; today: string }) {
   const colors = useColors();
   const focused = useIsFocused();
   const {
@@ -28,13 +28,20 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
   const failed = boardError || scoreError;
   const joined = player !== null;
   const week = weekStartKey(today);
-  const points = boardPoints(weekPoints, today);
+  const points = boardPoints(weekPoints ?? 0, today);
   const upToDate = points === (sent?.week === week ? sent.points : 0);
 
+  const updating = useRef(false);
   const update = useCallback(async () => {
-    await syncScore();
-    await refreshBoard();
-  }, [syncScore, refreshBoard]);
+    if (updating.current || weekPoints === null) return;
+    updating.current = true;
+    try {
+      await syncScore();
+      await refreshBoard();
+    } finally {
+      updating.current = false;
+    }
+  }, [syncScore, refreshBoard, weekPoints]);
 
   useEffect(() => { void loadLeaderboard(); }, [loadLeaderboard]);
   useEffect(() => {
@@ -47,7 +54,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
     return () => clearInterval(timer);
   }, [focused, joined, upToDate, scoreError, update]);
 
-  if (!isLeaderboardConfigured || !loaded) return null;
+  if (!isLeaderboardConfigured || !loaded || (weekPoints === null && !joined && !lostId)) return null;
 
   const join = async () => {
     setBusy(true);
@@ -129,6 +136,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
       </>
     );
 
+    if (weekPoints === null) return button('Leave the leaderboard', confirmLeave);
     const current = board?.week === week ? board : null;
     const visible = current?.rows.slice(0, showAll ? undefined : SHORT_BOARD) ?? [];
     const ownRowVisible = visible.some(row => row.uid === player.uid);

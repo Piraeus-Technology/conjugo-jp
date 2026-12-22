@@ -74,7 +74,7 @@ export default function ProgressScreen() {
     .sort((a, b) => a.accuracy - b.accuracy), [forms]);
 
   if (loadError || (masteryLoadError && !masteryLoaded)) return (
-    <View style={[styles.container, styles.status, { backgroundColor: colors.bg }]}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.status}>
       <Text style={[styles.statusText, { color: colors.textMuted }]}>Could not load your progress.</Text>
       <TouchableOpacity
         style={[styles.retryButton, { backgroundColor: colors.primary }]}
@@ -87,13 +87,15 @@ export default function ProgressScreen() {
       >
         <Text style={styles.retryButtonText}>Retry</Text>
       </TouchableOpacity>
-    </View>
+      <Leaderboard weekPoints={null} today={today} />
+    </ScrollView>
   );
 
   if (!progress || !masteryLoaded) return (
-    <View style={[styles.container, styles.status, { backgroundColor: colors.bg }]}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.status}>
       <Text style={[styles.statusText, { color: colors.textMuted }]}>Loading progress…</Text>
-    </View>
+      <Leaderboard weekPoints={null} today={today} />
+    </ScrollView>
   );
 
   const rank = RANKS[progress.rankIndex];
@@ -213,7 +215,7 @@ export default function ProgressScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  status: { alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  status: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   statusText: { fontSize: fonts.sizes.md, textAlign: 'center' },
   retryButton: {
     minHeight: 44,

@@ -108,13 +108,13 @@ export async function countPlayersAhead(week: string, points: number): Promise<n
 
 /** Forget the random ID, here and on the server. */
 export async function removePlayer(): Promise<void> {
-  await auth.authStateReady();
+  await withTimeout(auth.authStateReady());
   if (!auth.currentUser) return;
   try {
     await withTimeout(deleteUser(auth.currentUser));
   } catch {
-    // The server refuses this for an older sign-in. Nothing is stored under the
-    // ID by now, so dropping it from this phone is enough.
-    await signOut(auth);
+    // An old login or a lost connection can prevent account deletion.
+    // The rows are already gone, so forget the login locally.
+    await withTimeout(signOut(auth));
   }
 }
