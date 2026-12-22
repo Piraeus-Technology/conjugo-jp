@@ -17,7 +17,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
   const colors = useColors();
   const focused = useIsFocused();
   const {
-    player, sent, loaded, lostId, board, boardError,
+    player, sent, loaded, lostId, board, boardError, scoreError,
     loadLeaderboard, joinLeaderboard, leaveLeaderboard, syncScore, refreshBoard,
   } = useLeaderboardStore();
   const [name, setName] = useState(() => randomNickname());
@@ -25,6 +25,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
   const [joinFailed, setJoinFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  const failed = boardError || scoreError;
   const joined = player !== null;
   const week = weekStartKey(today);
   const points = boardPoints(weekPoints, today);
@@ -41,10 +42,10 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
   }, [focused, joined, week, update]);
   // Points earned right after an update have to wait for the next one.
   useEffect(() => {
-    if (!focused || !joined || upToDate) return;
-    const timer = setTimeout(() => { void update(); }, RETRY_MS);
-    return () => clearTimeout(timer);
-  }, [focused, joined, upToDate, update]);
+    if (!focused || !joined || (upToDate && !scoreError)) return;
+    const timer = setInterval(() => { void update(); }, RETRY_MS);
+    return () => clearInterval(timer);
+  }, [focused, joined, upToDate, scoreError, update]);
 
   if (!isLeaderboardConfigured || !loaded) return null;
 
@@ -133,7 +134,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
     const ownRowVisible = visible.some(row => row.uid === player.uid);
     return (
       <>
-        {boardError && (
+        {failed && (
           <>
             <Text style={[styles.note, { color: colors.textSecondary }]} accessibilityLiveRegion="polite">
               Could not reach the leaderboard. Check your internet connection and the date on this phone. Your
@@ -142,10 +143,10 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
             {button('Try again', () => { void update(); })}
           </>
         )}
-        {!current && !boardError && (
+        {!current && !failed && (
           <Text style={[styles.note, { color: colors.textMuted }]}>Loading the leaderboard…</Text>
         )}
-        {current?.rows.length === 0 && (
+        {!failed && current?.rows.length === 0 && (
           <Text style={[styles.note, { color: colors.textSecondary }]}>Nobody has points yet this week.</Text>
         )}
         {current && visible.map(row => renderRow(

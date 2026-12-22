@@ -31,6 +31,7 @@ interface LeaderboardStore extends LeaderboardSnapshot {
   lostId: boolean;
   board: Board | null;
   boardError: boolean;
+  scoreError: boolean;
   loadLeaderboard: () => Promise<void>;
   joinLeaderboard: (name: Nickname) => Promise<boolean>;
   leaveLeaderboard: () => Promise<boolean>;
@@ -41,12 +42,12 @@ interface LeaderboardStore extends LeaderboardSnapshot {
 }
 
 const STORAGE_KEY = 'leaderboard';
-// firestore.rules refuses a second write within 20 seconds.
+// firestore.rules refuses an update within 20 seconds.
 const MIN_WRITE_GAP_MS = 30000;
 const notJoined: LeaderboardSnapshot = { player: null, weeks: [], sent: null, resetting: undefined };
 
 const queue = createStoreQueue();
-let lastWriteAt = 0;
+let lastWriteAt = -Infinity;
 
 // Loaded on first use, so Firebase never starts for a player who has not joined.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -84,8 +85,8 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const uid = await api.currentUid();
     if (player && uid === player.uid) return uid;
     if (player && get().player === player) {
-      set({ ...notJoined, lostId: true, board: null, boardError: false });
-      lastWriteAt = 0;
+      set({ ...notJoined, lostId: true, board: null, boardError: false, scoreError: false });
+      lastWriteAt = -Infinity;
       await save(notJoined);
     }
     throw new Error('Leaderboard ID lost');
@@ -113,7 +114,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const uid = await signIn(api);
     if (get().resetting) {
       await api.deleteScores(get().weeks, uid);
-      if (!(await save({ resetting: undefined, weeks: [], sent: null }))) return;
+      if (!(await save({ resetting: undefined, weeks: [], sent: null }))) throw new Error('Could not finish reset');
     }
     if (!progress) return;
     const week = weekStartKey(today);
@@ -122,7 +123,8 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const sentPoints = sent?.week === week ? sent.points : 0;
     // The week that just ended stays up for players whose Sunday is not over.
     const oldWeeks = get().weeks.filter(item => item < weekStartKey(today, 1));
-    const canWrite = (points !== sentPoints || (points === 0 && get().weeks.includes(week))) && (points === 0 || Date.now() - lastWriteAt >= MIN_WRITE_GAP_MS);
+    const changed = points !== sentPoints || (points === 0 && get().weeks.includes(week));
+    const canWrite = changed && (points === 0 || performance.now() - lastWriteAt >= MIN_WRITE_GAP_MS);
     if (!canWrite && oldWeeks.length === 0) return;
 
     const { player } = get();
@@ -133,11 +135,11 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       await api.deleteScores([week], uid);
       await save({ weeks: get().weeks.filter(item => item !== week) });
     } else if (canWrite) {
-      if (!get().weeks.includes(week) && !(await save({ weeks: [...get().weeks, week] }))) return;
+      if (!get().weeks.includes(week) && !(await save({ weeks: [...get().weeks, week] }))) throw new Error('Could not save week');
       await invalidate([week]);
-      lastWriteAt = Date.now();
       await api.writeScore(week, uid, player.name, points);
-      await save({ sent: { week, points } });
+      lastWriteAt = performance.now();
+      if (!(await save({ sent: { week, points } }))) throw new Error('Could not save confirmed points');
     }
 
     for (const oldWeek of oldWeeks) {
@@ -154,6 +156,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     lostId: false,
     board: null,
     boardError: false,
+    scoreError: false,
 
     loadLeaderboard: async () => {
       if (get().loaded) return;
@@ -174,7 +177,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         if (!get().loaded || get().player) return;
         try {
           const uid = await loadApi().signIn();
-          set({ lostId: false, boardError: false });
+          set({ lostId: false, boardError: false, scoreError: false });
           joined = await save({ player: { uid, name }, weeks: [], sent: null });
         } catch (e) {
           console.warn('Failed to join the leaderboard:', e);
@@ -195,8 +198,8 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
           await api.deleteScores(weeks, uid);
           if (!(await save(notJoined))) return;
           left = true;
-          lastWriteAt = 0;
-          set({ board: null, boardError: false });
+          lastWriteAt = -Infinity;
+          set({ board: null, boardError: false, scoreError: false });
           await api.removePlayer();
         } catch (e) {
           console.warn('Failed to leave the leaderboard:', e);
@@ -221,7 +224,9 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       await queue.enqueue(async () => {
         try {
           await updateRow();
+          set({ scoreError: false });
         } catch (e) {
+          if (get().player) set({ scoreError: true });
           console.warn('Failed to update the leaderboard:', e);
         }
       });
@@ -255,6 +260,6 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
 export function __resetLeaderboardStoreForTests() {
   queue.reset();
-  lastWriteAt = 0;
-  useLeaderboardStore.setState({ ...notJoined, lostId: false, loaded: false, board: null, boardError: false });
+  lastWriteAt = -Infinity;
+  useLeaderboardStore.setState({ ...notJoined, lostId: false, loaded: false, board: null, boardError: false, scoreError: false });
 }

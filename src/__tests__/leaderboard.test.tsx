@@ -198,6 +198,7 @@ describe('store', () => {
     await store().syncScore();
     for (const [date, week] of [['2026-12-29', '2026-12-28'], ['2027-01-05', '2027-01-04']]) {
       const [year, month, day] = date.split('-').map(Number);
+      jest.advanceTimersByTime(30000);
       jest.setSystemTime(new Date(year, month - 1, day, 12));
       practice({ [date]: 3 });
       await store().syncScore();
@@ -267,6 +268,16 @@ describe('board', () => {
     fireEvent.press(screen.getByText('Show the top 21'));
     expect(screen.getByLabelText('11. Bright Bear 110, 990 points')).toBeTruthy();
     expect(screen.getAllByLabelText(/, you,/)).toHaveLength(1);
+  });
+
+  it('keeps a write error after reading and retries while open', async () => {
+    await join();
+    server.writeScore.mockRejectedValueOnce(new Error('offline'));
+    const screen = show();
+    expect(await screen.findByText('Try again')).toBeTruthy();
+    await act(async () => { jest.advanceTimersByTime(30000); });
+    expect(await screen.findByLabelText(/you, 120 points/)).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
   });
 
   it('offers another try when the server cannot be reached', async () => {
