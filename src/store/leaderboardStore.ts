@@ -1,0 +1,216 @@
+import { create } from 'zustand';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readGameProgress } from '../hooks/useGameProgress';
+import { isLeaderboardConfigured } from '../lib/firebaseConfig';
+import { getTodayKey } from '../utils/dayKey';
+import { weekStartKey } from '../utils/game';
+import { BOARD_SIZE, boardPoints, boardPosition, type BoardRow } from '../utils/leaderboard';
+import { isNickname, type Nickname } from '../utils/nickname';
+import { safeSetItem } from '../utils/safeStorage';
+import { createStoreQueue } from '../utils/storeQueue';
+
+interface LeaderboardSnapshot {
+  /** Null for a player who has not joined. */
+  player: { uid: string; name: Nickname } | null;
+  /** Weeks that may hold a row of this player's. Saved before a row is written, so leaving can always find it. */
+  weeks: string[];
+  /** What the board last accepted. */
+  sent: { week: string; points: number } | null;
+}
+
+export interface Board {
+  week: string;
+  rows: BoardRow[];
+  /** Null while the player has no points on the board. */
+  position: number | null;
+}
+
+interface LeaderboardStore extends LeaderboardSnapshot {
+  loaded: boolean;
+  board: Board | null;
+  boardError: boolean;
+  loadLeaderboard: () => Promise<void>;
+  joinLeaderboard: (name: Nickname) => Promise<boolean>;
+  leaveLeaderboard: () => Promise<boolean>;
+  /** Bring the player's row up to date. Safe to call at any time. */
+  syncScore: () => Promise<void>;
+  refreshBoard: () => Promise<void>;
+}
+
+const STORAGE_KEY = 'leaderboard';
+// firestore.rules refuses a second write within 20 seconds.
+const MIN_WRITE_GAP_MS = 30000;
+const notJoined: LeaderboardSnapshot = { player: null, weeks: [], sent: null };
+
+const queue = createStoreQueue();
+let lastWriteAt = 0;
+
+// Loaded on first use, so Firebase never starts for a player who has not joined.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const loadApi = () => require('../lib/leaderboardApi') as typeof import('../lib/leaderboardApi');
+
+function parseStoredLeaderboard(stored: string): LeaderboardSnapshot {
+  let parsed;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    return notJoined;
+  }
+  const { player, weeks, sent } = parsed ?? {};
+  if (typeof player?.uid !== 'string' || !isNickname(player.name)) return notJoined;
+  return {
+    player: { uid: player.uid, name: player.name },
+    weeks: Array.isArray(weeks) ? weeks.filter(week => typeof week === 'string') : [],
+    sent: typeof sent?.week === 'string' && Number.isInteger(sent.points)
+      ? { week: sent.week, points: sent.points }
+      : null,
+  };
+}
+
+export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
+  const save = async (change: Partial<LeaderboardSnapshot>): Promise<boolean> => {
+    const { player, weeks, sent } = { ...get(), ...change };
+    if (!(await safeSetItem(STORAGE_KEY, JSON.stringify({ player, weeks, sent })))) return false;
+    set(change);
+    return true;
+  };
+
+  /** Sign in, and start over if the phone lost its old ID: only that ID could touch the old rows. */
+  const signIn = async (api: ReturnType<typeof loadApi>): Promise<string> => {
+    const uid = await api.signIn();
+    const { player } = get();
+    if (player && player.uid !== uid && !(await save({ player: { ...player, uid }, weeks: [], sent: null }))) {
+      throw new Error('Could not save the new leaderboard ID');
+    }
+    return uid;
+  };
+
+  const updateRow = async () => {
+    const today = getTodayKey();
+    const progress = readGameProgress(today);
+    if (!get().player || !progress) return;
+    const week = weekStartKey(today);
+    const points = boardPoints(progress.weekPoints, today);
+    const { sent } = get();
+    const sentPoints = sent?.week === week ? sent.points : 0;
+    // The week that just ended stays up for players whose Sunday is not over.
+    const oldWeeks = get().weeks.filter(item => item < weekStartKey(today, 1));
+    const canWrite = points !== sentPoints && (points === 0 || Date.now() - lastWriteAt >= MIN_WRITE_GAP_MS);
+    if (!canWrite && oldWeeks.length === 0) return;
+
+    const api = loadApi();
+    const uid = await signIn(api);
+    const { player } = get();
+    if (!player) return;
+
+    if (canWrite && points === 0) {
+      await api.deleteScore(week, uid);
+      await save({ sent: null });
+    } else if (canWrite) {
+      if (!get().weeks.includes(week) && !(await save({ weeks: [...get().weeks, week] }))) return;
+      lastWriteAt = Date.now();
+      await api.writeScore(week, uid, player.name, points);
+      await save({ sent: { week, points } });
+    }
+
+    for (const oldWeek of oldWeeks) {
+      if (!get().weeks.includes(oldWeek)) continue;
+      await api.deleteScore(oldWeek, uid);
+      await save({ weeks: get().weeks.filter(item => item !== oldWeek) });
+    }
+  };
+
+  return {
+    ...notJoined,
+    loaded: false,
+    board: null,
+    boardError: false,
+
+    loadLeaderboard: async () => {
+      if (get().loaded) return;
+      return queue.runLoad(async () => {
+        if (get().loaded) return;
+        try {
+          const stored = await AsyncStorage.getItem(STORAGE_KEY);
+          set({ ...(stored === null ? notJoined : parseStoredLeaderboard(stored)), loaded: true });
+        } catch (e) {
+          console.warn('Failed to load leaderboard:', e);
+        }
+      });
+    },
+
+    joinLeaderboard: async (name) => {
+      let joined = false;
+      await queue.enqueue(async () => {
+        if (!get().loaded || get().player) return;
+        try {
+          const uid = await loadApi().signIn();
+          joined = await save({ player: { uid, name }, weeks: [], sent: null });
+        } catch (e) {
+          console.warn('Failed to join the leaderboard:', e);
+        }
+      });
+      return joined;
+    },
+
+    leaveLeaderboard: async () => {
+      let left = false;
+      await queue.enqueue(async () => {
+        if (!get().player) return;
+        try {
+          const api = loadApi();
+          const uid = await signIn(api);
+          for (const week of get().weeks) await api.deleteScore(week, uid);
+          if (!(await save(notJoined))) return;
+          left = true;
+          lastWriteAt = 0;
+          set({ board: null, boardError: false });
+          await api.removePlayer();
+        } catch (e) {
+          console.warn('Failed to leave the leaderboard:', e);
+        }
+      });
+      return left;
+    },
+
+    syncScore: async () => {
+      if (!isLeaderboardConfigured || !get().player) return;
+      await queue.enqueue(async () => {
+        try {
+          await updateRow();
+        } catch (e) {
+          console.warn('Failed to update the leaderboard:', e);
+        }
+      });
+    },
+
+    refreshBoard: async () => {
+      if (!get().player) return;
+      await queue.enqueue(async () => {
+        if (!get().player) return;
+        const week = weekStartKey(getTodayKey());
+        try {
+          const api = loadApi();
+          await signIn(api);
+          const rows = await api.fetchTopRows(week);
+          const { sent } = get();
+          let position: number | null = null;
+          if (sent?.week === week) {
+            position = boardPosition(rows, sent.points);
+            if (position > BOARD_SIZE) position = await api.countPlayersAhead(week, sent.points) + 1;
+          }
+          set({ board: { week, rows, position }, boardError: false });
+        } catch (e) {
+          console.warn('Failed to load the leaderboard:', e);
+          set({ boardError: true });
+        }
+      });
+    },
+  };
+});
+
+export function __resetLeaderboardStoreForTests() {
+  queue.reset();
+  lastWriteAt = 0;
+  useLeaderboardStore.setState({ ...notJoined, loaded: false, board: null, boardError: false });
+}

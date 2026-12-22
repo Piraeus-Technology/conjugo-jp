@@ -26,6 +26,7 @@ import { useThemeStore } from './src/store/themeStore';
 import { usePracticeSettingsStore } from './src/store/practiceSettingsStore';
 import { useGameStore } from './src/store/gameStore';
 import { useMasteryStore } from './src/store/masteryStore';
+import { useLeaderboardSync } from './src/hooks/useLeaderboardSync';
 import { useColors, fonts } from './src/utils/theme';
 import { TipJarProvider } from './src/utils/tipJar';
 import type {
@@ -173,6 +174,7 @@ export default function App() {
   const systemScheme = useColorScheme();
   const colors = useColors();
   const [preferencesReady, setPreferencesReady] = useState(false);
+  const syncLeaderboard = useLeaderboardSync();
 
   useLayoutEffect(() => {
     syncSystemTheme(systemScheme === 'dark');
@@ -213,7 +215,7 @@ export default function App() {
       <AppErrorBoundary>
       {Platform.OS !== 'ios' && <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />}
       <TipJarProvider>
-      <NavigationContainer theme={navTheme}>
+      <NavigationContainer theme={navTheme} onStateChange={syncLeaderboard}>
         <Tab.Navigator
           id="MainTabs"
           screenOptions={{

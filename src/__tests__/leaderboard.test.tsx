@@ -1,0 +1,246 @@
+import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { readFileSync } from 'node:fs';
+import Leaderboard from '../components/Leaderboard';
+import * as api from '../lib/leaderboardApi';
+import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
+import { useFlashcardStatsStore } from '../store/flashcardStatsStore';
+import { __resetLeaderboardStoreForTests, useLeaderboardStore } from '../store/leaderboardStore';
+import { useQuizStore } from '../store/quizStore';
+import { useSessionStore } from '../store/sessionStore';
+import { boardPoints, boardPosition, type BoardRow } from '../utils/leaderboard';
+import {
+  NAME_ADJECTIVES, NAME_ANIMALS, formatNickname, isNickname, randomNickname, type Nickname,
+} from '../utils/nickname';
+
+jest.mock(
+  '@react-native-async-storage/async-storage',
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true }));
+jest.mock('../lib/firebaseConfig', () => ({ isLeaderboardConfigured: true }));
+jest.mock('../lib/leaderboardApi', () => ({
+  signIn: jest.fn(), writeScore: jest.fn(), deleteScore: jest.fn(),
+  fetchTopRows: jest.fn(), countPlayersAhead: jest.fn(), removePlayer: jest.fn(),
+}));
+
+const server = jest.mocked(api);
+const me: Nickname = [30, 18, 482]; // Swift Otter 482
+const thisWeek = '2026-12-21';
+const store = () => useLeaderboardStore.getState();
+const saved = async () => JSON.parse((await AsyncStorage.getItem('leaderboard')) ?? 'null');
+let rows: Map<string, BoardRow>; // keyed `week/uid`
+
+/** Right quiz answers per day. */
+function practice(days: Record<string, number>) {
+  useQuizStore.setState({ loaded: true });
+  useFlashcardStatsStore.setState({ loaded: true });
+  useFlashcardSessionStore.setState({ sessions: [], loaded: true });
+  useSessionStore.setState({
+    sessions: Object.entries(days).map(([day, correct]) => ({ day, total: correct, correct, streak: 0 })), loaded: true,
+  });
+}
+
+async function join() {
+  await store().loadLeaderboard();
+  expect(await store().joinLeaderboard(me)).toBe(true);
+}
+
+beforeEach(async () => {
+  jest.useFakeTimers({ now: new Date(2026, 11, 22, 12), doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await AsyncStorage.clear();
+  __resetLeaderboardStoreForTests();
+  rows = new Map();
+  server.signIn.mockReset().mockResolvedValue('me');
+  server.writeScore.mockReset().mockImplementation(async (week, uid, name, points) => {
+    rows.set(`${week}/${uid}`, { uid, name, points });
+  });
+  server.deleteScore.mockReset().mockImplementation(async (week, uid) => { rows.delete(`${week}/${uid}`); });
+  server.fetchTopRows.mockReset().mockImplementation(async week => [...rows]
+    .filter(([key]) => key.startsWith(week)).map(([, row]) => row).sort((a, b) => b.points - a.points).slice(0, 50));
+  server.countPlayersAhead.mockReset().mockResolvedValue(0);
+  server.removePlayer.mockReset().mockResolvedValue(undefined);
+  practice({ '2026-12-21': 5, '2026-12-22': 7, '2026-12-20': 90 });
+});
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+describe('names', () => {
+  it('stay inside the lists, which the server rules count too', () => {
+    expect(isNickname(randomNickname(() => 0))).toBe(true);
+    expect(randomNickname(() => 0.999999)).toEqual([NAME_ADJECTIVES.length - 1, NAME_ANIMALS.length - 1, 999]);
+    expect(formatNickname(me)).toBe('Swift Otter 482');
+    expect(formatNickname([400, 400, 123])).toBe('New Learner 123');
+    const rules = readFileSync('firestore.rules', 'utf8');
+    expect(rules).toContain(`data.name[0] < ${NAME_ADJECTIVES.length}`);
+    expect(rules).toContain(`data.name[1] < ${NAME_ANIMALS.length}`);
+  });
+});
+
+describe('points', () => {
+  it('stop where the server rules do', () => {
+    expect(boardPoints(1234, '2026-12-21')).toBe(1234);
+    expect(boardPoints(99999, '2026-12-21')).toBe(15000);
+    expect(boardPoints(99999, '2026-12-22')).toBe(30000);
+    expect(boardPoints(999999, '2026-12-27')).toBe(100000);
+  });
+
+  it('share a position when they are equal', () => {
+    const board = [300, 200, 200, 100].map((points, index) => ({ uid: `${index}`, name: me, points }));
+    expect(board.map(row => boardPosition(board, row.points))).toEqual([1, 2, 2, 4]);
+  });
+});
+
+describe('store', () => {
+  it('contacts nobody before the player joins', async () => {
+    await store().loadLeaderboard();
+    await store().syncScore();
+    await store().refreshBoard();
+    expect(server.signIn).not.toHaveBeenCalled();
+  });
+
+  it('sends this week only, and only when the points changed', async () => {
+    await join();
+    await store().syncScore();
+    expect(server.writeScore).toHaveBeenCalledWith(thisWeek, 'me', me, 120);
+    jest.advanceTimersByTime(60000);
+    await store().syncScore();
+    expect(server.writeScore).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits 30 seconds between writes', async () => {
+    await join();
+    await store().syncScore();
+    practice({ '2026-12-22': 20 });
+    await store().syncScore();
+    expect(server.writeScore).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(30000);
+    await store().syncScore();
+    expect(server.writeScore).toHaveBeenLastCalledWith(thisWeek, 'me', me, 200);
+  });
+
+  it('remembers the week before writing, so a row can never be left behind', async () => {
+    await join();
+    server.writeScore.mockImplementation(async (week, uid, name, points) => {
+      rows.set(`${week}/${uid}`, { uid, name, points });
+      throw new Error('the answer was lost');
+    });
+    await store().syncScore();
+    __resetLeaderboardStoreForTests();
+    await store().loadLeaderboard();
+    expect(await store().leaveLeaderboard()).toBe(true);
+    expect(rows.size).toBe(0);
+    expect(server.removePlayer).toHaveBeenCalledTimes(1);
+    expect(await saved()).toEqual({ player: null, weeks: [], sent: null });
+  });
+
+  it('stays joined when leaving fails, because the row is still there', async () => {
+    await join();
+    await store().syncScore();
+    server.deleteScore.mockRejectedValue(new Error('offline'));
+    expect(await store().leaveLeaderboard()).toBe(false);
+    expect(store().player).not.toBeNull();
+    expect(server.removePlayer).not.toHaveBeenCalled();
+  });
+
+  it('takes the row down when a reset clears the points', async () => {
+    await join();
+    await store().syncScore();
+    practice({});
+    await store().syncScore();
+    expect(rows.size).toBe(0);
+  });
+
+  it('keeps the week that just ended and deletes older ones', async () => {
+    await join();
+    await store().syncScore();
+    for (const [date, week] of [['2026-12-29', '2026-12-28'], ['2027-01-05', '2027-01-04']]) {
+      const [year, month, day] = date.split('-').map(Number);
+      jest.setSystemTime(new Date(year, month - 1, day, 12));
+      practice({ [date]: 3 });
+      await store().syncScore();
+      expect(rows.has(`${week}/me`)).toBe(true);
+    }
+    expect([...rows.keys()].sort()).toEqual(['2026-12-28/me', '2027-01-04/me']);
+  });
+
+  it('starts over under a new ID when the phone lost the old one', async () => {
+    await join();
+    await store().syncScore();
+    server.signIn.mockResolvedValue('me-again');
+    await store().refreshBoard();
+    expect(store().board?.position).toBeNull();
+    jest.advanceTimersByTime(30000);
+    await store().syncScore();
+    expect(rows.get(`${thisWeek}/me-again`)?.points).toBe(120);
+    expect(await saved()).toMatchObject({ player: { uid: 'me-again', name: me }, weeks: [thisWeek] });
+  });
+
+  it('counts players ahead only for a player outside the top 50', async () => {
+    await join();
+    await store().syncScore();
+    await store().refreshBoard();
+    expect(store().board?.position).toBe(1);
+    expect(server.countPlayersAhead).not.toHaveBeenCalled();
+    for (let i = 0; i < 60; i++) rows.set(`${thisWeek}/p${i}`, { uid: `p${i}`, name: me, points: 500 + i });
+    server.countPlayersAhead.mockResolvedValue(60);
+    await store().refreshBoard();
+    expect(store().board?.position).toBe(61);
+  });
+});
+
+describe('board', () => {
+  const show = () => render(<Leaderboard weekPoints={120} today="2026-12-22" />);
+
+  it('says what joining sends, joins under the name shown, and leaves', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    rows.set(`${thisWeek}/a`, { uid: 'a', name: [0, 0, 100], points: 900 });
+    const screen = show();
+    await screen.findByText(/Joining sends this name, your points for the week and a random ID/);
+    fireEvent.press(screen.getByText('Pick another name'));
+    await act(async () => fireEvent.press(screen.getByText('Join the leaderboard')));
+    const name = formatNickname(store().player!.name);
+    expect(await screen.findByLabelText('1. Brave Badger 100, 900 points')).toBeTruthy();
+    expect(screen.getByLabelText(`2. ${name}, you, 120 points`)).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Leave the leaderboard'));
+    await act(async () => { await alert.mock.calls[0][2]?.[1].onPress?.(); });
+    expect(await screen.findByText('Join the leaderboard')).toBeTruthy();
+    expect(rows.has(`${thisWeek}/me`)).toBe(false);
+  });
+
+  it('says so when joining fails', async () => {
+    server.signIn.mockRejectedValue(new Error('offline'));
+    const screen = show();
+    fireEvent.press(await screen.findByText('Join the leaderboard'));
+    expect(await screen.findByText(/Could not join/)).toBeTruthy();
+    expect(await saved()).toBeNull();
+  });
+
+  it('shows ten players and the player below them until asked for more', async () => {
+    for (let i = 0; i < 20; i++) rows.set(`${thisWeek}/p${i}`, { uid: `p${i}`, name: [1, 1, 100 + i], points: 1000 - i });
+    await join();
+    const screen = show();
+    expect(await screen.findByLabelText('10. Bright Bear 109, 991 points')).toBeTruthy();
+    expect(screen.queryByLabelText('11. Bright Bear 110, 990 points')).toBeNull();
+    expect(screen.getByLabelText('21. Swift Otter 482, you, 120 points')).toBeTruthy();
+    fireEvent.press(screen.getByText('Show the top 21'));
+    expect(screen.getByLabelText('11. Bright Bear 110, 990 points')).toBeTruthy();
+    expect(screen.getAllByLabelText(/, you,/)).toHaveLength(1);
+  });
+
+  it('offers another try when the server cannot be reached', async () => {
+    await join();
+    server.fetchTopRows.mockRejectedValueOnce(new Error('offline'));
+    const screen = show();
+    fireEvent.press(await screen.findByText('Try again'));
+    expect(await screen.findByLabelText('1. Swift Otter 482, you, 120 points')).toBeTruthy();
+    expect(screen.queryByText('Try again')).toBeNull();
+  });
+});

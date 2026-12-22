@@ -29,6 +29,7 @@ import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
 import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useGameStore } from '../store/gameStore';
+import { useLeaderboardStore } from '../store/leaderboardStore';
 import { useMasteryStore } from '../store/masteryStore';
 import { DAILY_GOALS } from '../utils/game';
 
@@ -115,6 +116,8 @@ export default function FeedbackScreen() {
             const results = await Promise.allSettled(
               operations.map(operation => operation.run()),
             );
+            // Points are gone from this phone, so take them off the board too.
+            void useLeaderboardStore.getState().syncScore();
             const failed = operations.filter((_, index) => {
               const result = results[index];
               return result.status === 'rejected' || !result.value;

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Leaderboard from '../components/Leaderboard';
 import ProgressBar from '../components/ProgressBar';
 import verbs from '../data/verbs.json';
 import { loadGameProgress, useGameProgress } from '../hooks/useGameProgress';
@@ -44,7 +45,8 @@ const wordSets: { title: string; sets: WordSet[] }[] = [
 
 export default function ProgressScreen() {
   const colors = useColors();
-  const { progress, dailyGoal, loadError } = useGameProgress(useTodayKey());
+  const today = useTodayKey();
+  const { progress, dailyGoal, loadError } = useGameProgress(today);
   const {
     words, forms, loaded: masteryLoaded, loadError: masteryLoadError, loadMastery,
   } = useMasteryStore();
@@ -138,6 +140,8 @@ export default function ProgressScreen() {
         {stat(formatPoints(progress.weekPoints), 'Points this week')}
         {stat(formatPoints(progress.lastWeekPoints), 'Points last week')}
       </View>
+
+      <Leaderboard weekPoints={progress.weekPoints} today={today} />
 
       {sectionTitle('Mastered words')}
       <View style={[styles.card, { backgroundColor: colors.card }]}>
