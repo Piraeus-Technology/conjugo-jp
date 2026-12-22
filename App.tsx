@@ -183,7 +183,7 @@ export default function App() {
       loadTheme(),
       usePracticeSettingsStore.getState().loadPracticeSettings(),
       useGameStore.getState().loadGame(),
-      // Before any practice, so the first stars come from earlier answers only.
+      // Start loading stars here. Grading also handles a failed first read.
       useMasteryStore.getState().loadMastery(),
     ]).then(() => setPreferencesReady(true));
   }, []);
