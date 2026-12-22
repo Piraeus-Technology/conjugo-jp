@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Leaderboard from '../components/Leaderboard';
 import ProgressBar from '../components/ProgressBar';
 import verbs from '../data/verbs.json';
@@ -13,6 +13,7 @@ import { CARD_POINTS, QUIZ_POINTS, RANKS, formatPoints } from '../utils/game';
 import { MAX_STARS, MIN_FORM_ANSWERS } from '../utils/mastery';
 import { pairList } from '../utils/pairs';
 import { formKeyLabel } from '../utils/practiceItems';
+import { RANK_IMAGES } from '../utils/rankImages';
 import { getAccuracyPercent } from '../utils/statsMath';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
 
@@ -122,6 +123,7 @@ export default function ProgressScreen() {
             ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.meaning}`
             : 'Top rank'}`}
         >
+          <Image source={RANK_IMAGES[progress.rankIndex]} style={styles.rankImage} />
           <Text style={[styles.rankName, { color: colors.primaryText }]}>{rank.name}</Text>
           <Text style={[styles.rankDetail, { color: colors.textSecondary }]}>
             {rank.meaning} ({rank.reading}){'\n'}{formatPoints(progress.points)} points
@@ -202,6 +204,10 @@ export default function ProgressScreen() {
               accessible
               accessibilityLabel={`${item.meaning}, ${formatPoints(item.points)} points${current ? ', your rank' : ''}`}
             >
+              <Image
+                source={RANK_IMAGES[index]}
+                style={[styles.ladderImage, index > progress.rankIndex && styles.ladderImageAhead]}
+              />
               <View style={styles.ladderName}>
                 <Text style={[styles.ladderText, weight, { color }]}>{item.name}</Text>
                 <Text style={[styles.ladderMeaning, { color }]}>{item.meaning} ({item.reading})</Text>
@@ -246,6 +252,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     marginBottom: spacing.sm,
   },
+  rankImage: { width: 120, height: 120, alignSelf: 'center', marginBottom: spacing.sm },
   rankName: { fontSize: fonts.sizes.hero, fontWeight: fonts.weights.bold, textAlign: 'center' },
   rankDetail: { fontSize: fonts.sizes.md, textAlign: 'center', marginBottom: spacing.md },
   rankNext: { marginTop: spacing.sm, marginBottom: 0 },
@@ -266,8 +273,10 @@ const styles = StyleSheet.create({
   formLabel: { fontSize: fonts.sizes.md },
   formKind: { fontSize: fonts.sizes.xs },
   formValue: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold },
-  ladderRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.xs },
+  ladderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
   ladderText: { fontSize: fonts.sizes.md },
+  ladderImage: { width: 44, height: 44 },
+  ladderImageAhead: { opacity: 0.4 },
   ladderName: { flex: 1 },
   ladderMeaning: { fontSize: fonts.sizes.sm },
 });

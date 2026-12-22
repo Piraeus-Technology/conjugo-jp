@@ -5,6 +5,7 @@ import {
   rankIndexFor,
   weekStartKey,
 } from '../utils/game';
+import { RANK_IMAGES } from '../utils/rankImages';
 import { applyMasteryResult, EMPTY_MASTERY, parseStoredMastery, seedStarsFromWeights, serializeMastery } from '../utils/mastery';
 import { applyVerbResult, type VerbWeightState } from '../utils/spacedRepetition';
 
@@ -19,6 +20,7 @@ describe('points and ranks', () => {
       if (index > 0) expect(rankIndexFor(rank.points - 1)).toBe(index - 1);
     });
     expect(RANKS).toHaveLength(20);
+    expect(RANK_IMAGES).toHaveLength(RANKS.length);
     expect(rankIndexFor(5_000_000)).toBe(19);
   });
 });
