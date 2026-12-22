@@ -37,7 +37,7 @@ export interface Rank {
   points: number;
 }
 
-// Cats, ending with the one on the app's icon.
+// Cats, after the welcoming cat on the app's icon.
 export const RANKS: readonly Rank[] = [
   { name: '子猫', reading: 'koneko', meaning: 'Kitten', points: 0 },
   { name: '飼い猫', reading: 'kaineko', meaning: 'House cat', points: 100 },
@@ -56,9 +56,9 @@ export const RANKS: readonly Rank[] = [
   { name: '福猫', reading: 'fukuneko', meaning: 'Fortune cat', points: 25000 },
   { name: '化け猫', reading: 'bakeneko', meaning: 'Shapeshifter cat', points: 33000 },
   { name: '猫又', reading: 'nekomata', meaning: 'Two-tailed cat', points: 43000 },
-  { name: '猫神', reading: 'nekogami', meaning: 'Cat god', points: 55000 },
-  { name: '招き猫', reading: 'maneki-neko', meaning: 'Welcoming cat', points: 70000 },
-  { name: '金の招き猫', reading: 'kin no maneki-neko', meaning: 'Golden welcoming cat', points: 100000 },
+  { name: '招き猫', reading: 'maneki-neko', meaning: 'Welcoming cat', points: 55000 },
+  { name: '金の招き猫', reading: 'kin no maneki-neko', meaning: 'Golden welcoming cat', points: 70000 },
+  { name: '猫神', reading: 'nekogami', meaning: 'Cat god', points: 100000 },
 ];
 
 export function pointsFor(quizCorrect: number, cardCorrect: number): number {
