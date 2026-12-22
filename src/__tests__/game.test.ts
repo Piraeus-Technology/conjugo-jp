@@ -60,7 +60,7 @@ describe('progress from a hand-built history', () => {
   it('adds both tabs into points, today, the streak and each week', () => {
     expect(buildGameProgress(history)).toEqual({
       points: 1700, // 150 x 10 + 40 x 5
-      rankIndex: 5, // 5級 starts at 1,500
+      rankIndex: 5, // 三毛猫 starts at 1,500
       nextRank: RANKS[6],
       pointsToNextRank: 500,
       rankFraction: 200 / 700,

@@ -17,6 +17,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useColors, fonts, spacing, radius } from '../utils/theme';
+import DailyGoalSetting from '../components/DailyGoalSetting';
 import { useThemeStore } from '../store/themeStore';
 import type { MoreStackParamList } from '../types/navigation';
 import { useTipJar } from '../utils/tipJar';
@@ -31,7 +32,6 @@ import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useGameStore } from '../store/gameStore';
 import { useLeaderboardStore } from '../store/leaderboardStore';
 import { useMasteryStore } from '../store/masteryStore';
-import { DAILY_GOALS } from '../utils/game';
 
 const IOS_STORE_URL = 'https://apps.apple.com/app/id6781443990';
 const ANDROID_STORE_URL = 'https://play.google.com/store/apps/details?id=com.piraeus.conjugojp';
@@ -49,8 +49,6 @@ export default function FeedbackScreen() {
   const clearFlashcardSessions = useFlashcardSessionStore(state => state.clearSessions);
   const resetWeights = useSpacedRepStore(state => state.resetWeights);
   const resetPracticeSettings = usePracticeSettingsStore(state => state.resetPracticeSettings);
-  const dailyGoal = useGameStore(state => state.loaded ? state.dailyGoal : null);
-  const setDailyGoal = useGameStore(state => state.setDailyGoal);
   const resetGame = useGameStore(state => state.resetGame);
   const resetMastery = useMasteryStore(state => state.resetMastery);
   const {
@@ -239,32 +237,7 @@ export default function FeedbackScreen() {
             accessibilityState={{ checked: autoTTS }}
           />
         </View>
-        <View style={styles.goalSetting}>
-          <View style={styles.goalLabel}>
-            <Ionicons name="flag-outline" size={20} color={colors.textSecondary} />
-            <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>Daily Goal (answers)</Text>
-          </View>
-          <View style={styles.goalOptions} accessibilityRole="radiogroup" accessibilityLabel="Daily Goal (answers)">
-            {DAILY_GOALS.map(goal => {
-              const selected = goal === dailyGoal;
-              return (
-                <TouchableOpacity
-                  key={goal}
-                  style={[styles.goalOption, { backgroundColor: selected ? colors.pillActiveBg : colors.pillBg }]}
-                  onPress={() => { void setDailyGoal(goal); }}
-                  activeOpacity={0.7}
-                  accessibilityRole="radio"
-                  accessibilityLabel={`${goal} answers a day`}
-                  accessibilityState={{ checked: selected }}
-                >
-                  <Text style={[styles.goalOptionText, { color: selected ? colors.pillActiveText : colors.pillText }]}>
-                    {goal}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
+        <DailyGoalSetting />
       </View>
 
       <TouchableOpacity
@@ -439,17 +412,6 @@ const styles = StyleSheet.create({
     fontSize: fonts.sizes.md,
     fontWeight: fonts.weights.medium,
   },
-  goalSetting: { padding: spacing.md, gap: spacing.sm },
-  goalLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  goalOptions: { flexDirection: 'row', gap: spacing.sm },
-  goalOption: {
-    flex: 1,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.sm,
-  },
-  goalOptionText: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold },
   tipDescription: {
     fontSize: fonts.sizes.sm,
     marginBottom: spacing.md,

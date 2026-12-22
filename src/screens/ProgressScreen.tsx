@@ -118,17 +118,17 @@ export default function ProgressScreen() {
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <View
           accessible
-          accessibilityLabel={`Rank ${rank.reading}. ${formatPoints(progress.points)} points. ${nextRank
-            ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.reading}`
+          accessibilityLabel={`Rank ${rank.meaning}. ${formatPoints(progress.points)} points. ${nextRank
+            ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.meaning}`
             : 'Top rank'}`}
         >
           <Text style={[styles.rankName, { color: colors.primaryText }]}>{rank.name}</Text>
           <Text style={[styles.rankDetail, { color: colors.textSecondary }]}>
-            {rank.reading} · {formatPoints(progress.points)} points
+            {rank.meaning} ({rank.reading}){'\n'}{formatPoints(progress.points)} points
           </Text>
           <ProgressBar fraction={progress.rankFraction} height={10} />
           <Text style={[styles.rankDetail, styles.rankNext, { color: colors.textSecondary }]}>
-            {nextRank ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.name}` : 'Top rank reached'}
+            {nextRank ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.name} (${nextRank.meaning})` : 'Top rank reached'}
           </Text>
         </View>
         <Text style={[styles.note, { color: colors.textMuted }]}>
@@ -200,10 +200,12 @@ export default function ProgressScreen() {
               key={item.name}
               style={styles.ladderRow}
               accessible
-              accessibilityLabel={`${item.reading}, ${formatPoints(item.points)} points${current ? ', your rank' : ''}`}
+              accessibilityLabel={`${item.meaning}, ${formatPoints(item.points)} points${current ? ', your rank' : ''}`}
             >
-              <Text style={[styles.ladderText, styles.ladderName, weight, { color }]}>{item.name}</Text>
-              <Text style={[styles.ladderText, styles.ladderReading, weight, { color }]}>{item.reading}</Text>
+              <View style={styles.ladderName}>
+                <Text style={[styles.ladderText, weight, { color }]}>{item.name}</Text>
+                <Text style={[styles.ladderMeaning, { color }]}>{item.meaning} ({item.reading})</Text>
+              </View>
               <Text style={[styles.ladderText, weight, { color }]}>{formatPoints(item.points)}</Text>
             </View>
           );
@@ -264,8 +266,8 @@ const styles = StyleSheet.create({
   formLabel: { fontSize: fonts.sizes.md },
   formKind: { fontSize: fonts.sizes.xs },
   formValue: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold },
-  ladderRow: { flexDirection: 'row', paddingVertical: spacing.xs },
+  ladderRow: { flexDirection: 'row', gap: spacing.sm, paddingVertical: spacing.xs },
   ladderText: { fontSize: fonts.sizes.md },
-  ladderName: { width: '28%' },
-  ladderReading: { flex: 1 },
+  ladderName: { flex: 1 },
+  ladderMeaning: { fontSize: fonts.sizes.sm },
 });

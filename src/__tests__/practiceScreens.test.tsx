@@ -282,7 +282,7 @@ it('gives the word a star and the form a right answer in the quiz, and shows the
   expect(useMasteryStore.getState()).toMatchObject({
     words: { 食べる: 1 }, forms: { 'verb:masu': { correct: 1, total: 1 } },
   });
-  expect(screen.getByLabelText(/1 of 20 answers today\. Rank 10-kyū, 10 points$/)).toBeTruthy();
+  expect(screen.getByLabelText(/1 of 20 answers today\. Rank Kitten, 10 points$/)).toBeTruthy();
 });
 
 it('opens Progress from the quiz strip', async () => {
@@ -432,7 +432,7 @@ it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s towa
   await act(async () => fireEvent.press(screen.getByLabelText('Mark card as ' + grade)));
   await waitFor(() => expect(useMasteryStore.getState().forms).toEqual({ 'verb:masu': { correct: right, total: 1 } }));
   expect(useMasteryStore.getState().words['食べる'] ?? 0).toBe(right);
-  expect(screen.getByLabelText(new RegExp(`1 of 20 answers today\\. Rank 10-kyū, ${points} points$`))).toBeTruthy();
+  expect(screen.getByLabelText(new RegExp(`1 of 20 answers today\\. Rank Kitten, ${points} points$`))).toBeTruthy();
 });
 
 it('asks a transitivity pair as a sentence, then shows the whole sentence and both verbs', async () => {

@@ -8,9 +8,13 @@ import { dateToDayKey } from './dayKey';
 export const QUIZ_POINTS = 10;
 export const CARD_POINTS = 5;
 
-export const DAILY_GOALS = [10, 20, 30, 50] as const;
-export type DailyGoal = (typeof DAILY_GOALS)[number];
-export const DEFAULT_DAILY_GOAL: DailyGoal = 20;
+export const DAILY_GOALS: readonly number[] = [10, 20, 50, 100];
+export const DEFAULT_DAILY_GOAL = 20;
+export const MAX_DAILY_GOAL = 999;
+
+export function isDailyGoal(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAX_DAILY_GOAL;
+}
 
 export interface QuizDay {
   day: string; // 'YYYY-MM-DD'
@@ -26,32 +30,35 @@ export interface CardDay {
 
 export interface Rank {
   name: string;
-  /** The same rank for a learner who cannot read 級 or 段 yet, and for screen readers. */
+  /** How to say the name, for a learner who cannot read it yet. */
   reading: string;
+  /** The name in English. Screen readers use this one. */
+  meaning: string;
   points: number;
 }
 
+// Cats, ending with the one on the app's icon.
 export const RANKS: readonly Rank[] = [
-  { name: '10級', reading: '10-kyū', points: 0 },
-  { name: '9級', reading: '9-kyū', points: 100 },
-  { name: '8級', reading: '8-kyū', points: 300 },
-  { name: '7級', reading: '7-kyū', points: 600 },
-  { name: '6級', reading: '6-kyū', points: 1000 },
-  { name: '5級', reading: '5-kyū', points: 1500 },
-  { name: '4級', reading: '4-kyū', points: 2200 },
-  { name: '3級', reading: '3-kyū', points: 3000 },
-  { name: '2級', reading: '2-kyū', points: 4000 },
-  { name: '1級', reading: '1-kyū', points: 5500 },
-  { name: '初段', reading: '1-dan', points: 7500 },
-  { name: '二段', reading: '2-dan', points: 10000 },
-  { name: '三段', reading: '3-dan', points: 14000 },
-  { name: '四段', reading: '4-dan', points: 19000 },
-  { name: '五段', reading: '5-dan', points: 25000 },
-  { name: '六段', reading: '6-dan', points: 33000 },
-  { name: '七段', reading: '7-dan', points: 43000 },
-  { name: '八段', reading: '8-dan', points: 55000 },
-  { name: '九段', reading: '9-dan', points: 70000 },
-  { name: '十段', reading: '10-dan', points: 100000 },
+  { name: '子猫', reading: 'koneko', meaning: 'Kitten', points: 0 },
+  { name: '飼い猫', reading: 'kaineko', meaning: 'House cat', points: 100 },
+  { name: '黒猫', reading: 'kuroneko', meaning: 'Black cat', points: 300 },
+  { name: '白猫', reading: 'shironeko', meaning: 'White cat', points: 600 },
+  { name: 'トラ猫', reading: 'toraneko', meaning: 'Tabby cat', points: 1000 },
+  { name: '三毛猫', reading: 'mikeneko', meaning: 'Calico cat', points: 1500 },
+  { name: '野良猫', reading: 'noraneko', meaning: 'Street cat', points: 2200 },
+  { name: 'ボス猫', reading: 'bosuneko', meaning: 'Boss cat', points: 3000 },
+  { name: '山猫', reading: 'yamaneko', meaning: 'Wildcat', points: 4000 },
+  { name: '看板猫', reading: 'kanban-neko', meaning: 'Shop cat', points: 5500 },
+  { name: '猫駅長', reading: 'neko-ekichō', meaning: 'Stationmaster cat', points: 7500 },
+  { name: '忍者猫', reading: 'ninja-neko', meaning: 'Ninja cat', points: 10000 },
+  { name: '侍猫', reading: 'samurai-neko', meaning: 'Samurai cat', points: 14000 },
+  { name: '将軍猫', reading: 'shōgun-neko', meaning: 'Shogun cat', points: 19000 },
+  { name: '福猫', reading: 'fukuneko', meaning: 'Fortune cat', points: 25000 },
+  { name: '化け猫', reading: 'bakeneko', meaning: 'Shapeshifter cat', points: 33000 },
+  { name: '猫又', reading: 'nekomata', meaning: 'Two-tailed cat', points: 43000 },
+  { name: '猫神', reading: 'nekogami', meaning: 'Cat god', points: 55000 },
+  { name: '招き猫', reading: 'maneki-neko', meaning: 'Welcoming cat', points: 70000 },
+  { name: '金の招き猫', reading: 'kin no maneki-neko', meaning: 'Golden welcoming cat', points: 100000 },
 ];
 
 export function pointsFor(quizCorrect: number, cardCorrect: number): number {

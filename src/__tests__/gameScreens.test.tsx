@@ -69,9 +69,9 @@ describe('strip', () => {
     await settle();
     expect(screen.getByText('🔥 1')).toBeTruthy();
     expect(screen.getByText('13/20')).toBeTruthy();
-    expect(screen.getByText('9級 120 pts')).toBeTruthy();
+    expect(screen.getByText('飼い猫 120 pts')).toBeTruthy();
     fireEvent.press(screen.getByRole('button', {
-      name: '1 day streak. 13 of 20 answers today. Rank 9-kyū, 120 points',
+      name: '1 day streak. 13 of 20 answers today. Rank House cat, 120 points',
     }));
     expect(open).toHaveBeenCalledTimes(1);
   });
@@ -105,7 +105,7 @@ describe('banner', () => {
     expect(useGameStore.getState().lastRank).toBe(4);
     useGameStore.setState({ goalShownDay: today });
     act(() => practiced(150));
-    expect(text()).toBe('🎉 Rank up: 5級');
+    expect(text()).toBe('🎉 Rank up: 三毛猫 (Calico cat)');
     next();
     expect(text()).toBeNull();
   });
@@ -122,7 +122,7 @@ describe('banner', () => {
     act(() => useGameStore.setState({ dailyGoal: 30 }));
     act(() => practiced(29));
     act(() => practiced(30));
-    expect(text()).toBe('🎉 Rank up: 8級');
+    expect(text()).toBe('🎉 Rank up: 黒猫 (Black cat)');
     next();
     expect(text()).toBeNull();
   });
@@ -161,10 +161,10 @@ describe('banner', () => {
     next();
     seen.push(text());
     next();
-    expect(seen).toEqual(['🎉 Rank up: 8級', '🎯 Daily goal reached', '★★★ 開く／開ける mastered']);
+    expect(seen).toEqual(['🎉 Rank up: 黒猫 (Black cat)', '🎯 Daily goal reached', '★★★ 開く／開ける mastered']);
     expect(text()).toBeNull();
     expect(announce.mock.calls.map(([words]) => words)).toEqual([
-      'Rank up: 8-kyū', 'Daily goal reached', '開く／開ける mastered',
+      'Rank up: Black cat', 'Daily goal reached', '開く／開ける mastered',
     ]);
   });
 
@@ -193,7 +193,7 @@ describe('Progress screen', () => {
     await settle();
     expect(screen.getByLabelText('Points this week: 120')).toBeTruthy();
     expect(screen.getByLabelText('Points last week: 0')).toBeTruthy();
-    expect(screen.getByLabelText('Rank 9-kyū. 120 points. 180 points to 8-kyū')).toBeTruthy();
+    expect(screen.getByLabelText('Rank House cat. 120 points. 180 points to Black cat')).toBeTruthy();
     expect(screen.getByLabelText('Verbs, N5: 1 of 134 mastered')).toBeTruthy();
     expect(screen.getByLabelText('Adjectives and だ/です, N5: 1 of 80 mastered')).toBeTruthy();
     expect(screen.getByLabelText('Transitive and intransitive pairs, All: 1 of 180 mastered')).toBeTruthy();
@@ -201,7 +201,7 @@ describe('Progress screen', () => {
       'て形 Te-form, adjectives: 50 percent',
       'て形 Te-form, verbs: 90 percent',
     ]);
-    expect(screen.getByLabelText('9-kyū, 100 points, your rank')).toBeTruthy();
+    expect(screen.getByLabelText('House cat, 100 points, your rank')).toBeTruthy();
   });
 
   it('offers a retry when saved data cannot be read, and recovers', async () => {
@@ -212,6 +212,6 @@ describe('Progress screen', () => {
     const retry = await screen.findByRole('button', { name: 'Retry loading progress' });
     await AsyncStorage.removeItem('quiz_stats');
     await act(async () => fireEvent.press(retry));
-    expect(await screen.findByLabelText('Rank 10-kyū. 0 points. 100 points to 9-kyū')).toBeTruthy();
+    expect(await screen.findByLabelText('Rank Kitten. 0 points. 100 points to House cat')).toBeTruthy();
   });
 });

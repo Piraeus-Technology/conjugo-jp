@@ -24,6 +24,7 @@ const mockResetPracticeSettings = jest.fn();
 const mockResetMastery = jest.fn();
 const mockResetGame = jest.fn();
 const mockSetDailyGoal = jest.fn();
+let mockDailyGoal = 20;
 const mockSyncScore = jest.fn();
 
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
@@ -90,7 +91,7 @@ jest.mock('../store/masteryStore', () => ({
 jest.mock('../store/gameStore', () => ({
   useGameStore: (selector: (value: object) => unknown) => selector({
     loaded: mockGameLoaded,
-    dailyGoal: 20,
+    dailyGoal: mockDailyGoal,
     setDailyGoal: (goal: number) => mockSetDailyGoal(goal),
     resetGame: () => mockResetGame(),
   }),
@@ -114,6 +115,7 @@ describe('FeedbackScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGameLoaded = true;
+    mockDailyGoal = 20;
     mockTipJar.mockReturnValue({ products: [], loading: false, unavailable: false, unsupported: false, tip: jest.fn() });
     resetActions.forEach(reset => reset.mockResolvedValue(true));
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
@@ -210,6 +212,31 @@ describe('FeedbackScreen', () => {
     expect(screen.getByRole('radio', { name: '50 answers a day' })).not.toBeChecked();
     fireEvent.press(screen.getByRole('radio', { name: '50 answers a day' }));
     expect(mockSetDailyGoal).toHaveBeenCalledWith(50);
+  });
+
+  it('saves a goal the learner types, and only a number from 1 to 999', () => {
+    const screen = render(<FeedbackScreen />);
+    fireEvent.press(screen.getByRole('radio', { name: 'Custom goal' }));
+    const input = screen.getByLabelText('Answers a day, from 1 to 999');
+    for (const text of ['', '0', '000']) {
+      fireEvent.changeText(input, text);
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    }
+    fireEvent.changeText(input, '3x5');
+    fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    expect(mockSetDailyGoal).toHaveBeenCalledTimes(1);
+    expect(mockSetDailyGoal).toHaveBeenCalledWith(35);
+    expect(screen.queryByLabelText('Answers a day, from 1 to 999')).toBeNull();
+  });
+
+  it('shows a typed goal as the choice, opens it for editing, and leaves it alone on Cancel', () => {
+    mockDailyGoal = 35;
+    const screen = render(<FeedbackScreen />);
+    expect(screen.getByText('Custom: 35')).toBeTruthy();
+    fireEvent.press(screen.getByRole('radio', { name: 'Custom goal, 35 answers a day', checked: true }));
+    expect(screen.getByLabelText('Answers a day, from 1 to 999').props.value).toBe('35');
+    fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
+    expect(mockSetDailyGoal).not.toHaveBeenCalled();
   });
 
   it('requires confirmation before clearing every category of learning data', async () => {

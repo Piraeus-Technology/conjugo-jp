@@ -107,8 +107,14 @@ describe('game store', () => {
     expect(await stored('game_state')).toMatchObject({ dailyGoal: 30 });
   });
 
-  it('ignores values it does not offer', async () => {
-    await AsyncStorage.setItem('game_state', JSON.stringify({ dailyGoal: 7, lastRank: 99, goalShownDay: 3 }));
+  it('keeps a goal the learner typed', async () => {
+    await AsyncStorage.setItem('game_state', JSON.stringify({ dailyGoal: 35 }));
+    await useGameStore.getState().loadGame();
+    expect(useGameStore.getState().dailyGoal).toBe(35);
+  });
+
+  it.each([0, 1000, 12.5, '50', null])('falls back to 20 for a stored goal of %p', async dailyGoal => {
+    await AsyncStorage.setItem('game_state', JSON.stringify({ dailyGoal, lastRank: 99, goalShownDay: 3 }));
     await useGameStore.getState().loadGame();
     expect(useGameStore.getState()).toMatchObject({ dailyGoal: 20, lastRank: null, goalShownDay: null, loaded: true });
   });
