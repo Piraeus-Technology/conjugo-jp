@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
   },
-  stacked: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.xs },
+  stacked: { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', gap: spacing.xs },
   fullName: { flex: 0 },
   position: { fontSize: fonts.sizes.sm, minWidth: 32 },
   name: { flex: 1, minWidth: 110, fontSize: fonts.sizes.md },
