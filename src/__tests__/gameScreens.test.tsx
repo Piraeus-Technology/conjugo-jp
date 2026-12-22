@@ -109,10 +109,22 @@ describe('banner', () => {
   it('stays quiet when the app opens past the goal or the goal is lowered', async () => {
     const { text } = await watch(25, { lastRank: 1 });
     expect(text()).toBeNull();
+    act(() => practiced(26));
+    expect(text()).toBeNull();
     act(() => useGameStore.setState({ dailyGoal: 10 }));
     expect(text()).toBeNull();
-    act(() => practiced(26));
-    expect(text()).toBe('🎯 Daily goal reached');
+    act(() => practiced(27));
+    expect(text()).toBeNull();
+  });
+
+  it('does not announce a goal when returning to a previous day', async () => {
+    const { text } = await watch(25);
+    const now = Date.now();
+    jest.setSystemTime(now + 86400000);
+    act(() => useQuizStore.setState({ bestStreak: 26 }));
+    jest.setSystemTime(now);
+    act(() => useQuizStore.setState({ bestStreak: 27 }));
+    expect(text()).toBeNull();
   });
 
   it('shows moments from one answer in turn and reads each one aloud', async () => {

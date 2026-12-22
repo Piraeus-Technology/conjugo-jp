@@ -40,7 +40,7 @@ function watchMoments(show: (moment: Moment) => void): () => void {
     const { rankIndex, answersToday } = progress;
     // Settled first: noting a rank or a goal updates the store, which calls
     // this again before the lines below have run.
-    const before = last && (last.day === today ? last.answers : 0);
+    const before = last?.day === today ? last.answers : null;
     last = { day: today, answers: answersToday };
 
     if (rankIndex !== game.lastRank) {
@@ -52,9 +52,9 @@ function watchMoments(show: (moment: Moment) => void): () => void {
       }
     }
 
-    // Only a new answer can reach the goal. Opening the app, or lowering the
-    // goal below today's count, does not.
-    if (before !== null && answersToday > before && answersToday >= game.dailyGoal && game.goalShownDay !== today) {
+    // Announce only a crossing observed within one day. A date change
+    // establishes a new baseline, even when returning to a busy day.
+    if (before !== null && before < game.dailyGoal && answersToday >= game.dailyGoal && game.goalShownDay !== today) {
       void game.noteGoalShown(today);
       show({ text: '🎯 Daily goal reached', spoken: 'Daily goal reached' });
     }
