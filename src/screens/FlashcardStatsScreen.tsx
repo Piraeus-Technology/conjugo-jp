@@ -61,6 +61,7 @@ export default function FlashcardStatsScreen() {
         loadWeights();
       }}
       labels={{
+        streakType: 'flashcard',
         countLabel: 'Cards',
         daysLabel: 'Sessions',
         loadingText: 'Loading flashcard stats...',

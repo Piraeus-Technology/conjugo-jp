@@ -30,6 +30,7 @@ export interface DayCounts {
 }
 
 export interface PracticeStatsLabels {
+  streakType: 'quiz' | 'flashcard';
   countLabel: string; // 'Questions' | 'Cards'
   daysLabel: string; // 'Days' | 'Sessions'
   loadingText: string;
@@ -203,7 +204,7 @@ export default function PracticeStatsView({
         <View style={[styles.streakCard, { backgroundColor: colors.card }]}>
           <Text style={styles.streakEmoji}>🔥</Text>
           <Text style={[styles.streakText, { color: colors.primaryText }]}>
-            {streak} day streak
+            {streak} day {labels.streakType} streak
           </Text>
         </View>
       )}
