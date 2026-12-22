@@ -126,7 +126,7 @@ describe('store', () => {
     expect(server.writeScore).toHaveBeenLastCalledWith(thisWeek, 'me', me, 200);
   });
 
-  it('remembers the week before writing, so a row can never be left behind', async () => {
+  it('remembers the attempted week after a lost write response and restart', async () => {
     await join();
     server.writeScore.mockImplementation(async (week, uid, name, points) => {
       rows.set(`${week}/${uid}`, { uid, name, points });
@@ -135,6 +135,7 @@ describe('store', () => {
     await store().syncScore();
     __resetLeaderboardStoreForTests();
     await store().loadLeaderboard();
+    expect(store().weeks).toContain(thisWeek);
     expect(await store().leaveLeaderboard()).toBe(true);
     expect(rows.size).toBe(0);
     expect(server.removePlayer).toHaveBeenCalledTimes(1);

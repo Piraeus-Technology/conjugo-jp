@@ -14,6 +14,23 @@ const announce = (message: string) => AccessibilityInfo.announceForAccessibility
 const LOST_ID = "This phone's leaderboard ID was lost, so you are no longer on the leaderboard. A name you already had on this week's board stays there until the week ends.";
 const RETRY_MS = 30000;
 
+function BoardButton({ label, onPress, filled, busy }: {
+  label: string; onPress: () => void; filled?: boolean; busy: boolean;
+}) {
+  const colors = useColors();
+  return (
+    <TouchableOpacity
+      style={[styles.button, filled && { backgroundColor: colors.primary }, busy && styles.busy]}
+      onPress={onPress}
+      disabled={busy}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: busy }}
+    >
+      <Text style={[styles.buttonText, { color: filled ? '#fff' : colors.primaryText }]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+
 /** This week's leaderboard. Contacts the server only for a player who joined. */
 export default function Leaderboard({ weekPoints, today }: { weekPoints: number | null; today: string }) {
   const colors = useColors();
@@ -122,18 +139,6 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
     ],
   );
 
-  const button = (label: string, onPress: () => void, filled = false) => (
-    <TouchableOpacity
-      style={[styles.button, filled && { backgroundColor: colors.primary }, busy && styles.busy]}
-      onPress={onPress}
-      disabled={busy}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: busy }}
-    >
-      <Text style={[styles.buttonText, { color: filled ? '#fff' : colors.primaryText }]}>{label}</Text>
-    </TouchableOpacity>
-  );
-
   const renderRow = (position: string, label: string, rowPoints: number, own: boolean, key: string) => (
     <View
       key={key}
@@ -151,19 +156,20 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
     </View>
   );
 
-  const renderBoard = () => {
-    if (!player) return (
+  let content;
+  if (!player) {
+    content = (
       <>
         <Text style={[styles.note, { color: colors.textSecondary }]}>
           Compare your points this week with other learners. Your name on the board would be:
         </Text>
         {lostId && <Text style={[styles.note, { color: colors.errorText }]}>{LOST_ID}</Text>}
         <Text style={[styles.newName, { color: colors.textPrimary }]}>{formatNickname(name)}</Text>
-        {button('Pick another name', () => {
+        <BoardButton busy={busy} label="Pick another name" onPress={() => {
           const next = randomNickname();
           setName(next);
           announce(formatNickname(next));
-        })}
+        }} />
         <Text style={[styles.note, { color: colors.textMuted }]}>
           Joining puts this name and your points for the week on a board other learners can see. A random ID
           and the time of your last update are stored with them. Your practice history is not sent. Leaving
@@ -175,22 +181,24 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
             {JOIN_ERROR}
           </Text>
         )}
-        {button(action === 'join' ? 'Joining…' : 'Join the leaderboard', () => { void join(); }, true)}
+        <BoardButton busy={busy} filled label={action === 'join' ? 'Joining…' : 'Join the leaderboard'} onPress={join} />
       </>
     );
 
-    if (weekPoints === null) return button('Leave the leaderboard', confirmLeave);
+  } else if (weekPoints === null) {
+    content = <BoardButton busy={busy} label="Leave the leaderboard" onPress={confirmLeave} />;
+  } else {
     const current = board?.week === week && board.confirmed === sent ? board : null;
     const visible = current?.rows.slice(0, showAll ? undefined : SHORT_BOARD) ?? [];
     const ownRowVisible = visible.some(row => row.uid === player.uid);
-    return (
+    content = (
       <>
         {failed && (
           <>
             <Text style={[styles.note, { color: colors.textSecondary }]}>
               {BOARD_ERROR}
             </Text>
-            {button('Try again', () => { void update(true); })}
+            <BoardButton busy={busy} label="Try again" onPress={() => { void update(true); }} />
           </>
         )}
         {!current && !failed && (
@@ -206,25 +214,26 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
           current.position > MAX_COUNTED_AHEAD ? `${MAX_COUNTED_AHEAD}+` : `${current.position}`,
           formatNickname(player.name), sent.points, true, 'own',
         )}
-        {current && (current.rows.length > SHORT_BOARD || (!current.expanded && current.rows.length === SHORT_BOARD)) && button(
-          showAll ? `Show the top ${SHORT_BOARD}` : `Show the top ${BOARD_SIZE}`, () => setShowAll(value => !value),
+        {current && (current.rows.length > SHORT_BOARD || (!current.expanded && current.rows.length === SHORT_BOARD)) && (
+          <BoardButton busy={busy} label={`Show the top ${showAll ? SHORT_BOARD : BOARD_SIZE}`}
+            onPress={() => setShowAll(value => !value)} />
         )}
         <Text style={[styles.note, { color: colors.textMuted }]}>
           {points === 0
             ? `You are ${formatNickname(player.name)}. Get an answer right to appear on this week's board.`
             : 'A new board starts every Monday.'}
         </Text>
-        {button('Leave the leaderboard', confirmLeave)}
+        <BoardButton busy={busy} label="Leave the leaderboard" onPress={confirmLeave} />
       </>
     );
-  };
+  }
 
   return (
     <>
       <Text style={[styles.title, { color: colors.textSecondary }]} accessibilityRole="header">
         This week’s leaderboard
       </Text>
-      <View style={[styles.card, { backgroundColor: colors.card }]}>{renderBoard()}</View>
+      <View style={[styles.card, { backgroundColor: colors.card }]}>{content}</View>
     </>
   );
 }

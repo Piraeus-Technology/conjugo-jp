@@ -2,11 +2,11 @@ import type { Nickname } from './nickname';
 
 export const SHORT_BOARD = 10;
 export const BOARD_SIZE = 50;
-/** With more players ahead than this, the board says "500+" instead of counting on. */
+/** With this many players ahead, the board says "500+" instead of counting on. */
 export const MAX_COUNTED_AHEAD = 500;
 
-// The same ceilings as firestore.rules, which refuses anything above them. They
-// are far beyond real practice: 1,500 right quiz answers in one day.
+// The server counts days from the earliest time zone, so its daily
+// allowance is at least as high as the local one.
 const MAX_POINTS_PER_DAY = 15000;
 const MAX_POINTS_PER_WEEK = 100000;
 

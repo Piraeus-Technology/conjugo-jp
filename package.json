@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "test": "jest",
     "test:ci": "jest --runInBand --ci",
-    "test:rules": "npx firebase-tools@15.31.0 emulators:exec --only firestore --project demo-conjugo-jp \"node --test rules-tests/*.test.mjs\"",
+    "test:rules": "npx firebase-tools@15.31.0 emulators:exec --only auth,firestore --project demo-conjugo-jp \"node --test --test-concurrency=1 rules-tests/*.test.mjs\"",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "doctor": "expo-doctor"
