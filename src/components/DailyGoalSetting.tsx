@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useGameStore } from '../store/gameStore';
 import { DAILY_GOALS, MAX_DAILY_GOAL, isDailyGoal } from '../utils/game';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
