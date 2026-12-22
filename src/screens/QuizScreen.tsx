@@ -18,17 +18,21 @@ import { isPairEligible, pairList, PAIR_PROMPT_BLANK } from '../utils/pairs';
 import {
   describeQuestion,
   generatePracticeQuestion,
+  practiceFormKey,
   type PracticePool,
   type PracticeQuestion,
 } from '../utils/practiceItems';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useColors, fonts, spacing, radius } from '../utils/theme';
+import GameStrip from '../components/GameStrip';
+import MasteryStars from '../components/MasteryStars';
 import { useSessionAutosave } from '../hooks/useSessionAutosave';
 import { getTodayKey } from '../utils/dayKey';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useQuizStore } from '../store/quizStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
+import { useMasteryStore } from '../store/masteryStore';
 import { useSessionStore } from '../store/sessionStore';
 import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { maybeRequestStoreReview } from '../utils/storeReviewPrompt';
@@ -66,10 +70,13 @@ export default function QuizScreen() {
     loadPracticeSettings,
   } = usePracticeSettingsStore();
   const { sessions, loadSessions, saveSession } = useSessionStore();
+  const loadMastery = useMasteryStore(state => state.loadMastery);
+  const recordMastery = useMasteryStore(state => state.recordMastery);
   const [question, setQuestion] = useState<PracticeQuestion | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
   const hasRecordedAnswer = React.useRef(false);
+  const scrollView = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const visit = React.useRef<{
     resetCount: number;
     initialTotal: number;
@@ -82,7 +89,9 @@ export default function QuizScreen() {
     loadWeights();
     loadPracticeSettings();
     loadSessions();
-  }, [loadStats, loadWeights, loadPracticeSettings, loadSessions]);
+    // Loaded before an answer can change the weights the first stars come from.
+    loadMastery();
+  }, [loadStats, loadWeights, loadPracticeSettings, loadSessions, loadMastery]);
 
   useFocusEffect(useCallback(() => () => stopSpeech(), []));
 
@@ -132,7 +141,7 @@ export default function QuizScreen() {
   const handleAnswer = (answer: string) => {
     // Synchronous ref guard: `answered` is stale state on a rapid double-tap,
     // which would otherwise record the same question twice.
-    if (hasRecordedAnswer.current || !view) return;
+    if (hasRecordedAnswer.current || !question || !view) return;
     hasRecordedAnswer.current = true;
     setSelectedAnswer(answer);
     const stats = useQuizStore.getState();
@@ -167,6 +176,7 @@ export default function QuizScreen() {
     }
     progress.answers++;
     recordResult(view.srKey, correct).catch(() => {});
+    recordMastery(view.srKey, practiceFormKey(question), correct).catch(() => {});
   };
 
   const handleNext = () => {
@@ -176,6 +186,7 @@ export default function QuizScreen() {
     setSelectedAnswer(null);
     setShowHint(true);
     hasRecordedAnswer.current = false;
+    scrollView.current?.scrollTo({ y: 0, animated: false });
   };
 
   const { unsavedCount, unsavedCorrect, recordProgress } = useSessionAutosave({
@@ -255,7 +266,20 @@ export default function QuizScreen() {
   const pairSentence = view.pairSentence;
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: colors.bg }]} contentContainerStyle={styles.content}>
+    <ScrollView
+      ref={scrollView}
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.content}
+      // On a short screen the explanation pushes Next below the fold.
+      onContentSizeChange={() => { if (answered) scrollView.current?.scrollToEnd({ animated: true }); }}
+    >
+      <View>
+      <GameStrip
+        todayKey={todayKey}
+        unsavedCount={unsavedCount}
+        onPress={() => navigation.navigate('Progress')}
+      />
+
       {/* Session score bar */}
       <View style={[styles.scoreCard, { backgroundColor: colors.card }]}>
         <View style={styles.scoreRow}>
@@ -283,6 +307,7 @@ export default function QuizScreen() {
             All-time: {totalCorrect}/{totalQuestions} ({Math.round((totalCorrect / totalQuestions) * 100)}%) · Best streak: {bestStreak}
           </Text>
         )}
+      </View>
       </View>
 
       {/* Question — fills remaining space */}
@@ -406,6 +431,7 @@ export default function QuizScreen() {
         accessibilityElementsHidden={!answered}
         importantForAccessibility={answered ? 'auto' : 'no-hide-descendants'}
       >
+        <MasteryStars wordKey={view.srKey} />
         <TouchableOpacity
           style={[styles.bottomButton, { backgroundColor: colors.primary }]}
           onPress={handleNext}
@@ -570,7 +596,8 @@ const styles = StyleSheet.create({
   },
   bottomRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    alignItems: 'center',
+    gap: spacing.md,
   },
   bottomButton: {
     flex: 1,

@@ -15,6 +15,8 @@ import PracticeSettingsScreen from '../screens/PracticeSettingsScreen';
 import QuizScreen from '../screens/QuizScreen';
 import { __resetPracticeSettingsStoreForTests, allForms, allLevels, usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { __resetQuizStoreForTests, useQuizStore } from '../store/quizStore';
+import { __resetGameStoreForTests } from '../store/gameStore';
+import { __resetMasteryStoreForTests, useMasteryStore } from '../store/masteryStore';
 import { __resetSessionStoreForTests } from '../store/sessionStore';
 import { __resetSpacedRepStoreForTests, useSpacedRepStore } from '../store/spacedRepStore';
 import verbs from '../data/verbs.json';
@@ -73,6 +75,8 @@ beforeEach(async () => {
   __resetSessionStoreForTests();
   __resetPracticeSettingsStoreForTests();
   __resetSpacedRepStoreForTests();
+  __resetGameStoreForTests();
+  __resetMasteryStoreForTests();
   const { generateQuestion } = jest.requireMock('../utils/quizQuestion');
   generateQuestion.mockReturnValue(question);
   const { generateFlashcard } = jest.requireMock('../utils/flashcardCard');
@@ -270,6 +274,44 @@ it.each(['focused', 'blurred', 'backgrounded'])('waits for the flip and gates fl
   }
 });
 
+it('gives the word a star and the form a right answer in the quiz, and shows the star once answered', async () => {
+  const screen = await ready(<QuizScreen />);
+  expect(screen.queryByLabelText(/^Mastery:/)).toBeNull();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
+  expect(useMasteryStore.getState()).toMatchObject({
+    words: { 食べる: 1 }, forms: { 'verb:masu': { correct: 1, total: 1 } },
+  });
+  expect(screen.getByLabelText(/1 of 20 answers today\. Rank 10-kyū, 10 points$/)).toBeTruthy();
+});
+
+it('brings Next into view after an answer makes the quiz taller, and starts the next question at the top', async () => {
+  const screen = await ready(<QuizScreen />);
+  const scroll = screen.UNSAFE_getByType(ScrollView);
+  const { scrollToEnd, scrollTo } = scroll.instance;
+  jest.mocked(scrollToEnd).mockClear();
+  jest.mocked(scrollTo).mockClear();
+  fireEvent(scroll, 'contentSizeChange', 375, 600);
+  expect(scrollToEnd).not.toHaveBeenCalled();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  fireEvent(scroll, 'contentSizeChange', 375, 640);
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByLabelText('Next question'));
+  expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
+});
+
+it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {
+  jest.spyOn(Animated, 'timing').mockReturnValue({
+    start: (complete) => complete?.({ finished: true }), stop: jest.fn(), reset: jest.fn(),
+  });
+  const screen = await ready(<FlashcardScreen />);
+  fireEvent.press(screen.getByLabelText(/^Tap to reveal /));
+  await act(async () => fireEvent.press(screen.getByLabelText('Mark card as ' + grade)));
+  await waitFor(() => expect(useMasteryStore.getState().forms).toEqual({ 'verb:masu': { correct: right, total: 1 } }));
+  expect(useMasteryStore.getState().words['食べる'] ?? 0).toBe(right);
+  expect(screen.getByLabelText(new RegExp(`1 of 20 answers today\\. Rank 10-kyū, ${points} points$`))).toBeTruthy();
+});
+
 it('asks a transitivity pair as a sentence, then shows the whole sentence and both verbs', async () => {
   const { pairList } = jest.requireActual('../utils/pairs');
   mockedPairList().push(...pairList.filter(([, pair]: [string, { intransitive: string }]) => pair.intransitive === '開く'));
@@ -288,6 +330,8 @@ it('asks a transitivity pair as a sentence, then shows the whole sentence and bo
   expect(screen.getByLabelText('Explain this verb choice')).toBeTruthy();
   expect(screen.getByText(/「ドアが」 marks the subject/)).toBeTruthy();
   await waitFor(() => expect(useSpacedRepStore.getState().weights['pair:開く/開ける']).toBeGreaterThan(1));
+  // A pair tests which verb, so it never counts toward a form's accuracy.
+  expect(useMasteryStore.getState().forms).toEqual({});
 });
 
 it('shows partner readings and meanings and records the opened partner in Recent', async () => {

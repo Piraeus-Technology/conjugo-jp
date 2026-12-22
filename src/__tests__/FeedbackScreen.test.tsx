@@ -19,6 +19,9 @@ const mockResetFlashcardStats = jest.fn();
 const mockClearFlashcardSessions = jest.fn();
 const mockResetWeights = jest.fn();
 const mockResetPracticeSettings = jest.fn();
+const mockResetMastery = jest.fn();
+const mockResetGame = jest.fn();
+const mockSetDailyGoal = jest.fn();
 
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('expo-constants', () => ({ expoConfig: { version: '1.2.0' } }));
@@ -74,6 +77,18 @@ jest.mock('../store/practiceSettingsStore', () => ({
     selector({ resetPracticeSettings: () => mockResetPracticeSettings() }),
 }));
 
+jest.mock('../store/masteryStore', () => ({
+  useMasteryStore: (selector: (value: { resetMastery: () => Promise<boolean> }) => unknown) =>
+    selector({ resetMastery: () => mockResetMastery() }),
+}));
+jest.mock('../store/gameStore', () => ({
+  useGameStore: (selector: (value: object) => unknown) => selector({
+    dailyGoal: 20,
+    setDailyGoal: (goal: number) => mockSetDailyGoal(goal),
+    resetGame: () => mockResetGame(),
+  }),
+}));
+
 describe('FeedbackScreen', () => {
   const originalPlatform = Platform.OS;
   const resetActions = [
@@ -85,6 +100,8 @@ describe('FeedbackScreen', () => {
     mockClearFlashcardSessions,
     mockResetWeights,
     mockResetPracticeSettings,
+    mockResetMastery,
+    mockResetGame,
   ];
 
   beforeEach(() => {
@@ -165,6 +182,14 @@ describe('FeedbackScreen', () => {
   it('renders More without a keyboard-avoidance wrapper', () => {
     const screen = render(<FeedbackScreen />);
     expect(screen.UNSAFE_queryByType(KeyboardAvoidingView)).toBeNull();
+  });
+
+  it('shows the current daily goal and saves another choice', () => {
+    const screen = render(<FeedbackScreen />);
+    expect(screen.getByRole('radio', { name: '20 answers a day' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '50 answers a day' })).not.toBeChecked();
+    fireEvent.press(screen.getByRole('radio', { name: '50 answers a day' }));
+    expect(mockSetDailyGoal).toHaveBeenCalledWith(50);
   });
 
   it('requires confirmation before clearing every category of learning data', async () => {

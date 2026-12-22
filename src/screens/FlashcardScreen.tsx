@@ -20,6 +20,7 @@ import { adjectiveList } from '../utils/adjectives';
 import {
   describeCard,
   generatePracticeCard,
+  practiceFormKey,
   type PracticeCard,
   type PracticePool,
 } from '../utils/practiceItems';
@@ -29,7 +30,10 @@ import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useFlashcardStatsStore } from '../store/flashcardStatsStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
+import { useMasteryStore } from '../store/masteryStore';
 import { useThemeStore } from '../store/themeStore';
+import GameStrip from '../components/GameStrip';
+import MasteryStars from '../components/MasteryStars';
 import { useSessionAutosave } from '../hooks/useSessionAutosave';
 import { useTodayKey } from '../hooks/useTodayKey';
 import type { FlashcardStackParamList } from '../types/navigation';
@@ -58,6 +62,8 @@ export default function FlashcardScreen() {
     getWeight,
     recordResult,
   } = useSpacedRepStore();
+  const loadMastery = useMasteryStore(state => state.loadMastery);
+  const recordMastery = useMasteryStore(state => state.recordMastery);
   const { autoTTS } = useThemeStore();
   const pool = useMemo((): PracticePool => ({
     verbEntries: allVerbEntries.filter(([, d]) => activeLevels.includes(d.jlpt as JLPTLevel)),
@@ -82,7 +88,9 @@ export default function FlashcardScreen() {
     loadSessions();
     loadStats();
     loadWeights();
-  }, [loadPracticeSettings, loadSessions, loadStats, loadWeights]);
+    // Loaded before an answer can change the weights the first stars come from.
+    loadMastery();
+  }, [loadPracticeSettings, loadSessions, loadStats, loadWeights, loadMastery]);
 
   useFocusEffect(useCallback(() => {
     speechGate.current.focused = true;
@@ -171,7 +179,7 @@ export default function FlashcardScreen() {
   const handleGotIt = () => {
     // Synchronous ref guard: flipped is stale state during the flip-back
     // animation, so a rapid double-tap would otherwise record the card twice.
-    if (!view || !flipped || hasGradedCard.current) return;
+    if (!card || !view || !flipped || hasGradedCard.current) return;
     hasGradedCard.current = true;
     stopSpeech();
     setFlipped(false);
@@ -179,11 +187,12 @@ export default function FlashcardScreen() {
     recordProgress(true);
     recordReview(true).catch(() => {});
     recordResult(view.srKey, true).catch(() => {});
+    recordMastery(view.srKey, practiceFormKey(card), true).catch(() => {});
     flipToFront();
   };
 
   const handleMissed = () => {
-    if (!view || !flipped || hasGradedCard.current) return;
+    if (!card || !view || !flipped || hasGradedCard.current) return;
     hasGradedCard.current = true;
     stopSpeech();
     setFlipped(false);
@@ -191,6 +200,7 @@ export default function FlashcardScreen() {
     recordProgress(false);
     recordReview(false).catch(() => {});
     recordResult(view.srKey, false).catch(() => {});
+    recordMastery(view.srKey, practiceFormKey(card), false).catch(() => {});
     flipToFront();
   };
 
@@ -263,6 +273,12 @@ export default function FlashcardScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg }]}>
+      <GameStrip
+        todayKey={todayKey}
+        unsavedCount={unsavedCount}
+        onPress={() => navigation.navigate('Progress')}
+      />
+
       {/* Today's score bar */}
       <View style={[styles.scoreBar, { backgroundColor: colors.card }]}>
         <View style={styles.scoreRow}>
@@ -390,6 +406,7 @@ export default function FlashcardScreen() {
                 <Text style={[styles.answerTranslation, { color: colors.textMuted }]}>
                   {view.translation}
                 </Text>
+                <MasteryStars wordKey={view.srKey} />
                 {exampleSentence && (
                   <>
                     <View style={[styles.exampleDivider, { backgroundColor: colors.border }]} />

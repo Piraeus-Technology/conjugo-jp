@@ -212,6 +212,20 @@ export function describeQuestion(item: PracticeQuestion, selectedAnswer?: string
   };
 }
 
+/** Where an answer counts toward per-form accuracy. A pair tests which verb, not a form. */
+export function practiceFormKey(item: PracticeQuestion | PracticeCard): string | null {
+  if (item.kind === 'pair') return null;
+  const { form } = 'question' in item ? item.question : item.card;
+  return `${item.kind === 'verb' ? 'verb' : 'adj'}:${form}`;
+}
+
+export function formKeyLabel(key: string): FormLabel | null {
+  const [kind, form] = key.split(':');
+  if (kind === 'verb') return FORM_LABELS[form as ConjugationForm] ?? null;
+  if (kind === 'adj') return ADJECTIVE_FORM_LABELS[form as AdjectiveForm] ?? null;
+  return null;
+}
+
 export interface CardView {
   headword: string;
   reading: string;

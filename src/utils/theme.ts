@@ -54,6 +54,9 @@ const lightColors = {
   calLow: '#FFEBEE',
   calLowText: '#C62828',
 
+  star: '#A8540C',
+  progressTrack: '#F3E3E6',
+
   n5Bg: '#E0F7FA', n5Text: '#007A85',
   n4Bg: '#E0F2F1', n4Text: '#00695C',
   n3Bg: '#EDE7F6', n3Text: '#4527A0',
@@ -114,6 +117,9 @@ const darkColors = {
   calMidText: '#FFB74D',
   calLow: '#3E1A1A',
   calLowText: '#EF5855',
+
+  star: '#FFB74D',
+  progressTrack: '#3A2A30',
 
   n5Bg: '#0A2E30', n5Text: '#4DD0E1',
   n4Bg: '#0D2E2B', n4Text: '#4DB6AC',

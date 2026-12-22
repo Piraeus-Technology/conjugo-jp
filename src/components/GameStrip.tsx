@@ -1,0 +1,70 @@
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import ProgressBar from './ProgressBar';
+import { useGameProgress } from '../hooks/useGameProgress';
+import { RANKS, formatPoints } from '../utils/game';
+import { fonts, radius, spacing, useColors } from '../utils/theme';
+
+// The strip is one line on purpose, so large text is capped here. The Progress
+// screen it opens shows the same numbers with no cap.
+const MAX_TEXT_SCALE = 1.3;
+
+/** Streak, today's goal, rank and points in one row. Opens the Progress screen. */
+export default function GameStrip({ todayKey, unsavedCount, onPress }: {
+  todayKey: string;
+  /** Answers on this screen that are not saved yet, so the strip agrees with the score bar. */
+  unsavedCount: number;
+  onPress: () => void;
+}) {
+  const colors = useColors();
+  const { progress, dailyGoal } = useGameProgress(todayKey);
+  const answers = (progress?.answersToday ?? 0) + unsavedCount;
+  const goalMet = answers >= dailyGoal;
+  const rank = progress && RANKS[progress.rankIndex];
+  const text = { maxFontSizeMultiplier: MAX_TEXT_SCALE, numberOfLines: 1 } as const;
+
+  return (
+    <TouchableOpacity
+      style={[styles.strip, { backgroundColor: colors.card }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+      hitSlop={{ top: 4, bottom: 4 }}
+      accessibilityRole="button"
+      accessibilityLabel={progress && rank
+        ? `${progress.streak} day streak. ${answers} of ${dailyGoal} answers today. Rank ${rank.reading}, ${formatPoints(progress.points)} points`
+        : 'Progress'}
+      accessibilityHint="Opens your progress"
+    >
+      {/* Stays in place while the totals load, so the screen below does not jump. */}
+      <View style={[styles.row, { opacity: progress ? 1 : 0 }]}>
+        <Text {...text} style={[styles.value, { color: colors.textPrimary }]}>🔥 {progress?.streak ?? 0}</Text>
+        <View style={styles.goal}>
+          <View style={styles.bar}>
+            <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primary} />
+          </View>
+          <Text {...text} style={[styles.value, { color: goalMet ? colors.successText : colors.textSecondary }]}>
+            {answers}/{dailyGoal}
+          </Text>
+        </View>
+        <Text {...text} style={[styles.value, { color: colors.primaryText }]}>
+          {rank?.name} <Text style={{ color: colors.textSecondary }}>{formatPoints(progress?.points ?? 0)} pts</Text>
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  strip: {
+    alignSelf: 'stretch',
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    marginBottom: spacing.sm,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  goal: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bar: { flex: 1, minWidth: 12 },
+  value: { fontSize: fonts.sizes.sm, fontWeight: fonts.weights.semibold },
+});

@@ -28,6 +28,9 @@ import { useFlashcardStatsStore } from '../store/flashcardStatsStore';
 import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
 import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
+import { useGameStore } from '../store/gameStore';
+import { useMasteryStore } from '../store/masteryStore';
+import { DAILY_GOALS } from '../utils/game';
 
 const IOS_STORE_URL = 'https://apps.apple.com/app/id6781443990';
 const ANDROID_STORE_URL = 'https://play.google.com/store/apps/details?id=com.piraeus.conjugojp';
@@ -45,6 +48,10 @@ export default function FeedbackScreen() {
   const clearFlashcardSessions = useFlashcardSessionStore(state => state.clearSessions);
   const resetWeights = useSpacedRepStore(state => state.resetWeights);
   const resetPracticeSettings = usePracticeSettingsStore(state => state.resetPracticeSettings);
+  const dailyGoal = useGameStore(state => state.dailyGoal);
+  const setDailyGoal = useGameStore(state => state.setDailyGoal);
+  const resetGame = useGameStore(state => state.resetGame);
+  const resetMastery = useMasteryStore(state => state.resetMastery);
   const {
     products,
     loading: tipLoading,
@@ -79,7 +86,7 @@ export default function FeedbackScreen() {
   const handleResetLearningData = () => {
     Alert.alert(
       'Reset learning data?',
-      'This permanently removes favorites, search history, quiz and flashcard stats, sessions, and adaptive practice weights from this device. Practice settings return to beginner defaults.',
+      'This permanently removes favorites, search history, quiz and flashcard stats, sessions, points, mastery stars, and adaptive practice weights from this device. Practice settings and the daily goal return to their defaults.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -101,7 +108,9 @@ export default function FeedbackScreen() {
               },
               { label: 'flashcard sessions', run: () => flashcardSessions },
               { label: 'adaptive weights', run: resetWeights },
+              { label: 'mastery stars', run: resetMastery },
               { label: 'practice settings', run: resetPracticeSettings },
+              { label: 'daily goal', run: resetGame },
             ];
             const results = await Promise.allSettled(
               operations.map(operation => operation.run()),
@@ -144,9 +153,25 @@ export default function FeedbackScreen() {
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.bg }]} contentContainerStyle={styles.content}>
-      {/* Quiz Stats */}
+      {/* Progress */}
       <TouchableOpacity
         style={[styles.rowCard, { backgroundColor: colors.card, marginTop: 0 }]}
+        onPress={() => navigation.navigate('Progress')}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Open progress"
+      >
+        <Ionicons name="trophy-outline" size={24} color={colors.primaryText} style={{ marginRight: spacing.md }} />
+        <View style={styles.rowInfo}>
+          <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Progress</Text>
+          <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>Your rank, points and mastered words</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      </TouchableOpacity>
+
+      {/* Quiz Stats */}
+      <TouchableOpacity
+        style={[styles.rowCard, { backgroundColor: colors.card }]}
         onPress={() => navigation.navigate('Stats')}
         activeOpacity={0.7}
         accessibilityRole="button"
@@ -192,7 +217,7 @@ export default function FeedbackScreen() {
             accessibilityState={{ checked: isDark }}
           />
         </View>
-        <View style={[styles.settingRow, { borderBottomWidth: 0 }]}>
+        <View style={[styles.settingRow, { borderBottomColor: colors.divider }]}>
           <Ionicons name="volume-medium-outline" size={20} color={colors.textSecondary} />
           <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>Auto-Play Audio</Text>
           <Switch
@@ -204,6 +229,32 @@ export default function FeedbackScreen() {
             accessibilityLabel="Auto-Play Audio"
             accessibilityState={{ checked: autoTTS }}
           />
+        </View>
+        <View style={styles.goalSetting}>
+          <View style={styles.goalLabel}>
+            <Ionicons name="flag-outline" size={20} color={colors.textSecondary} />
+            <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>Daily Goal</Text>
+          </View>
+          <View style={styles.goalOptions} accessibilityRole="radiogroup" accessibilityLabel="Daily goal, answers per day">
+            {DAILY_GOALS.map(goal => {
+              const selected = goal === dailyGoal;
+              return (
+                <TouchableOpacity
+                  key={goal}
+                  style={[styles.goalOption, { backgroundColor: selected ? colors.pillActiveBg : colors.pillBg }]}
+                  onPress={() => { void setDailyGoal(goal); }}
+                  activeOpacity={0.7}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${goal} answers a day`}
+                  accessibilityState={{ checked: selected }}
+                >
+                  <Text style={[styles.goalOptionText, { color: selected ? colors.pillActiveText : colors.pillText }]}>
+                    {goal}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
         </View>
       </View>
 
@@ -218,7 +269,7 @@ export default function FeedbackScreen() {
         <View style={styles.rowInfo}>
           <Text style={[styles.rowTitle, { color: colors.errorText }]}>Reset Learning Data</Text>
           <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
-            Clear favorites, history, progress, and adaptive weights
+            Clear favorites, history, points, stars, and practice progress
           </Text>
         </View>
       </TouchableOpacity>
@@ -379,6 +430,17 @@ const styles = StyleSheet.create({
     fontSize: fonts.sizes.md,
     fontWeight: fonts.weights.medium,
   },
+  goalSetting: { padding: spacing.md, gap: spacing.sm },
+  goalLabel: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  goalOptions: { flexDirection: 'row', gap: spacing.sm },
+  goalOption: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm,
+  },
+  goalOptionText: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold },
   tipDescription: {
     fontSize: fonts.sizes.sm,
     marginBottom: spacing.md,
