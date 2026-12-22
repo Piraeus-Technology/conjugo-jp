@@ -8,6 +8,7 @@ import { MAX_COUNTED_AHEAD, boardPoints, boardPosition } from '../utils/leaderbo
 import { formatNickname, randomNickname } from '../utils/nickname';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
 
+const LOST_ID = "This phone's leaderboard ID was lost, so you are no longer on the leaderboard. A name you already had on this week's board stays there until the week ends.";
 const SHORT_BOARD = 10;
 const RETRY_MS = 30000;
 
@@ -16,7 +17,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
   const colors = useColors();
   const focused = useIsFocused();
   const {
-    player, sent, loaded, board, boardError,
+    player, sent, loaded, lostId, board, boardError,
     loadLeaderboard, joinLeaderboard, leaveLeaderboard, syncScore, refreshBoard,
   } = useLeaderboardStore();
   const [name, setName] = useState(() => randomNickname());
@@ -68,7 +69,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
           if (left) {
             setName(randomNickname());
             setShowAll(false);
-          } else {
+          } else if (!useLeaderboardStore.getState().lostId) {
             Alert.alert('Could not leave', 'Check your internet connection and try again.');
           }
         },
@@ -111,6 +112,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number;
         <Text style={[styles.note, { color: colors.textSecondary }]}>
           Compare your points this week with other learners. Your name on the board would be:
         </Text>
+        {lostId && <Text style={[styles.note, { color: colors.errorText }]}>{LOST_ID}</Text>}
         <Text style={[styles.newName, { color: colors.textPrimary }]}>{formatNickname(name)}</Text>
         {button('Pick another name', () => setName(randomNickname()))}
         <Text style={[styles.note, { color: colors.textMuted }]}>

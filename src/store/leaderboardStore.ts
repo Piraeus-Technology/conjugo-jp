@@ -28,6 +28,7 @@ export interface Board {
 
 interface LeaderboardStore extends LeaderboardSnapshot {
   loaded: boolean;
+  lostId: boolean;
   board: Board | null;
   boardError: boolean;
   loadLeaderboard: () => Promise<void>;
@@ -78,14 +79,16 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     return true;
   };
 
-  /** Sign in, and start over if the phone lost its old ID: only that ID could touch the old rows. */
   const signIn = async (api: ReturnType<typeof loadApi>): Promise<string> => {
-    const uid = await api.signIn();
     const { player } = get();
-    if (player && player.uid !== uid && !(await save({ player: { ...player, uid }, weeks: [], sent: null }))) {
-      throw new Error('Could not save the new leaderboard ID');
+    const uid = await api.currentUid();
+    if (player && uid === player.uid) return uid;
+    if (player && get().player === player) {
+      set({ ...notJoined, lostId: true, board: null, boardError: false });
+      lastWriteAt = 0;
+      await save(notJoined);
     }
-    return uid;
+    throw new Error('Leaderboard ID lost');
   };
 
   const cleanupWeeks = () => {
@@ -106,9 +109,9 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const today = getTodayKey();
     const progress = readGameProgress(today);
     if (!get().player) return;
+    const api = loadApi();
+    const uid = await signIn(api);
     if (get().resetting) {
-      const api = loadApi();
-      const uid = await signIn(api);
       await api.deleteScores(get().weeks, uid);
       if (!(await save({ resetting: undefined, weeks: [], sent: null }))) return;
     }
@@ -122,8 +125,6 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const canWrite = (points !== sentPoints || (points === 0 && get().weeks.includes(week))) && (points === 0 || Date.now() - lastWriteAt >= MIN_WRITE_GAP_MS);
     if (!canWrite && oldWeeks.length === 0) return;
 
-    const api = loadApi();
-    const uid = await signIn(api);
     const { player } = get();
     if (!player) return;
 
@@ -150,6 +151,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
   return {
     ...notJoined,
     loaded: false,
+    lostId: false,
     board: null,
     boardError: false,
 
@@ -172,6 +174,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         if (!get().loaded || get().player) return;
         try {
           const uid = await loadApi().signIn();
+          set({ lostId: false, boardError: false });
           joined = await save({ player: { uid, name }, weeks: [], sent: null });
         } catch (e) {
           console.warn('Failed to join the leaderboard:', e);
@@ -253,5 +256,5 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 export function __resetLeaderboardStoreForTests() {
   queue.reset();
   lastWriteAt = 0;
-  useLeaderboardStore.setState({ ...notJoined, loaded: false, board: null, boardError: false });
+  useLeaderboardStore.setState({ ...notJoined, lostId: false, loaded: false, board: null, boardError: false });
 }

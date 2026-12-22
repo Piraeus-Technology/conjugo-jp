@@ -23,7 +23,7 @@ jest.mock(
 jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true }));
 jest.mock('../lib/firebaseConfig', () => ({ isLeaderboardConfigured: true }));
 jest.mock('../lib/leaderboardApi', () => ({
-  signIn: jest.fn(), writeScore: jest.fn(), deleteScores: jest.fn(),
+  currentUid: jest.fn(), signIn: jest.fn(), writeScore: jest.fn(), deleteScores: jest.fn(),
   fetchTopRows: jest.fn(), countPlayersAhead: jest.fn(), removePlayer: jest.fn(),
 }));
 
@@ -55,6 +55,7 @@ beforeEach(async () => {
   await AsyncStorage.clear();
   __resetLeaderboardStoreForTests();
   rows = new Map();
+  server.currentUid.mockReset().mockResolvedValue('me');
   server.signIn.mockReset().mockResolvedValue('me');
   server.writeScore.mockReset().mockImplementation(async (week, uid, name, points) => {
     rows.set(`${week}/${uid}`, { uid, name, points });
@@ -205,16 +206,14 @@ describe('store', () => {
     expect([...rows.keys()].sort()).toEqual(['2026-12-28/me', '2027-01-04/me']);
   });
 
-  it('starts over under a new ID when the phone lost the old one', async () => {
+  it.each([null, 'another'])('requires Join again for a restored ID of %s', async uid => {
     await join();
+    server.currentUid.mockResolvedValue(uid);
     await store().syncScore();
-    server.signIn.mockResolvedValue('me-again');
-    await store().refreshBoard();
-    expect(store().board?.position).toBeNull();
-    jest.advanceTimersByTime(30000);
-    await store().syncScore();
-    expect(rows.get(`${thisWeek}/me-again`)?.points).toBe(120);
-    expect(await saved()).toMatchObject({ player: { uid: 'me-again', name: me }, weeks: [thisWeek] });
+    expect(store().lostId).toBe(true);
+    expect((await saved()).player).toBeNull();
+    expect(server.signIn).toHaveBeenCalledTimes(1);
+    expect(server.writeScore).not.toHaveBeenCalled();
   });
 
   it('counts players ahead only for a player outside the top 50', async () => {

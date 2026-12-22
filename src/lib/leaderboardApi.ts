@@ -1,5 +1,5 @@
 // Every call the app makes to Firebase. Loading this file starts Firebase, so only
-// the leaderboard store may load it, and only for a player who joined.
+// the leaderboard store may load it, and only after a player presses Join.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeApp } from 'firebase/app';
 import {
@@ -56,9 +56,14 @@ async function withTimeout<T>(request: Promise<T>): Promise<T> {
 
 /** The player's random ID. Creates one the first time. */
 export async function signIn(): Promise<string> {
-  await auth.authStateReady();
+  await withTimeout(auth.authStateReady());
   const user = auth.currentUser ?? (await withTimeout(signInAnonymously(auth))).user;
   return user.uid;
+}
+
+export async function currentUid(): Promise<string | null> {
+  await withTimeout(auth.authStateReady());
+  return auth.currentUser?.uid ?? null;
 }
 
 // The UI timeout does not cancel the native request. Keep its slot until
