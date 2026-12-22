@@ -183,6 +183,25 @@ describe('store', () => {
     expect(server.deleteScores).toHaveBeenCalledWith([thisWeek, '2026-12-14'], 'me');
   });
 
+  it('saves reset cleanup before a stalled upload returns and ignores its confirmation', async () => {
+    await join();
+    let finish!: () => void;
+    const stalled = new Promise<void>(resolve => { finish = resolve; });
+    server.writeScore.mockReturnValueOnce(stalled);
+    const upload = store().syncScore();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(server.writeScore).toHaveBeenCalled();
+    practice({});
+    expect(await store().prepareScoreReset()).toBe(true);
+    const pending = { resetting: true, weeks: [thisWeek, '2026-12-14'], sent: null };
+    expect(await saved()).toMatchObject(pending);
+    finish();
+    await upload;
+    expect(await saved()).toMatchObject(pending);
+    await store().syncScore();
+    expect(server.deleteScores).toHaveBeenCalledWith(pending.weeks, 'me');
+  });
+
   it('remembers offline reset cleanup through restart and Monday', async () => {
     await join();
     await store().syncScore();

@@ -76,7 +76,7 @@ jest.mock('../store/spacedRepStore', () => ({
     selector({ resetWeights: () => mockResetWeights() }),
 }));
 jest.mock('../store/leaderboardStore', () => ({
-  useLeaderboardStore: { getState: () => ({ prepareScoreReset: jest.fn(), syncScore: mockSyncScore }) },
+  useLeaderboardStore: { getState: () => ({ prepareScoreReset: async () => true, syncScore: mockSyncScore }) },
 }));
 jest.mock('../store/practiceSettingsStore', () => ({
   usePracticeSettingsStore: (selector: (value: { resetPracticeSettings: () => Promise<boolean> }) => unknown) =>

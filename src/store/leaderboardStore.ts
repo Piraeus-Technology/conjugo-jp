@@ -40,7 +40,7 @@ interface LeaderboardStore extends LeaderboardSnapshot {
   leaveLeaderboard: () => Promise<boolean>;
   /** Bring the player's row up to date. Safe to call at any time. */
   syncScore: () => Promise<void>;
-  prepareScoreReset: () => Promise<void>;
+  prepareScoreReset: () => Promise<boolean>;
   refreshBoard: (force?: boolean, expand?: boolean) => Promise<void>;
 }
 
@@ -50,6 +50,9 @@ const MIN_WRITE_GAP_MS = 30000;
 const notJoined: LeaderboardSnapshot = { player: null, weeks: [], sent: null, resetting: undefined };
 
 const queue = createStoreQueue();
+// Reset waits for local writes only. Earlier requests must not undo it when they return.
+const storageQueue = createStoreQueue();
+let resetVersion = 0;
 let lastWriteAt = -Infinity;
 
 // Loaded on first use, so Firebase never starts for a player who has not joined.
@@ -76,11 +79,21 @@ function parseStoredLeaderboard(stored: string): LeaderboardSnapshot {
 }
 
 export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
-  const save = async (change: Partial<LeaderboardSnapshot>): Promise<boolean> => {
+  const persist = async (change: Partial<LeaderboardSnapshot>): Promise<boolean> => {
     const { player, weeks, sent, resetting } = { ...get(), ...change };
     if (!(await safeSetItem(STORAGE_KEY, JSON.stringify({ player, weeks, sent, resetting })))) return false;
     set(change);
     return true;
+  };
+
+  const save = async (change: Partial<LeaderboardSnapshot>, version?: number) => {
+    // Discard superseded changes without reporting a storage failure.
+    let saved = true;
+    await storageQueue.enqueue(async () => {
+      if (version !== undefined && version !== resetVersion) return;
+      saved = await persist(change);
+    });
+    return saved;
   };
 
   const verifyPlayer = async (api: ReturnType<typeof loadApi>): Promise<string> => {
@@ -117,15 +130,18 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
   const updateRow = async () => {
     const today = getTodayKey();
-    const progress = readGameProgress(today);
+    const version = resetVersion;
+    const saveRow = (change: Partial<LeaderboardSnapshot>) => save(change, version);
     if (!get().player) return;
     const api = loadApi();
     const uid = await verifyPlayer(api);
+    if (version !== resetVersion) return;
     if (get().resetting) {
       await api.deleteScores(get().weeks, uid);
-      if (!(await save({ resetting: undefined, weeks: [], sent: null }))) throw new Error('Could not finish reset');
+      if (!(await saveRow({ resetting: undefined, weeks: [], sent: null }))) throw new Error('Could not finish reset');
     }
-    if (!progress) return;
+    const progress = readGameProgress(today);
+    if (!progress || version !== resetVersion) return;
     const week = weekStartKey(today);
     const points = boardPoints(progress.weekPoints, today);
     const { sent } = get();
@@ -142,20 +158,22 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     if (canWrite && points === 0) {
       await invalidate([week]);
       await api.deleteScores([week], uid);
-      await save({ weeks: get().weeks.filter(item => item !== week) });
+      await saveRow({ weeks: get().weeks.filter(item => item !== week) });
     } else if (canWrite) {
-      if (!get().weeks.includes(week) && !(await save({ weeks: [...get().weeks, week] }))) throw new Error('Could not save week');
+      if (!get().weeks.includes(week) && !(await saveRow({ weeks: [...get().weeks, week] }))) throw new Error('Could not save week');
       await invalidate([week]);
+      if (version !== resetVersion) return;
       await api.writeScore(week, uid, player.name, points);
       lastWriteAt = performance.now();
-      if (!(await save({ sent: { week, points } }))) throw new Error('Could not save confirmed points');
+      if (!(await saveRow({ sent: { week, points } }))) throw new Error('Could not save confirmed points');
     }
 
     for (const oldWeek of oldWeeks) {
+      if (version !== resetVersion) return;
       if (!get().weeks.includes(oldWeek)) continue;
       await invalidate([oldWeek]);
       await api.deleteScores([oldWeek], uid);
-      await save({ weeks: get().weeks.filter(item => item !== oldWeek) });
+      await saveRow({ weeks: get().weeks.filter(item => item !== oldWeek) });
     }
   };
 
@@ -169,7 +187,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
     loadLeaderboard: async () => {
       if (get().loaded) return;
-      return queue.runLoad(async () => {
+      return storageQueue.runLoad(async () => {
         if (get().loaded) return;
         try {
           const stored = await AsyncStorage.getItem(STORAGE_KEY);
@@ -229,12 +247,16 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
     prepareScoreReset: async () => {
       await get().loadLeaderboard();
-      await queue.enqueue(async () => {
+      if (!get().loaded) return false;
+      let saved = true;
+      await storageQueue.enqueue(async () => {
         if (!get().player) return;
-        set({ board: null });
+        resetVersion++;
         const change = { resetting: true, weeks: cleanupWeeks(), sent: null };
-        if (!(await save(change))) set(change);
+        set({ ...change, board: null });
+        saved = await persist(change);
       });
+      return saved;
     },
 
     syncScore: async () => {
@@ -299,6 +321,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
 export function __resetLeaderboardStoreForTests() {
   queue.reset();
+  storageQueue.reset();
   lastWriteAt = -Infinity;
   useLeaderboardStore.setState({ ...notJoined, lostId: false, loaded: false, board: null, boardError: false, scoreError: false });
 }
