@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { isLeaderboardConfigured } from '../lib/firebaseConfig';
 import { useLeaderboardStore } from '../store/leaderboardStore';
@@ -30,22 +30,42 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   const points = boardPoints(weekPoints ?? 0, today);
   const upToDate = points === (sent?.week === week ? sent.points : 0);
 
-  const updating = useRef(false);
+  const updating = useRef<string | null>(null);
+  const requestKey = week + (showAll ? '/all' : '/short');
+  const foreground = useRef(AppState.currentState !== 'background');
   const update = useCallback(async (force = false) => {
-    if (updating.current || weekPoints === null) return;
-    updating.current = true;
+    if (updating.current === requestKey || weekPoints === null || !foreground.current) return;
+    updating.current = requestKey;
     try {
       await syncScore();
+      if (updating.current !== requestKey) return;
       await refreshBoard(force, showAll);
+      // A background sync may have completed during the list or count.
+      const state = useLeaderboardStore.getState();
+      if (state.sent && state.board?.confirmed !== state.sent && !state.boardError) {
+        await refreshBoard(false, showAll);
+      }
     } finally {
-      updating.current = false;
+      if (updating.current === requestKey) updating.current = null;
     }
-  }, [syncScore, refreshBoard, weekPoints, showAll]);
+  }, [syncScore, refreshBoard, weekPoints, showAll, requestKey]);
 
   useEffect(() => { void loadLeaderboard(); }, [loadLeaderboard]);
   useEffect(() => {
     if (focused && joined) void update();
   }, [focused, joined, week, update]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      foreground.current = state === 'active';
+      if (foreground.current && focused && joined) void update(true);
+    });
+    return () => subscription.remove();
+  }, [focused, joined, update]);
+  useEffect(() => {
+    if (focused && joined && sent && !updating.current && foreground.current && weekPoints !== null) {
+      void refreshBoard(false, showAll);
+    }
+  }, [focused, joined, sent, refreshBoard, showAll, weekPoints]);
   // Points earned right after an update have to wait for the next one.
   useEffect(() => {
     if (!focused || !joined || (upToDate && !scoreError)) return;
@@ -136,7 +156,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
     );
 
     if (weekPoints === null) return button('Leave the leaderboard', confirmLeave);
-    const current = board?.week === week ? board : null;
+    const current = board?.week === week && board.confirmed === sent ? board : null;
     const visible = current?.rows.slice(0, showAll ? undefined : SHORT_BOARD) ?? [];
     const ownRowVisible = visible.some(row => row.uid === player.uid);
     return (
