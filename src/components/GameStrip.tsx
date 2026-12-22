@@ -43,15 +43,13 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
       ) : (
         <View style={[styles.row, { opacity: progress ? 1 : 0 }]}>
           <Text {...text} style={[styles.value, { color: colors.textPrimary }]}>🔥 {progress?.streak ?? 0}</Text>
-          <View style={styles.goal}>
-            <View style={styles.bar}>
-              <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primaryText} />
-            </View>
-            <Text {...text} style={[styles.value, { color: goalMet ? colors.successText : colors.textSecondary }]}>
-              {answers}/{dailyGoal}
-            </Text>
+          <View style={styles.bar}>
+            <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primaryText} />
           </View>
-          <Text {...text} style={[styles.value, { color: colors.primaryText }]}>
+          <Text {...text} style={[styles.value, { color: goalMet ? colors.successText : colors.textSecondary }]}>
+            {answers}/{dailyGoal}
+          </Text>
+          <Text {...text} adjustsFontSizeToFit style={[styles.value, styles.rank, { color: colors.primaryText }]}>
             {rank?.name} <Text {...text} style={{ color: colors.textSecondary }}>{formatPoints(progress?.points ?? 0)} pts</Text>
           </Text>
         </View>
@@ -70,7 +68,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  goal: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  bar: { flex: 1, minWidth: 0 },
+  // Give Yoga a zero basis so the percentage fill cannot reserve space ahead of the labels.
+  bar: { flexBasis: 0, flexGrow: 1 },
+  rank: { marginLeft: spacing.xs, flexShrink: 1 },
   value: { flexShrink: 0, fontSize: fonts.sizes.xs, fontWeight: fonts.weights.semibold },
 });
