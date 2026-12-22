@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AccessibilityInfo, Alert } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
+import ProgressScreen from '../screens/ProgressScreen';
 import Leaderboard from '../components/Leaderboard';
 import * as api from '../lib/leaderboardApi';
 import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
@@ -20,7 +21,7 @@ jest.mock(
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true }));
+jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true, useNavigation: () => ({ addListener: () => jest.fn() }) }));
 jest.mock('../lib/firebaseConfig', () => ({ isLeaderboardConfigured: true }));
 jest.mock('../lib/leaderboardApi', () => ({
   currentUid: jest.fn(), signIn: jest.fn(), writeScore: jest.fn(), deleteScores: jest.fn(),
@@ -50,6 +51,7 @@ async function join() {
 }
 
 beforeEach(async () => {
+  jest.clearAllMocks();
   jest.useFakeTimers({ now: new Date(2026, 11, 22, 12), doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   await AsyncStorage.clear();
@@ -115,9 +117,10 @@ describe('store', () => {
     expect(server.writeScore).toHaveBeenCalledTimes(1);
   });
 
-  it('waits 30 seconds between writes', async () => {
+  it('waits 30 elapsed seconds between writes even across clock changes', async () => {
     await join();
     await store().syncScore();
+    jest.setSystemTime(new Date(2026, 11, 22, 1));
     practice({ '2026-12-22': 20 });
     await store().syncScore();
     expect(server.writeScore).toHaveBeenCalledTimes(1);
@@ -218,6 +221,20 @@ describe('store', () => {
     expect(server.writeScore).not.toHaveBeenCalled();
   });
 
+  it.each([1, 10, 11, 50, 51])('keeps tied position %i across expansion', async position => {
+    for (let i = 1; i <= 51; i++) {
+      rows.set(`${thisWeek}/p${i}`, { uid: `p${i}`, name: me, points: i < position ? 200 : 120 });
+    }
+    server.countPlayersAhead.mockResolvedValue(position - 1);
+    await join();
+    await store().syncScore();
+    await store().refreshBoard();
+    expect(store().board?.position).toBe(position);
+    await store().refreshBoard(false, true);
+    expect(store().board?.position).toBe(position);
+    expect(store().board?.rows).toHaveLength(50);
+  });
+
   it('caches a quick visit and counts players ahead outside the first page', async () => {
     await join();
     await store().syncScore();
@@ -236,6 +253,39 @@ describe('store', () => {
 
 describe('board', () => {
   const show = () => render(<Leaderboard weekPoints={120} today="2026-12-22" />);
+
+  it('keeps Leave reachable without replacing unreadable stars', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await join();
+    await AsyncStorage.setItem('mastery', '{broken');
+    const screen = render(<ProgressScreen />);
+    expect(await screen.findByText('Could not load your progress.')).toBeTruthy();
+    expect(screen.getByText('Leave the leaderboard')).toBeTruthy();
+    expect(await AsyncStorage.getItem('mastery')).toBe('{broken');
+  });
+
+  it('answers Leave with the lost ID notice instead of claiming a deletion', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    await join();
+    const screen = show();
+    await screen.findByLabelText(/you, 120 points/);
+    server.currentUid.mockResolvedValue(null);
+    fireEvent.press(screen.getByText('Leave the leaderboard'));
+    await act(async () => { await alert.mock.calls[0][2]?.[1].onPress?.(); });
+    expect(screen.getByText(/leaderboard ID was lost/)).toBeTruthy();
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(server.deleteScores).not.toHaveBeenCalled();
+  });
+
+  it('refreshes when another sync sends more points', async () => {
+    await join();
+    const screen = show();
+    await screen.findByLabelText(/you, 120 points/);
+    jest.advanceTimersByTime(30000);
+    practice({ '2026-12-22': 20 });
+    await act(async () => { await store().syncScore(); });
+    expect(await screen.findByLabelText(/you, 200 points/)).toBeTruthy();
+  });
 
   it('says what joining sends, joins under the name shown, and leaves', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
