@@ -317,8 +317,29 @@ it('counts the first right answer once when the initial mastery read fails', asy
   expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
 });
 
+// The React Native Jest preset runs requestAnimationFrame on a zero-delay
+// timer. Keep callbacks queued during a frame for the following frame.
+function mockAnimationFrames() {
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  jest.spyOn(global, 'requestAnimationFrame').mockImplementation(callback => {
+    frames.set(++id, callback);
+    return id;
+  });
+  jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(handle => {
+    if (handle != null) frames.delete(handle);
+  });
+  return () => act(() => {
+    for (const [handle, callback] of [...frames]) {
+      frames.delete(handle);
+      callback(0);
+    }
+  });
+}
+
 it('reveals Next without a height change on a right answer and returns to the top on Next', async () => {
   const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
   const scroll = screen.UNSAFE_getByType(ScrollView);
   const { scrollToEnd, scrollTo } = scroll.instance;
   const nextButton = () => screen.UNSAFE_getAllByType(TouchableOpacity)
@@ -331,6 +352,8 @@ it('reveals Next without a height change on a right answer and returns to the to
   await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
   expect(nextButton()).not.toBe(placeholder);
   fireEvent(screen.getByLabelText('Next question'), 'layout');
+  advanceFrame();
+  advanceFrame();
   expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
   expect(scrollToEnd).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByLabelText('Next question'));
@@ -339,6 +362,7 @@ it('reveals Next without a height change on a right answer and returns to the to
 
 it('waits for the new layout after a miss before scrolling to Next', async () => {
   const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
   const scroll = screen.UNSAFE_getByType(ScrollView);
   const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
   fireEvent(scroll, 'contentSizeChange', 375, 600);
@@ -346,22 +370,57 @@ it('waits for the new layout after a miss before scrolling to Next', async () =>
   expect(end).not.toHaveBeenCalled();
   fireEvent(scroll, 'contentSizeChange', 375, 720);
   fireEvent(screen.getByLabelText('Next question'), 'layout');
+  expect(end).not.toHaveBeenCalled();
+  advanceFrame();
+  expect(end).not.toHaveBeenCalled();
+  advanceFrame();
   expect(end).toHaveBeenCalledWith({ animated: false });
   expect(end).toHaveBeenCalledTimes(1);
 });
 
 it('leaves scrolling alone when Why? closes and reopens', async () => {
   const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
   const scroll = screen.UNSAFE_getByType(ScrollView);
   await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
   fireEvent(screen.getByLabelText('Next question'), 'layout');
+  advanceFrame();
+  advanceFrame();
   const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
   for (const height of [600, 720]) {
     fireEvent.press(screen.getByText('Why?'));
     fireEvent(scroll, 'contentSizeChange', 375, height);
     fireEvent(screen.getByLabelText('Next question'), 'layout');
+    advanceFrame();
+    advanceFrame();
     expect(end).not.toHaveBeenCalled();
   }
+});
+
+it('drops the pending scroll when Next is tapped between frames', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const end = jest.mocked(screen.UNSAFE_getByType(ScrollView).instance.scrollToEnd).mockClear();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  const next = screen.getByLabelText('Next question');
+  fireEvent(next, 'layout');
+  advanceFrame();
+  fireEvent.press(next);
+  advanceFrame();
+  expect(end).not.toHaveBeenCalled();
+});
+
+it('drops the pending scroll when the quiz loses focus', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const blur = jest.mocked(useFocusEffect).mock.calls[0][0]();
+  const end = jest.mocked(screen.UNSAFE_getByType(ScrollView).instance.scrollToEnd).mockClear();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  if (typeof blur === 'function') blur();
+  advanceFrame();
+  advanceFrame();
+  expect(end).not.toHaveBeenCalled();
 });
 
 it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {

@@ -91,7 +91,20 @@ export default function QuizScreen() {
     loadMastery();
   }, [loadStats, loadWeights, loadPracticeSettings, loadSessions, loadMastery]);
 
-  useFocusEffect(useCallback(() => () => stopSpeech(), []));
+  const pendingReveal = React.useRef(false);
+  const revealFrame = React.useRef<number | null>(null);
+  const cancelReveal = useCallback(() => {
+    pendingReveal.current = false;
+    if (revealFrame.current !== null) {
+      cancelAnimationFrame(revealFrame.current);
+      revealFrame.current = null;
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => () => {
+    cancelReveal();
+    stopSpeech();
+  }, [cancelReveal]));
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -122,12 +135,13 @@ export default function QuizScreen() {
 
   useEffect(() => {
     if (statsLoaded && weightsLoaded && settingsLoaded) {
+      cancelReveal();
       // eslint-disable-next-line react-hooks/set-state-in-effect -- initialize the question when the practice stores finish loading
       setQuestion(generatePracticeQuestion(pool, getWeight));
       setSelectedAnswer(null);
       hasRecordedAnswer.current = false;
     }
-  }, [statsLoaded, weightsLoaded, settingsLoaded, pool, getWeight]);
+  }, [statsLoaded, weightsLoaded, settingsLoaded, pool, getWeight, cancelReveal]);
 
   const view = useMemo(
     () => (question ? describeQuestion(question, selectedAnswer ?? undefined) : null),
@@ -136,14 +150,19 @@ export default function QuizScreen() {
   const isCorrect = selectedAnswer === view?.correctAnswer;
   const answered = selectedAnswer !== null;
 
-  // Android runs scroll commands before layout updates in the same batch,
-  // so scrollToEnd would use the old height before Why? was added. Remount
-  // Next on answer to get a fresh layout event even when its position is unchanged.
-  const pendingReveal = React.useRef(false);
+  // Remount Next even on a right answer so unchanged height still triggers onLayout.
+  // Android can emit onLayout before mounting Why? and runs scroll commands
+  // before layout updates in the same batch. The first frame can still be
+  // part of that commit. The second lets a full UI dispatch pass before scrolling.
   const revealNext = () => {
     if (!pendingReveal.current) return;
     pendingReveal.current = false;
-    scrollView.current?.scrollToEnd({ animated: false });
+    revealFrame.current = requestAnimationFrame(() => {
+      revealFrame.current = requestAnimationFrame(() => {
+        revealFrame.current = null;
+        scrollView.current?.scrollToEnd({ animated: false });
+      });
+    });
   };
 
   const handleAnswer = (answer: string) => {
@@ -189,6 +208,7 @@ export default function QuizScreen() {
 
   const handleNext = () => {
     if (!hasRecordedAnswer.current) return;
+    cancelReveal();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setQuestion(generatePracticeQuestion(pool, getWeight));
     setSelectedAnswer(null);
