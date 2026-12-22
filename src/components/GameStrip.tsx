@@ -42,7 +42,7 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
           <Text {...text} style={[styles.value, { color: colors.textPrimary }]}>🔥 {progress?.streak ?? 0}</Text>
           <View style={styles.goal}>
             <View style={styles.bar}>
-              <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primary} />
+              <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primaryText} />
             </View>
             <Text {...text} style={[styles.value, { color: goalMet ? colors.successText : colors.textSecondary }]}>
               {answers}/{dailyGoal}

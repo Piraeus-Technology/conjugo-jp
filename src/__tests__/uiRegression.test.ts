@@ -199,6 +199,9 @@ describe('UI regression guards', () => {
     for (const [text, surface] of textPairs) {
       expect(contrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5);
     }
+    for (const fill of [colors.primaryText, colors.successText]) {
+      expect(contrastRatio(fill, colors.progressTrack)).toBeGreaterThanOrEqual(3);
+    }
     expect(contrastRatio(colors.uncheckedOutline, colors.card)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(colors.practiceBorder, colors.card)).toBeGreaterThanOrEqual(1.7);
     expect(contrastRatio(colors.practiceBorder, colors.flashcardBack)).toBeGreaterThanOrEqual(1.7);

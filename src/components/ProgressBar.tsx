@@ -16,7 +16,7 @@ export default function ProgressBar({ fraction, color, height = 8 }: {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <View style={[styles.fill, { width: `${percent}%`, backgroundColor: color ?? colors.primary }]} />
+      <View style={[styles.fill, { width: `${percent}%`, backgroundColor: color ?? colors.primaryText }]} />
     </View>
   );
 }
