@@ -4,7 +4,7 @@ import { readGameProgress } from '../hooks/useGameProgress';
 import { isLeaderboardConfigured } from '../lib/firebaseConfig';
 import { getTodayKey } from '../utils/dayKey';
 import { weekStartKey } from '../utils/game';
-import { BOARD_SIZE, boardPoints, boardPosition, type BoardRow } from '../utils/leaderboard';
+import { SHORT_BOARD, boardPoints, boardPosition, type BoardRow } from '../utils/leaderboard';
 import { isNickname, type Nickname } from '../utils/nickname';
 import { safeSetItem } from '../utils/safeStorage';
 import { createStoreQueue } from '../utils/storeQueue';
@@ -20,6 +20,9 @@ interface LeaderboardSnapshot {
 }
 
 export interface Board {
+  loadedAt: number;
+  expanded: boolean;
+  confirmed: LeaderboardSnapshot['sent'];
   week: string;
   rows: BoardRow[];
   /** Null while the player has no points on the board. */
@@ -38,7 +41,7 @@ interface LeaderboardStore extends LeaderboardSnapshot {
   /** Bring the player's row up to date. Safe to call at any time. */
   syncScore: () => Promise<void>;
   resetScores: () => Promise<void>;
-  refreshBoard: () => Promise<void>;
+  refreshBoard: (force?: boolean, expand?: boolean) => Promise<void>;
 }
 
 const STORAGE_KEY = 'leaderboard';
@@ -241,10 +244,13 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       });
     },
 
-    refreshBoard: async () => {
-      const { player, sent } = get();
+    refreshBoard: async (force = false, expand = false) => {
+      const { player, sent, board, boardError } = get();
       if (!isLeaderboardConfigured || !player) return;
       const week = weekStartKey(getTodayKey());
+      const cached = board?.week === week && board.confirmed === sent ? board : null;
+      const fresh = cached && performance.now() - cached.loadedAt < 60000;
+      if (!force && !boardError && fresh && (!expand || cached.expanded || cached.rows.length < SHORT_BOARD)) return;
       const current = () => get().player === player && get().sent === sent && weekStartKey(getTodayKey()) === week;
       const read = async () => {
         try {
@@ -255,15 +261,25 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
             });
             return;
           }
-          const rows = (await api.fetchTopRows(week)).filter(row =>
-            row.uid !== get().player?.uid || (get().sent?.week === week && row.points === get().sent?.points));
+          const reuse = expand && !force && fresh && !boardError;
+          const first = reuse ? cached.rows.slice(0, SHORT_BOARD) : await api.fetchTopRows(week);
+          if (!current()) return;
+          const all = expand && first.length === SHORT_BOARD
+            ? [...first, ...await api.fetchTopRows(week, first[SHORT_BOARD - 1])]
+            : first;
+          const rows = all.filter(row =>
+            row.uid !== player.uid || (sent?.week === week && row.points === sent.points));
           if (!current()) return;
           let position: number | null = null;
           if (sent?.week === week) {
             position = boardPosition(rows, sent.points);
-            if (position > BOARD_SIZE) position = await api.countPlayersAhead(week, sent.points) + 1;
+            if (position > rows.length && rows.length >= SHORT_BOARD) position = await api.countPlayersAhead(week, sent.points) + 1;
           }
-          if (current()) set({ board: { week, rows, position }, boardError: false });
+          if (current()) set({
+            board: { week, rows, position, confirmed: sent, expanded: expand,
+              loadedAt: reuse ? cached.loadedAt : performance.now() },
+            boardError: false,
+          });
         } catch (e) {
           console.warn('Failed to load the leaderboard:', e);
           if (current()) set({ boardError: true });

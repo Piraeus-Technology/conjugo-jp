@@ -4,12 +4,11 @@ import { useIsFocused } from '@react-navigation/native';
 import { isLeaderboardConfigured } from '../lib/firebaseConfig';
 import { useLeaderboardStore } from '../store/leaderboardStore';
 import { formatPoints, weekStartKey } from '../utils/game';
-import { MAX_COUNTED_AHEAD, boardPoints, boardPosition } from '../utils/leaderboard';
+import { BOARD_SIZE, SHORT_BOARD, MAX_COUNTED_AHEAD, boardPoints, boardPosition } from '../utils/leaderboard';
 import { formatNickname, randomNickname } from '../utils/nickname';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
 
 const LOST_ID = "This phone's leaderboard ID was lost, so you are no longer on the leaderboard. A name you already had on this week's board stays there until the week ends.";
-const SHORT_BOARD = 10;
 const RETRY_MS = 30000;
 
 /** This week's leaderboard. Contacts the server only for a player who joined. */
@@ -32,16 +31,16 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   const upToDate = points === (sent?.week === week ? sent.points : 0);
 
   const updating = useRef(false);
-  const update = useCallback(async () => {
+  const update = useCallback(async (force = false) => {
     if (updating.current || weekPoints === null) return;
     updating.current = true;
     try {
       await syncScore();
-      await refreshBoard();
+      await refreshBoard(force, showAll);
     } finally {
       updating.current = false;
     }
-  }, [syncScore, refreshBoard, weekPoints]);
+  }, [syncScore, refreshBoard, weekPoints, showAll]);
 
   useEffect(() => { void loadLeaderboard(); }, [loadLeaderboard]);
   useEffect(() => {
@@ -148,7 +147,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
               Could not reach the leaderboard. Check your internet connection and the date on this phone. Your
               points are safe.
             </Text>
-            {button('Try again', () => { void update(); })}
+            {button('Try again', () => { void update(true); })}
           </>
         )}
         {!current && !failed && (
@@ -164,8 +163,8 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
           current.position > MAX_COUNTED_AHEAD ? `${MAX_COUNTED_AHEAD}+` : `${current.position}`,
           formatNickname(player.name), sent.points, true, 'own',
         )}
-        {current && current.rows.length > SHORT_BOARD && button(
-          showAll ? `Show the top ${SHORT_BOARD}` : `Show the top ${current.rows.length}`, () => setShowAll(value => !value),
+        {current && (current.rows.length > SHORT_BOARD || (!current.expanded && current.rows.length === SHORT_BOARD)) && button(
+          showAll ? `Show the top ${SHORT_BOARD}` : `Show the top ${BOARD_SIZE}`, () => setShowAll(value => !value),
         )}
         <Text style={[styles.note, { color: colors.textMuted }]}>
           {points === 0

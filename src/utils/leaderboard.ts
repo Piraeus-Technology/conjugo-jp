@@ -1,5 +1,6 @@
 import type { Nickname } from './nickname';
 
+export const SHORT_BOARD = 10;
 export const BOARD_SIZE = 50;
 /** With more players ahead than this, the board says "500+" instead of counting on. */
 export const MAX_COUNTED_AHEAD = 500;

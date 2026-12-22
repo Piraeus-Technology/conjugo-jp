@@ -61,8 +61,8 @@ beforeEach(async () => {
     rows.set(`${week}/${uid}`, { uid, name, points });
   });
   server.deleteScores.mockReset().mockImplementation(async (weeks, uid) => { for (const week of weeks) rows.delete(`${week}/${uid}`); });
-  server.fetchTopRows.mockReset().mockImplementation(async week => [...rows]
-    .filter(([key]) => key.startsWith(week)).map(([, row]) => row).sort((a, b) => b.points - a.points).slice(0, 50));
+  server.fetchTopRows.mockReset().mockImplementation(async (week, after) => [...rows]
+    .filter(([key]) => key.startsWith(week)).map(([, row]) => row).sort((a, b) => b.points - a.points).slice(after ? 10 : 0, after ? 50 : 10));
   server.countPlayersAhead.mockReset().mockResolvedValue(0);
   server.removePlayer.mockReset().mockResolvedValue(undefined);
   practice({ '2026-12-21': 5, '2026-12-22': 7, '2026-12-20': 90 });
@@ -217,13 +217,16 @@ describe('store', () => {
     expect(server.writeScore).not.toHaveBeenCalled();
   });
 
-  it('counts players ahead only for a player outside the top 50', async () => {
+  it('caches a quick visit and counts players ahead outside the first page', async () => {
     await join();
     await store().syncScore();
     await store().refreshBoard();
     expect(store().board?.position).toBe(1);
     expect(server.countPlayersAhead).not.toHaveBeenCalled();
     for (let i = 0; i < 60; i++) rows.set(`${thisWeek}/p${i}`, { uid: `p${i}`, name: me, points: 500 + i });
+    await store().refreshBoard();
+    expect(server.fetchTopRows).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(60000);
     server.countPlayersAhead.mockResolvedValue(60);
     await store().refreshBoard();
     expect(store().board?.position).toBe(61);
@@ -260,13 +263,15 @@ describe('board', () => {
 
   it('shows ten players and the player below them until asked for more', async () => {
     for (let i = 0; i < 20; i++) rows.set(`${thisWeek}/p${i}`, { uid: `p${i}`, name: [1, 1, 100 + i], points: 1000 - i });
+    server.countPlayersAhead.mockResolvedValue(20);
     await join();
     const screen = show();
     expect(await screen.findByLabelText('10. Bright Bear 109, 991 points')).toBeTruthy();
     expect(screen.queryByLabelText('11. Bright Bear 110, 990 points')).toBeNull();
     expect(screen.getByLabelText('21. Swift Otter 482, you, 120 points')).toBeTruthy();
-    fireEvent.press(screen.getByText('Show the top 21'));
-    expect(screen.getByLabelText('11. Bright Bear 110, 990 points')).toBeTruthy();
+    expect(server.fetchTopRows).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByText('Show the top 50'));
+    expect(await screen.findByLabelText('11. Bright Bear 110, 990 points')).toBeTruthy();
     expect(screen.getAllByLabelText(/, you,/)).toHaveLength(1);
   });
 

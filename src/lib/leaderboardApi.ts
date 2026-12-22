@@ -14,6 +14,8 @@ import {
   collection,
   writeBatch,
   doc,
+  documentId,
+  startAfter,
   getCount,
   getDocs,
   getFirestore,
@@ -24,7 +26,7 @@ import {
   setDoc,
   where,
 } from 'firebase/firestore/lite';
-import { BOARD_SIZE, MAX_COUNTED_AHEAD, type BoardRow } from '../utils/leaderboard';
+import { BOARD_SIZE, SHORT_BOARD, MAX_COUNTED_AHEAD, type BoardRow } from '../utils/leaderboard';
 import { isNickname, type Nickname } from '../utils/nickname';
 import { firebaseConfig } from './firebaseConfig';
 
@@ -93,8 +95,12 @@ export function deleteScores(weeks: string[], uid: string): Promise<void> {
   });
 }
 
-export async function fetchTopRows(week: string): Promise<BoardRow[]> {
-  const snapshot = await withTimeout(getDocs(query(scores(week), orderBy('points', 'desc'), limit(BOARD_SIZE))));
+export async function fetchTopRows(week: string, after?: BoardRow): Promise<BoardRow[]> {
+  const ordered = query(scores(week), orderBy('points', 'desc'), orderBy(documentId(), 'desc'));
+  const page = after
+    ? query(ordered, startAfter(after.points, after.uid), limit(BOARD_SIZE - SHORT_BOARD))
+    : query(ordered, limit(SHORT_BOARD));
+  const snapshot = await withTimeout(getDocs(page));
   return snapshot.docs.flatMap(row => {
     const { name, points } = row.data();
     return isNickname(name) && Number.isInteger(points) ? [{ uid: row.id, name, points }] : [];
