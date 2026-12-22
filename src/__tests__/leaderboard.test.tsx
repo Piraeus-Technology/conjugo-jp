@@ -1,6 +1,6 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
+import { AccessibilityInfo, Alert } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import Leaderboard from '../components/Leaderboard';
@@ -241,10 +241,13 @@ describe('board', () => {
     rows.set(`${thisWeek}/a`, { uid: 'a', name: [0, 0, 100], points: 900 });
     const screen = show();
     await screen.findByText(/Joining puts this name and your points for the week/);
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
     fireEvent.press(screen.getByText('Pick another name'));
     const shown = screen.getByText(/^[A-Z][a-z]+ [A-Z][a-z]+ [0-9]{3}$/).props.children;
     await act(async () => fireEvent.press(screen.getByText('Join the leaderboard')));
     expect(formatNickname(store().player!.name)).toBe(shown);
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith(shown);
     const name = formatNickname(store().player!.name);
     expect(await screen.findByLabelText('1. Brave Badger 100, 900 points')).toBeTruthy();
     expect(screen.getByLabelText(`2. ${name}, you, 120 points`)).toBeTruthy();

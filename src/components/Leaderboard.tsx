@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Alert, AppState, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { isLeaderboardConfigured } from '../lib/firebaseConfig';
 import { useLeaderboardStore } from '../store/leaderboardStore';
@@ -8,6 +8,9 @@ import { BOARD_SIZE, SHORT_BOARD, MAX_COUNTED_AHEAD, boardPoints, boardPosition 
 import { formatNickname, randomNickname } from '../utils/nickname';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
 
+const JOIN_ERROR = 'Could not join. Check your internet connection and the free space on this phone, then try again.';
+const BOARD_ERROR = 'Could not reach the leaderboard. Check your internet connection and the date on this phone. Your points are safe.';
+const announce = (message: string) => AccessibilityInfo.announceForAccessibility?.(message);
 const LOST_ID = "This phone's leaderboard ID was lost, so you are no longer on the leaderboard. A name you already had on this week's board stays there until the week ends.";
 const RETRY_MS = 30000;
 
@@ -32,6 +35,14 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   const week = weekStartKey(today);
   const points = boardPoints(weekPoints ?? 0, today);
   const upToDate = points === (sent?.week === week ? sent.points : 0);
+
+  const notice = lostId ? LOST_ID : joined && failed ? BOARD_ERROR : null;
+  const announced = useRef<string | null>(null);
+  useEffect(() => {
+    if (focused && notice && announced.current !== notice) announce(notice);
+    if (focused || !notice) announced.current = notice;
+    if (!focused && announced.current === LOST_ID) useLeaderboardStore.setState({ lostId: false });
+  }, [focused, notice]);
 
   const updating = useRef<string | null>(null);
   const requestKey = week + (showAll ? '/all' : '/short');
@@ -81,7 +92,9 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
 
   const join = async () => {
     setAction('join');
-    setJoinFailed(!(await joinLeaderboard(name)));
+    const success = await joinLeaderboard(name);
+    setJoinFailed(!success);
+    if (!success) announce(JOIN_ERROR);
     setAction(null);
   };
 
@@ -146,7 +159,11 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
         </Text>
         {lostId && <Text style={[styles.note, { color: colors.errorText }]}>{LOST_ID}</Text>}
         <Text style={[styles.newName, { color: colors.textPrimary }]}>{formatNickname(name)}</Text>
-        {button('Pick another name', () => setName(randomNickname()))}
+        {button('Pick another name', () => {
+          const next = randomNickname();
+          setName(next);
+          announce(formatNickname(next));
+        })}
         <Text style={[styles.note, { color: colors.textMuted }]}>
           Joining puts this name and your points for the week on a board other learners can see. A random ID
           and the time of your last update are stored with them. Your practice history is not sent. Leaving
@@ -154,8 +171,8 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
           until the week ends.
         </Text>
         {joinFailed && (
-          <Text style={[styles.note, { color: colors.errorText }]} accessibilityLiveRegion="polite">
-            Could not join. Check your internet connection and the free space on this phone, then try again.
+          <Text style={[styles.note, { color: colors.errorText }]}>
+            {JOIN_ERROR}
           </Text>
         )}
         {button(action === 'join' ? 'Joining…' : 'Join the leaderboard', () => { void join(); }, true)}
@@ -170,9 +187,8 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
       <>
         {failed && (
           <>
-            <Text style={[styles.note, { color: colors.textSecondary }]} accessibilityLiveRegion="polite">
-              Could not reach the leaderboard. Check your internet connection and the date on this phone. Your
-              points are safe.
+            <Text style={[styles.note, { color: colors.textSecondary }]}>
+              {BOARD_ERROR}
             </Text>
             {button('Try again', () => { void update(true); })}
           </>
