@@ -61,12 +61,27 @@ export async function signIn(): Promise<string> {
   return user.uid;
 }
 
+// The UI timeout does not cancel the native request. Keep its slot until
+// Firebase settles it, or abandon a stuck connection after five minutes.
+let pending: { started: number } | undefined;
+async function mutate(start: () => Promise<void>): Promise<void> {
+  const started = performance.now();
+  if (pending && started - pending.started < 300000) {
+    throw new Error('A leaderboard change is still pending');
+  }
+  const slot = { started };
+  pending = slot;
+  await withTimeout(Promise.resolve().then(start).finally(() => {
+    if (pending === slot) pending = undefined;
+  }));
+}
+
 export function writeScore(week: string, uid: string, name: Nickname, points: number): Promise<void> {
-  return withTimeout(setDoc(doc(scores(week), uid), { points, name: [...name], updatedAt: serverTimestamp() }));
+  return mutate(() => setDoc(doc(scores(week), uid), { points, name: [...name], updatedAt: serverTimestamp() }));
 }
 
 export function deleteScore(week: string, uid: string): Promise<void> {
-  return withTimeout(deleteDoc(doc(scores(week), uid)));
+  return mutate(() => deleteDoc(doc(scores(week), uid)));
 }
 
 export async function fetchTopRows(week: string): Promise<BoardRow[]> {
