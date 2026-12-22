@@ -12,7 +12,7 @@ import {
 } from 'firebase/auth';
 import {
   collection,
-  deleteDoc,
+  writeBatch,
   doc,
   getCount,
   getDocs,
@@ -80,8 +80,12 @@ export function writeScore(week: string, uid: string, name: Nickname, points: nu
   return mutate(() => setDoc(doc(scores(week), uid), { points, name: [...name], updatedAt: serverTimestamp() }));
 }
 
-export function deleteScore(week: string, uid: string): Promise<void> {
-  return mutate(() => deleteDoc(doc(scores(week), uid)));
+export function deleteScores(weeks: string[], uid: string): Promise<void> {
+  return mutate(() => {
+    const batch = writeBatch(db);
+    for (const week of weeks) batch.delete(doc(scores(week), uid));
+    return batch.commit();
+  });
 }
 
 export async function fetchTopRows(week: string): Promise<BoardRow[]> {
