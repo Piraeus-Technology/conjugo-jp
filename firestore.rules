@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// The weekly leaderboard, and nothing else. Players are anonymous. Scores are
+// reported by the app, so these rules keep a false score plausible, not
+// impossible. Run `npm run test:rules` before every deploy.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // `week` is the Monday a player's own week starts on, such as 2026-12-21.
+    match /weeks/{week}/scores/{uid} {
+      function weekStart() {
+        return timestamp.date(int(week.split('-')[0]), int(week.split('-')[1]), int(week.split('-')[2]));
+      }
+
+      // It is Monday first at UTC+14, and Sunday ends last at UTC-12.
+      function firstMonday() {
+        return weekStart() - duration.value(14, 'h');
+      }
+
+      function isOpenWeek() {
+        return week.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && weekStart().month() == int(week.split('-')[1])
+          && weekStart().dayOfWeek() == 1
+          && request.time >= firstMonday()
+          && request.time < weekStart() + duration.value(180, 'h');
+      }
+
+      // The numbers match src/utils/leaderboard.ts and the list lengths in
+      // src/utils/nickname.ts.
+      function isScore(data) {
+        return data.keys().hasAll(['points', 'name', 'updatedAt'])
+          && data.keys().hasOnly(['points', 'name', 'updatedAt'])
+          && data.points is int
+          && data.points > 0
+          && data.points <= 100000
+          && data.points <= 15000 * (int((request.time - firstMonday()).seconds() / 86400) + 1)
+          && data.name is list
+          && data.name.size() == 3
+          && data.name[0] is int && data.name[0] >= 0 && data.name[0] < 32
+          && data.name[1] is int && data.name[1] >= 0 && data.name[1] < 32
+          && data.name[2] is int && data.name[2] >= 100 && data.name[2] <= 999
+          && data.updatedAt == request.time;
+      }
+
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      allow list: if request.auth != null && request.query.limit <= 500 && isOpenWeek();
+      allow create: if isOwner() && isOpenWeek() && isScore(request.resource.data);
+      allow update: if isOwner() && isOpenWeek() && isScore(request.resource.data)
+        && request.time > resource.data.updatedAt + duration.value(20, 's');
+      allow delete: if isOwner();
+    }
+  }
+}

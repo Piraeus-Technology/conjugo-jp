@@ -18,7 +18,10 @@ jest.mock(
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ addListener: () => jest.fn() }) }));
+jest.mock('@react-navigation/native', () => ({
+  useIsFocused: () => true,
+  useNavigation: () => ({ addListener: () => jest.fn() }),
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 const today = getTodayKey();

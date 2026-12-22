@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Leaderboard from '../components/Leaderboard';
 import ProgressBar from '../components/ProgressBar';
 import verbs from '../data/verbs.json';
 import { loadGameProgress, useGameProgress } from '../hooks/useGameProgress';
@@ -44,7 +45,8 @@ const wordSets: { title: string; sets: WordSet[] }[] = [
 
 export default function ProgressScreen() {
   const colors = useColors();
-  const { progress, dailyGoal, loadError } = useGameProgress(useTodayKey());
+  const today = useTodayKey();
+  const { progress, dailyGoal, loadError } = useGameProgress(today);
   const {
     words, forms, loaded: masteryLoaded, loadError: masteryLoadError, loadMastery,
   } = useMasteryStore();
@@ -72,7 +74,7 @@ export default function ProgressScreen() {
     .sort((a, b) => a.accuracy - b.accuracy), [forms]);
 
   if (loadError || (masteryLoadError && !masteryLoaded)) return (
-    <View style={[styles.container, styles.status, { backgroundColor: colors.bg }]}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.status}>
       <Text style={[styles.statusText, { color: colors.textMuted }]}>Could not load your progress.</Text>
       <TouchableOpacity
         style={[styles.retryButton, { backgroundColor: colors.primary }]}
@@ -85,13 +87,15 @@ export default function ProgressScreen() {
       >
         <Text style={styles.retryButtonText}>Retry</Text>
       </TouchableOpacity>
-    </View>
+      <Leaderboard weekPoints={null} today={today} />
+    </ScrollView>
   );
 
   if (!progress || !masteryLoaded) return (
-    <View style={[styles.container, styles.status, { backgroundColor: colors.bg }]}>
+    <ScrollView style={{ backgroundColor: colors.bg }} contentContainerStyle={styles.status}>
       <Text style={[styles.statusText, { color: colors.textMuted }]}>Loading progress…</Text>
-    </View>
+      <Leaderboard weekPoints={null} today={today} />
+    </ScrollView>
   );
 
   const rank = RANKS[progress.rankIndex];
@@ -138,6 +142,8 @@ export default function ProgressScreen() {
         {stat(formatPoints(progress.weekPoints), 'Points this week')}
         {stat(formatPoints(progress.lastWeekPoints), 'Points last week')}
       </View>
+
+      <Leaderboard weekPoints={progress.weekPoints} today={today} />
 
       {sectionTitle('Mastered words')}
       <View style={[styles.card, { backgroundColor: colors.card }]}>
@@ -209,7 +215,7 @@ export default function ProgressScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  status: { alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  status: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   statusText: { fontSize: fonts.sizes.md, textAlign: 'center' },
   retryButton: {
     minHeight: 44,

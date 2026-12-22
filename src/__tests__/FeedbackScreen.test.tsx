@@ -24,6 +24,7 @@ const mockResetPracticeSettings = jest.fn();
 const mockResetMastery = jest.fn();
 const mockResetGame = jest.fn();
 const mockSetDailyGoal = jest.fn();
+const mockSyncScore = jest.fn();
 
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('expo-constants', () => ({ expoConfig: { version: '1.2.0' } }));
@@ -73,6 +74,9 @@ jest.mock('../store/flashcardSessionStore', () => ({
 jest.mock('../store/spacedRepStore', () => ({
   useSpacedRepStore: (selector: (value: { resetWeights: () => Promise<boolean> }) => unknown) =>
     selector({ resetWeights: () => mockResetWeights() }),
+}));
+jest.mock('../store/leaderboardStore', () => ({
+  useLeaderboardStore: { getState: () => ({ prepareScoreReset: async () => true, syncScore: mockSyncScore }) },
 }));
 jest.mock('../store/practiceSettingsStore', () => ({
   usePracticeSettingsStore: (selector: (value: { resetPracticeSettings: () => Promise<boolean> }) => unknown) =>
@@ -222,6 +226,7 @@ describe('FeedbackScreen', () => {
     for (const reset of resetActions) {
       expect(reset).toHaveBeenCalledTimes(1);
     }
+    expect(mockSyncScore).toHaveBeenCalledTimes(1);
     expect(alert).toHaveBeenLastCalledWith('Learning data reset');
   });
 

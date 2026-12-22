@@ -9,11 +9,14 @@ export function useTodayKey(): string {
 
   useEffect(() => {
     const refresh = () => setDay(getTodayKey());
+    // Also catch midnight while a screen stays open.
+    const timer = setInterval(refresh, 30000);
     const unsubscribe = navigation.addListener('focus', refresh);
     const appState = AppState.addEventListener('change', state => {
       if (state === 'active') refresh();
     });
     return () => {
+      clearInterval(timer);
       unsubscribe();
       appState.remove();
     };

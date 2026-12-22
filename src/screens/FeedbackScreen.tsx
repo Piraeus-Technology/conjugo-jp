@@ -29,6 +29,7 @@ import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
 import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useGameStore } from '../store/gameStore';
+import { useLeaderboardStore } from '../store/leaderboardStore';
 import { useMasteryStore } from '../store/masteryStore';
 import { DAILY_GOALS } from '../utils/game';
 
@@ -115,12 +116,20 @@ export default function FeedbackScreen() {
             const results = await Promise.allSettled(
               operations.map(operation => operation.run()),
             );
+            // Wait only for the local cleanup record, even during a stalled upload.
+            const leaderboard = useLeaderboardStore.getState();
+            const cleanupSaved = await leaderboard.prepareScoreReset();
+            void leaderboard.syncScore();
             const failed = operations.filter((_, index) => {
               const result = results[index];
               return result.status === 'rejected' || !result.value;
             });
 
-            if (failed.length === 0) {
+            const failedLabels = failed.map(item => item.label);
+            if (!cleanupSaved && failed.length < operations.length) {
+              failedLabels.push('leaderboard cleanup');
+            }
+            if (failedLabels.length === 0) {
               Alert.alert('Learning data reset');
             } else if (failed.length === operations.length) {
               Alert.alert(
@@ -130,7 +139,7 @@ export default function FeedbackScreen() {
             } else {
               Alert.alert(
                 'Reset incomplete',
-                `Some data was cleared, but these items remain: ${failed.map(item => item.label).join(', ')}. Please try again.`,
+                `Some data was cleared, but these items remain: ${failedLabels.join(', ')}. Please try again.`,
               );
             }
           },
