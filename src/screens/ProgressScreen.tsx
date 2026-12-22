@@ -143,7 +143,7 @@ export default function ProgressScreen() {
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <Text style={[styles.note, styles.firstNote, { color: colors.textMuted }]}>
           A right answer gives a word a star and a miss takes one back. At{' '}
-          <Text style={{ color: colors.star }}>★★★</Text> the word is mastered.
+          three stars the word is mastered.
         </Text>
         {mastery.map(({ title, rows }) => (
           <View key={title} style={styles.group}>

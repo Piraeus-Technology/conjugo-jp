@@ -33,7 +33,7 @@ import { useSpacedRepStore } from '../store/spacedRepStore';
 import { recordPracticeResult, useMasteryStore } from '../store/masteryStore';
 import { useThemeStore } from '../store/themeStore';
 import GameStrip from '../components/GameStrip';
-import MasteryStars from '../components/MasteryStars';
+import MasteryStars, { masteryLabel, useWordStars } from '../components/MasteryStars';
 import { useSessionAutosave } from '../hooks/useSessionAutosave';
 import { useTodayKey } from '../hooks/useTodayKey';
 import type { FlashcardStackParamList } from '../types/navigation';
@@ -72,6 +72,7 @@ export default function FlashcardScreen() {
   }), [activeLevels, activeForms, activeAdjectiveForms, adjectivesEnabled]);
   const [card, setCard] = useState<PracticeCard | null>(null);
   const view = useMemo(() => (card ? describeCard(card) : null), [card]);
+  const stars = useWordStars(view?.srKey);
   const [flipped, setFlipped] = useState(false);
   const [flipAnim] = useState(() => new Animated.Value(0));
   const isAnimating = useRef(false);
@@ -375,7 +376,7 @@ export default function FlashcardScreen() {
               <View
                 style={styles.backContent}
                 accessible
-                accessibilityLabel={`${formLabel.ja}, ${formLabel.en}${formLabel.meaning ? `, ${formLabel.meaning}` : ''}. Answer: ${view.answer}.${alsoCorrect ? ` ${alsoCorrect}.` : ''} ${view.headword}, ${view.translation}${exampleSentence ? `. Example: ${exampleSentence}` : ''}`}
+                accessibilityLabel={`${formLabel.ja}, ${formLabel.en}${formLabel.meaning ? `, ${formLabel.meaning}` : ''}. Answer: ${view.answer}.${alsoCorrect ? ` ${alsoCorrect}.` : ''} ${view.headword}, ${view.translation}${exampleSentence ? `. Example: ${exampleSentence}` : ''}${stars === null ? '' : '. ' + masteryLabel(stars)}`}
                 accessibilityHint="Use Got it or Missed to grade this card"
               >
                 <Text style={[styles.formLabel, { color: colors.textSecondary }]}>
