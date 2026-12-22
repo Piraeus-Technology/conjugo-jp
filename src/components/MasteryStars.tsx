@@ -16,14 +16,18 @@ export function masteryLabel(stars: number) {
 export default function MasteryStars({ wordKey }: { wordKey: string }) {
   const colors = useColors();
   const stars = useWordStars(wordKey);
+  // Keep the full star row measured while the quiz waits for mastery.
+  const count = stars ?? 0;
   return (
     <Text
-      style={[styles.stars, { color: colors.star }]}
+      style={[styles.stars, { color: colors.star, opacity: stars === null ? 0 : 1 }]}
       maxFontSizeMultiplier={1.6}
       accessible={stars !== null}
+      accessibilityElementsHidden={stars === null}
+      importantForAccessibility={stars === null ? 'no-hide-descendants' : 'auto'}
       accessibilityLabel={stars === null ? undefined : masteryLabel(stars)}
     >
-      {stars === null ? '\u00a0' : '★'.repeat(stars) + '☆'.repeat(MAX_STARS - stars)}
+      {'★'.repeat(count) + '☆'.repeat(MAX_STARS - count)}
     </Text>
   );
 }
