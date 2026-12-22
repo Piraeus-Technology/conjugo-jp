@@ -90,7 +90,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', state => {
       foreground.current = state === 'active';
-      if (foreground.current && focused && joined) void update(true);
+      if (foreground.current && focused && joined) void update();
     });
     return () => subscription.remove();
   }, [focused, joined, update]);

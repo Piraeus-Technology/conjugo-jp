@@ -1,6 +1,6 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AccessibilityInfo, Alert } from 'react-native';
+import { AccessibilityInfo, Alert, AppState } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { readFileSync } from 'node:fs';
 import ProgressScreen from '../screens/ProgressScreen';
@@ -305,6 +305,27 @@ describe('board', () => {
     expect(screen.getByText(/leaderboard ID was lost/)).toBeTruthy();
     expect(alert).toHaveBeenCalledTimes(1);
     expect(server.deleteScores).not.toHaveBeenCalled();
+  });
+
+  it('reuses the expanded board on return until a new score is accepted', async () => {
+    const listener = jest.spyOn(AppState, 'addEventListener');
+    for (let i = 0; i < 51; i++) rows.set(`${thisWeek}/p${i}`, { uid: `p${i}`, name: me, points: 500 });
+    server.countPlayersAhead.mockResolvedValue(51);
+    await join();
+    const screen = show();
+    fireEvent.press(await screen.findByText('Show the top 50'));
+    await screen.findByText('Show the top 10');
+    const change = listener.mock.calls[listener.mock.calls.length - 1][1];
+    const resume = () => act(async () => { change('inactive'); change('active'); });
+    for (let i = 0; i < 3; i++) await resume();
+    expect(server.fetchTopRows).toHaveBeenCalledTimes(2);
+    expect(server.countPlayersAhead).toHaveBeenCalledTimes(2);
+    jest.advanceTimersByTime(30000);
+    practice({ '2026-12-22': 20 });
+    await resume();
+    expect(screen.getByLabelText(/you, 200 points/)).toBeTruthy();
+    expect(server.fetchTopRows).toHaveBeenCalledTimes(4);
+    expect(server.countPlayersAhead).toHaveBeenCalledTimes(3);
   });
 
   it('refreshes when another sync sends more points', async () => {
