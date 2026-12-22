@@ -136,17 +136,22 @@ export default function QuizScreen() {
   const isCorrect = selectedAnswer === view?.correctAnswer;
   const answered = selectedAnswer !== null;
 
-  // Reveal Next once after the answer renders, even if the content height
-  // stays the same. Leave subsequent explanation and manual scrolling alone.
-  useEffect(() => {
-    if (answered) scrollView.current?.scrollToEnd({ animated: false });
-  }, [answered]);
+  // Android runs scroll commands before layout updates in the same batch,
+  // so scrollToEnd would use the old height before Why? was added. Remount
+  // Next on answer to get a fresh layout event even when its position is unchanged.
+  const pendingReveal = React.useRef(false);
+  const revealNext = () => {
+    if (!pendingReveal.current) return;
+    pendingReveal.current = false;
+    scrollView.current?.scrollToEnd({ animated: false });
+  };
 
   const handleAnswer = (answer: string) => {
     // Synchronous ref guard: `answered` is stale state on a rapid double-tap,
     // which would otherwise record the same question twice.
     if (hasRecordedAnswer.current || !question || !view) return;
     hasRecordedAnswer.current = true;
+    pendingReveal.current = true;
     setSelectedAnswer(answer);
     const stats = useQuizStore.getState();
     if (!visit.current || visit.current.resetCount !== stats.resetCount) {
@@ -434,6 +439,8 @@ export default function QuizScreen() {
       >
         <MasteryStars wordKey={view.srKey} />
         <TouchableOpacity
+          key={answered ? 'next' : 'placeholder'}
+          onLayout={answered ? revealNext : undefined}
           style={[styles.bottomButton, { backgroundColor: colors.primary }]}
           onPress={handleNext}
           activeOpacity={0.8}

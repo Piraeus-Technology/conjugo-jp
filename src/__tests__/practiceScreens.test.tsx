@@ -317,30 +317,51 @@ it('counts the first right answer once when the initial mastery read fails', asy
   expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
 });
 
-it('reveals Next without animation on a right answer and returns to the top on Next', async () => {
+it('reveals Next without a height change on a right answer and returns to the top on Next', async () => {
   const screen = await ready(<QuizScreen />);
   const scroll = screen.UNSAFE_getByType(ScrollView);
   const { scrollToEnd, scrollTo } = scroll.instance;
+  const nextButton = () => screen.UNSAFE_getAllByType(TouchableOpacity)
+    .find(node => node.props.accessibilityLabel === 'Next question');
+  const placeholder = nextButton();
   jest.mocked(scrollToEnd).mockClear();
   jest.mocked(scrollTo).mockClear();
   fireEvent(scroll, 'contentSizeChange', 375, 600);
   expect(scrollToEnd).not.toHaveBeenCalled();
   await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(nextButton()).not.toBe(placeholder);
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
   expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
   expect(scrollToEnd).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByLabelText('Next question'));
   expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
 });
 
-it('reveals Next once on a miss and leaves Why? scrolling alone', async () => {
+it('waits for the new layout after a miss before scrolling to Next', async () => {
   const screen = await ready(<QuizScreen />);
   const scroll = screen.UNSAFE_getByType(ScrollView);
   const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
+  fireEvent(scroll, 'contentSizeChange', 375, 600);
   await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
-  expect(end).toHaveBeenCalledTimes(1);
-  fireEvent.press(screen.getByText('Why?'));
+  expect(end).not.toHaveBeenCalled();
   fireEvent(scroll, 'contentSizeChange', 375, 720);
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  expect(end).toHaveBeenCalledWith({ animated: false });
   expect(end).toHaveBeenCalledTimes(1);
+});
+
+it('leaves scrolling alone when Why? closes and reopens', async () => {
+  const screen = await ready(<QuizScreen />);
+  const scroll = screen.UNSAFE_getByType(ScrollView);
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
+  for (const height of [600, 720]) {
+    fireEvent.press(screen.getByText('Why?'));
+    fireEvent(scroll, 'contentSizeChange', 375, height);
+    fireEvent(screen.getByLabelText('Next question'), 'layout');
+    expect(end).not.toHaveBeenCalled();
+  }
 });
 
 it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {
