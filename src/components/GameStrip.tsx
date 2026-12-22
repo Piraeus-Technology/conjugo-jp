@@ -17,7 +17,7 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
   onPress: () => void;
 }) {
   const colors = useColors();
-  const { progress, dailyGoal } = useGameProgress(todayKey);
+  const { progress, dailyGoal, loadError } = useGameProgress(todayKey);
   const answers = (progress?.answersToday ?? 0) + unsavedCount;
   const goalMet = answers >= dailyGoal;
   const rank = progress && RANKS[progress.rankIndex];
@@ -32,24 +32,27 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
       accessibilityRole="button"
       accessibilityLabel={progress && rank
         ? `${progress.streak} day streak. ${answers} of ${dailyGoal} answers today. Rank ${rank.reading}, ${formatPoints(progress.points)} points`
-        : 'Progress'}
+        : loadError ? 'Could not load progress' : 'Progress'}
       accessibilityHint="Opens your progress"
     >
-      {/* Stays in place while the totals load, so the screen below does not jump. */}
-      <View style={[styles.row, { opacity: progress ? 1 : 0 }]}>
-        <Text {...text} style={[styles.value, { color: colors.textPrimary }]}>🔥 {progress?.streak ?? 0}</Text>
-        <View style={styles.goal}>
-          <View style={styles.bar}>
-            <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primary} />
+      {loadError ? (
+        <Text {...text} style={[styles.value, { color: colors.textSecondary }]}>Could not load progress</Text>
+      ) : (
+        <View style={[styles.row, { opacity: progress ? 1 : 0 }]}>
+          <Text {...text} style={[styles.value, { color: colors.textPrimary }]}>🔥 {progress?.streak ?? 0}</Text>
+          <View style={styles.goal}>
+            <View style={styles.bar}>
+              <ProgressBar fraction={answers / dailyGoal} color={goalMet ? colors.successText : colors.primary} />
+            </View>
+            <Text {...text} style={[styles.value, { color: goalMet ? colors.successText : colors.textSecondary }]}>
+              {answers}/{dailyGoal}
+            </Text>
           </View>
-          <Text {...text} style={[styles.value, { color: goalMet ? colors.successText : colors.textSecondary }]}>
-            {answers}/{dailyGoal}
+          <Text {...text} style={[styles.value, { color: colors.primaryText }]}>
+            {rank?.name} <Text style={{ color: colors.textSecondary }}>{formatPoints(progress?.points ?? 0)} pts</Text>
           </Text>
         </View>
-        <Text {...text} style={[styles.value, { color: colors.primaryText }]}>
-          {rank?.name} <Text style={{ color: colors.textSecondary }}>{formatPoints(progress?.points ?? 0)} pts</Text>
-        </Text>
-      </View>
+      )}
     </TouchableOpacity>
   );
 }

@@ -285,6 +285,15 @@ it('gives the word a star and the form a right answer in the quiz, and shows the
   expect(screen.getByLabelText(/1 of 20 answers today\. Rank 10-kyū, 10 points$/)).toBeTruthy();
 });
 
+it('counts the first right answer once when the initial mastery read fails', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await AsyncStorage.setItem('mastery', '{broken');
+  const screen = await ready(<QuizScreen />);
+  await AsyncStorage.removeItem('mastery');
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
+});
+
 it('reveals Next without animation on a right answer and returns to the top on Next', async () => {
   const screen = await ready(<QuizScreen />);
   const scroll = screen.UNSAFE_getByType(ScrollView);

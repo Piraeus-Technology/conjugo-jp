@@ -99,6 +99,14 @@ describe('game store', () => {
     expect(useGameStore.getState()).toMatchObject({ dailyGoal: 20, lastRank: null, goalShownDay: null });
   });
 
+  it('lets a learner replace a damaged goal record', async () => {
+    await AsyncStorage.setItem('game_state', '{broken');
+    await useGameStore.getState().loadGame();
+    expect(useGameStore.getState()).toMatchObject({ loaded: true, dailyGoal: 20 });
+    await useGameStore.getState().setDailyGoal(30);
+    expect(await stored('game_state')).toMatchObject({ dailyGoal: 30 });
+  });
+
   it('ignores values it does not offer', async () => {
     await AsyncStorage.setItem('game_state', JSON.stringify({ dailyGoal: 7, lastRank: 99, goalShownDay: 3 }));
     await useGameStore.getState().loadGame();

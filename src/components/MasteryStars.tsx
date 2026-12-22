@@ -7,14 +7,15 @@ import { fonts, useColors } from '../utils/theme';
 /** The stars a word holds right now, by spaced-repetition key. */
 export default function MasteryStars({ wordKey }: { wordKey: string }) {
   const colors = useColors();
-  const stars = useMasteryStore(state => state.words[wordKey] ?? 0);
+  const stars = useMasteryStore(state => state.loaded ? state.words[wordKey] ?? 0 : null);
   return (
     <Text
       style={[styles.stars, { color: colors.star }]}
       maxFontSizeMultiplier={1.6}
-      accessibilityLabel={`Mastery: ${stars} of ${MAX_STARS} stars`}
+      accessible={stars !== null}
+      accessibilityLabel={stars === null ? undefined : `Mastery: ${stars} of ${MAX_STARS} stars`}
     >
-      {'★'.repeat(stars) + '☆'.repeat(MAX_STARS - stars)}
+      {stars === null ? '\u00a0' : '★'.repeat(stars) + '☆'.repeat(MAX_STARS - stars)}
     </Text>
   );
 }

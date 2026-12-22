@@ -48,7 +48,7 @@ export default function FeedbackScreen() {
   const clearFlashcardSessions = useFlashcardSessionStore(state => state.clearSessions);
   const resetWeights = useSpacedRepStore(state => state.resetWeights);
   const resetPracticeSettings = usePracticeSettingsStore(state => state.resetPracticeSettings);
-  const dailyGoal = useGameStore(state => state.dailyGoal);
+  const dailyGoal = useGameStore(state => state.loaded ? state.dailyGoal : null);
   const setDailyGoal = useGameStore(state => state.setDailyGoal);
   const resetGame = useGameStore(state => state.resetGame);
   const resetMastery = useMasteryStore(state => state.resetMastery);

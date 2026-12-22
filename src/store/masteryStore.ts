@@ -1,3 +1,4 @@
+import { useSpacedRepStore } from './spacedRepStore';
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -96,6 +97,17 @@ export const useMasteryStore = create<MasteryStore>((set, get) => ({
     return cleared;
   },
 }));
+
+// Finish any first seed (including a retry) before this answer changes
+// the weights. If mastery remains unreadable, still record the weight.
+export async function recordPracticeResult(key: string, formKey: string | null, correct: boolean) {
+  if (!useMasteryStore.getState().loaded) await useMasteryStore.getState().loadMastery();
+  const mastery = useMasteryStore.getState();
+  await Promise.all([
+    useSpacedRepStore.getState().recordResult(key, correct),
+    mastery.loaded && mastery.recordMastery(key, formKey, correct),
+  ]);
+}
 
 export function __resetMasteryStoreForTests() {
   queue.reset();

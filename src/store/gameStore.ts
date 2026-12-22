@@ -29,8 +29,15 @@ const defaults: GameSnapshot = { dailyGoal: DEFAULT_DAILY_GOAL, lastRank: null, 
 const queue = createStoreQueue();
 
 function parseStoredGame(stored: string): GameSnapshot {
-  const parsed = JSON.parse(stored);
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid game state');
+  // Only preferences and announcement markers live here. Storage read
+  // failures are handled separately so they never enable a write.
+  let parsed;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    return defaults;
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaults;
   return {
     dailyGoal: DAILY_GOALS.includes(parsed.dailyGoal) ? parsed.dailyGoal : defaults.dailyGoal,
     lastRank: isStoredCount(parsed.lastRank) && parsed.lastRank < RANKS.length ? parsed.lastRank : null,

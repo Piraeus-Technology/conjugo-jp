@@ -30,7 +30,7 @@ import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useFlashcardStatsStore } from '../store/flashcardStatsStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
-import { useMasteryStore } from '../store/masteryStore';
+import { recordPracticeResult, useMasteryStore } from '../store/masteryStore';
 import { useThemeStore } from '../store/themeStore';
 import GameStrip from '../components/GameStrip';
 import MasteryStars from '../components/MasteryStars';
@@ -60,10 +60,8 @@ export default function FlashcardScreen() {
     loadError: weightsLoadError,
     loadWeights,
     getWeight,
-    recordResult,
   } = useSpacedRepStore();
   const loadMastery = useMasteryStore(state => state.loadMastery);
-  const recordMastery = useMasteryStore(state => state.recordMastery);
   const { autoTTS } = useThemeStore();
   const pool = useMemo((): PracticePool => ({
     verbEntries: allVerbEntries.filter(([, d]) => activeLevels.includes(d.jlpt as JLPTLevel)),
@@ -88,7 +86,7 @@ export default function FlashcardScreen() {
     loadSessions();
     loadStats();
     loadWeights();
-    // Loaded before an answer can change the weights the first stars come from.
+    // Start loading early. Grading waits for any seed or retry.
     loadMastery();
   }, [loadPracticeSettings, loadSessions, loadStats, loadWeights, loadMastery]);
 
@@ -186,8 +184,7 @@ export default function FlashcardScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     recordProgress(true);
     recordReview(true).catch(() => {});
-    recordResult(view.srKey, true).catch(() => {});
-    recordMastery(view.srKey, practiceFormKey(card), true).catch(() => {});
+    recordPracticeResult(view.srKey, practiceFormKey(card), true).catch(() => {});
     flipToFront();
   };
 
@@ -199,8 +196,7 @@ export default function FlashcardScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     recordProgress(false);
     recordReview(false).catch(() => {});
-    recordResult(view.srKey, false).catch(() => {});
-    recordMastery(view.srKey, practiceFormKey(card), false).catch(() => {});
+    recordPracticeResult(view.srKey, practiceFormKey(card), false).catch(() => {});
     flipToFront();
   };
 

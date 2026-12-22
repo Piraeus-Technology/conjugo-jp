@@ -32,7 +32,7 @@ import { getTodayKey } from '../utils/dayKey';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useQuizStore } from '../store/quizStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
-import { useMasteryStore } from '../store/masteryStore';
+import { recordPracticeResult, useMasteryStore } from '../store/masteryStore';
 import { useSessionStore } from '../store/sessionStore';
 import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { maybeRequestStoreReview } from '../utils/storeReviewPrompt';
@@ -56,7 +56,6 @@ export default function QuizScreen() {
     loaded: weightsLoaded,
     loadError: weightsLoadError,
     loadWeights,
-    recordResult,
     getWeight,
   } = useSpacedRepStore();
   const {
@@ -71,7 +70,6 @@ export default function QuizScreen() {
   } = usePracticeSettingsStore();
   const { sessions, loadSessions, saveSession } = useSessionStore();
   const loadMastery = useMasteryStore(state => state.loadMastery);
-  const recordMastery = useMasteryStore(state => state.recordMastery);
   const [question, setQuestion] = useState<PracticeQuestion | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
@@ -89,7 +87,7 @@ export default function QuizScreen() {
     loadWeights();
     loadPracticeSettings();
     loadSessions();
-    // Loaded before an answer can change the weights the first stars come from.
+    // Start loading early. Grading waits for any seed or retry.
     loadMastery();
   }, [loadStats, loadWeights, loadPracticeSettings, loadSessions, loadMastery]);
 
@@ -181,8 +179,7 @@ export default function QuizScreen() {
       recordAnswer(false, 0);
     }
     progress.answers++;
-    recordResult(view.srKey, correct).catch(() => {});
-    recordMastery(view.srKey, practiceFormKey(question), correct).catch(() => {});
+    recordPracticeResult(view.srKey, practiceFormKey(question), correct).catch(() => {});
   };
 
   const handleNext = () => {
