@@ -41,6 +41,12 @@
       margin-bottom: 16px;
       color: #333;
     }
+    ul {
+      margin-bottom: 16px;
+      color: #333;
+      margin-top: 0;
+      padding-left: 22px;
+    }
     .highlight {
       background: #E8F5E9;
       border-left: 4px solid #2E7D32;
@@ -66,32 +72,48 @@
 <body>
   <div class="container">
     <h1>Privacy Policy</h1>
-    <p class="subtitle">ConjuGo JP — Japanese Verb &amp; Adjective Conjugations &middot; Last updated November 27, 2026</p>
+    <p class="subtitle">ConjuGo JP — Japanese Verb &amp; Adjective Conjugations &middot; Last updated December 22, 2026</p>
 
     <div class="highlight">
-      <p>ConjuGo JP does not collect personal information through the app.</p>
+      <p>ConjuGo JP keeps your learning data on your phone. The weekly leaderboard is optional. If you join it, a random ID, a generated nickname, your points for the week and the time of your last update are sent to our server.</p>
     </div>
 
     <h2>Overview</h2>
-    <p>ConjuGo JP is a Japanese verb and adjective conjugation dictionary app. Search and practice work offline. The app contacts the Apple App Store or Google Play to load optional tip details and process tip purchases. Rating the app, sharing its store link, opening this policy, and sending feedback can use an internet connection.</p>
+    <p>ConjuGo JP is a Japanese verb and adjective conjugation dictionary app. Search and practice work offline. The app contacts the Apple App Store or Google Play to load optional tip details and process tip purchases. If you join the weekly leaderboard, the app also contacts our leaderboard server. Rating the app, sharing its store link, opening this policy, and sending feedback can use an internet connection.</p>
 
     <h2>Data Collection</h2>
-    <p>The app does not ask for your name, email address, or other contact information. If you send feedback by email, we receive your email address and the information you include. We do not collect location data. We do not collect usage analytics or tracking data. We do not use cookies or similar technologies. We do not collect device identifiers.</p>
+    <p>The app does not ask for your name, email address, or other contact information. If you send feedback by email, we receive your email address and the information you include. The only information about your practice that the app sends us is your points for the week, and only if you join the leaderboard. We do not collect location data. We do not collect usage analytics or tracking data. We do not use cookies or similar technologies to track you. We do not collect device identifiers.</p>
+
+    <h2 id="leaderboard">Weekly Leaderboard</h2>
+    <p>The leaderboard is off until you press Join. Until then, the app does not contact the leaderboard server. If you join, the app sends these to our server, which stores them:</p>
+    <ul>
+      <li>a random ID created for the leaderboard, which is not taken from your phone</li>
+      <li>a nickname you choose from generated ones, such as “Brave Badger 100”</li>
+      <li>your points for the week</li>
+      <li>the time of your last update</li>
+    </ul>
+    <p>Other learners who joined can see your nickname, points and position. Your random ID and the time of your last update are part of the same entry, but the app does not show them. Your answers, practice history, favorites and searches are not sent.</p>
+    <p>The leaderboard runs on Google Firebase, which stores this data for us in the United States. When the app connects, Google also receives your IP address and basic technical details about the request, and uses them for security and to prevent abuse. Google says it keeps these logged IP addresses for a few weeks. See <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a>.</p>
+
+    <h2 id="delete-leaderboard-data">Deleting Your Leaderboard Data</h2>
+    <p>Open Progress in the app and choose Leave the leaderboard. This deletes your nickname and points from our server and removes the random ID from your phone. The app also asks Firebase to delete the random ID. If Firebase does not accept that request, the ID stays there without a nickname or points. Firebase can take up to 180 days to clear a deleted ID from its backups.</p>
+    <p>Reset Learning Data in the More tab deletes your points and nickname from the leaderboard, but you stay joined and new points are sent again. While you stay joined, the app deletes your entries for older weeks when it next updates your score.</p>
+    <p>If you delete the app without leaving first, your entry stays on that week’s leaderboard until the week ends. After that, other learners can no longer see it, but it stays on our server. To have it deleted, email us your nickname and the week you last practiced.</p>
 
     <h2>Local Storage</h2>
-    <p>ConjuGo JP stores favorite words, search history, quiz and flashcard statistics, daily practice sessions, adaptive practice weights, practice settings, and any theme or pronunciation auto-play preferences locally. It also keeps a local record when it requests an app-store review. The app does not send this stored data to Piraeus Technology LLC. Reset Learning Data in the More tab clears favorites, search history, statistics, sessions, and practice weights, and returns practice settings to their beginner defaults. You can manage your theme and auto-play preferences separately in the More tab.</p>
+    <p>ConjuGo JP stores favorite words, search history, quiz and flashcard statistics, daily practice sessions, word stars, accuracy for each form, your daily goal, adaptive practice weights, practice settings, and any theme or pronunciation auto-play preferences locally. If you join the leaderboard, it also stores your nickname, random ID, leaderboard login and last sent points. It also keeps a local record when it requests an app-store review. Apart from the leaderboard data described above, the app does not send this stored data to Piraeus Technology LLC. Reset Learning Data in the More tab clears favorites, search history, statistics, sessions, points, word stars, and practice weights, and returns practice settings and the daily goal to their defaults. You can manage your theme and auto-play preferences separately in the More tab.</p>
 
     <h2>In-App Purchases</h2>
     <p>ConjuGo JP offers an optional "tip" in-app purchase if you'd like to support development. The Apple App Store or Google Play processes payments. ConjuGo JP does not receive or store payment details such as card numbers. These transactions are governed by Apple's and Google's respective privacy policies.</p>
 
     <h2>Third-Party Services</h2>
-    <p>ConjuGo JP does not integrate with any third-party analytics, advertising, or tracking services. The Apple App Store and Google Play handle tip details, purchases, and app-store ratings. Opening a link or sending feedback uses your device’s browser, share sheet, or email app.</p>
+    <p>ConjuGo JP does not integrate with any third-party analytics, advertising, or tracking services. The optional leaderboard uses Google Firebase, as described above. The Apple App Store and Google Play handle tip details, purchases, and app-store ratings. Opening a link or sending feedback uses your device’s browser, share sheet, or email app.</p>
 
     <h2>Children's Privacy</h2>
-    <p>ConjuGo JP does not collect personal information through the app from anyone, including children under the age of 13.</p>
+    <p>ConjuGo JP does not ask anyone, including children under the age of 13, for a name, age or contact information. The leaderboard is optional, and its nicknames are generated, so nobody can type a name or a message.</p>
 
     <h2>Changes to This Policy</h2>
-    <p>If we ever update this privacy policy, the changes will be posted on this page with an updated date. Given the nature of the app, we do not anticipate significant changes.</p>
+    <p>If we ever update this privacy policy, the changes will be posted on this page with an updated date.</p>
 
     <h2>Contact</h2>
     <p>If you have any questions about this privacy policy, you can reach us at <a href="mailto:contact@piraeus.app">contact@piraeus.app</a>.</p>
