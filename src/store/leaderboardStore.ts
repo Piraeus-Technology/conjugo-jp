@@ -40,7 +40,7 @@ interface LeaderboardStore extends LeaderboardSnapshot {
   leaveLeaderboard: () => Promise<boolean>;
   /** Bring the player's row up to date. Safe to call at any time. */
   syncScore: () => Promise<void>;
-  resetScores: () => Promise<void>;
+  prepareScoreReset: () => Promise<void>;
   refreshBoard: (force?: boolean, expand?: boolean) => Promise<void>;
 }
 
@@ -83,7 +83,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     return true;
   };
 
-  const signIn = async (api: ReturnType<typeof loadApi>): Promise<string> => {
+  const verifyPlayer = async (api: ReturnType<typeof loadApi>): Promise<string> => {
     const { player } = get();
     const uid = await api.currentUid();
     if (player && uid === player.uid) return uid;
@@ -93,6 +93,12 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       await save(notJoined);
     }
     throw new Error('Leaderboard ID lost');
+  };
+
+  // Token refresh can invalidate the login during a Firestore request.
+  // A network error alone leaves the saved player intact.
+  const checkLoginAfterFailure = async () => {
+    if (get().player) await verifyPlayer(loadApi()).catch(() => undefined);
   };
 
   const cleanupWeeks = () => {
@@ -114,7 +120,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     const progress = readGameProgress(today);
     if (!get().player) return;
     const api = loadApi();
-    const uid = await signIn(api);
+    const uid = await verifyPlayer(api);
     if (get().resetting) {
       await api.deleteScores(get().weeks, uid);
       if (!(await save({ resetting: undefined, weeks: [], sent: null }))) throw new Error('Could not finish reset');
@@ -199,7 +205,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         if (expired || !get().player) return;
         try {
           const api = loadApi();
-          const uid = await signIn(api);
+          const uid = await verifyPlayer(api);
           const weeks = cleanupWeeks();
           if (expired) return;
           await invalidate(weeks);
@@ -212,6 +218,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
           set({ board: null, boardError: false, scoreError: false });
           await api.removePlayer();
         } catch (e) {
+          await checkLoginAfterFailure();
           console.warn('Failed to leave the leaderboard:', e);
         }
       }).finally(() => {
@@ -220,7 +227,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       });
     }),
 
-    resetScores: async () => {
+    prepareScoreReset: async () => {
       await get().loadLeaderboard();
       await queue.enqueue(async () => {
         if (!get().player) return;
@@ -228,7 +235,6 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         const change = { resetting: true, weeks: cleanupWeeks(), sent: null };
         if (!(await save(change))) set(change);
       });
-      await get().syncScore();
     },
 
     syncScore: async () => {
@@ -238,6 +244,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
           await updateRow();
           set({ scoreError: false });
         } catch (e) {
+          await checkLoginAfterFailure();
           if (get().player) set({ scoreError: true });
           console.warn('Failed to update the leaderboard:', e);
         }
@@ -252,40 +259,40 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
       const fresh = cached && performance.now() - cached.loadedAt < 60000;
       if (!force && !boardError && fresh && (!expand || cached.expanded || cached.rows.length < SHORT_BOARD)) return;
       const current = () => get().player === player && get().sent === sent && weekStartKey(getTodayKey()) === week;
-      const read = async () => {
-        try {
-          const api = loadApi();
-          if (await api.currentUid() !== player.uid) {
-            await queue.enqueue(async () => {
-              if (current()) await signIn(api);
-            });
-            return;
-          }
-          const reuse = expand && !force && fresh && !boardError;
-          const first = reuse ? cached.rows.slice(0, SHORT_BOARD) : await api.fetchTopRows(week);
-          if (!current()) return;
-          const all = expand && first.length === SHORT_BOARD
-            ? [...first, ...await api.fetchTopRows(week, first[SHORT_BOARD - 1])]
-            : first;
-          const rows = all.filter(row =>
-            row.uid !== player.uid || (sent?.week === week && row.points === sent.points));
-          if (!current()) return;
-          let position: number | null = null;
-          if (sent?.week === week) {
-            position = boardPosition(rows, sent.points);
-            if (position > rows.length && rows.length >= SHORT_BOARD) position = await api.countPlayersAhead(week, sent.points) + 1;
-          }
-          if (current()) set({
-            board: { week, rows, position, confirmed: sent, expanded: expand,
-              loadedAt: reuse ? cached.loadedAt : performance.now() },
-            boardError: false,
+      try {
+        const api = loadApi();
+        if (await api.currentUid() !== player.uid) {
+          await queue.enqueue(async () => {
+            if (current()) await verifyPlayer(api);
           });
-        } catch (e) {
-          console.warn('Failed to load the leaderboard:', e);
-          if (current()) set({ boardError: true });
+          return;
         }
-      };
-      await read();
+        const reuse = expand && !force && fresh && !boardError;
+        const first = reuse ? cached.rows.slice(0, SHORT_BOARD) : await api.fetchTopRows(week);
+        if (!current()) return;
+        const all = expand && first.length === SHORT_BOARD
+          ? [...first, ...await api.fetchTopRows(week, first[SHORT_BOARD - 1])]
+          : first;
+        const rows = all.filter(row =>
+          row.uid !== player.uid || (sent?.week === week && row.points === sent.points));
+        if (!current()) return;
+        let position: number | null = null;
+        if (sent?.week === week) {
+          position = boardPosition(rows, sent.points);
+          if (position > rows.length && rows.length >= SHORT_BOARD) position = await api.countPlayersAhead(week, sent.points) + 1;
+        }
+        if (current()) set({
+          board: { week, rows, position, confirmed: sent, expanded: expand,
+            loadedAt: reuse ? cached.loadedAt : performance.now() },
+          boardError: false,
+        });
+      } catch (e) {
+        console.warn('Failed to load the leaderboard:', e);
+        if (current()) {
+          set({ boardError: true });
+          void queue.enqueue(checkLoginAfterFailure);
+        }
+      }
     },
   };
 });

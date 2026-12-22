@@ -188,7 +188,8 @@ describe('store', () => {
     await store().syncScore();
     server.deleteScores.mockRejectedValueOnce(new Error('offline'));
     practice({});
-    await store().resetScores();
+    await store().prepareScoreReset();
+    await store().syncScore();
     __resetLeaderboardStoreForTests();
     await store().loadLeaderboard();
     jest.setSystemTime(new Date(2026, 11, 28, 12));
@@ -262,6 +263,16 @@ describe('board', () => {
     expect(await screen.findByText('Could not load your progress.')).toBeTruthy();
     expect(screen.getByText('Leave the leaderboard')).toBeTruthy();
     expect(await AsyncStorage.getItem('mastery')).toBe('{broken');
+  });
+
+  it('recognizes a login invalidated during deletion', async () => {
+    await join();
+    server.deleteScores.mockImplementationOnce(async () => {
+      server.currentUid.mockResolvedValue(null);
+      throw new Error('token invalidated');
+    });
+    expect(await store().leaveLeaderboard()).toBe(false);
+    expect(store().lostId).toBe(true);
   });
 
   it('answers Leave with the lost ID notice instead of claiming a deletion', async () => {

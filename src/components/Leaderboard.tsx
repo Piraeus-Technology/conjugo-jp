@@ -47,6 +47,8 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   const [joinFailed, setJoinFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  if (!focused && showAll) setShowAll(false);
+
   const failed = boardError || scoreError;
   const joined = player !== null;
   const week = weekStartKey(today);

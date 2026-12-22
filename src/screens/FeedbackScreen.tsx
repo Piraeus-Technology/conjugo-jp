@@ -117,7 +117,9 @@ export default function FeedbackScreen() {
               operations.map(operation => operation.run()),
             );
             // Remember which rows to remove even if the phone is offline.
-            void useLeaderboardStore.getState().resetScores();
+            const leaderboard = useLeaderboardStore.getState();
+            await leaderboard.prepareScoreReset();
+            void leaderboard.syncScore();
             const failed = operations.filter((_, index) => {
               const result = results[index];
               return result.status === 'rejected' || !result.value;
