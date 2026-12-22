@@ -42,7 +42,9 @@ const allVerbEntries = Object.entries(verbs as Record<string, VerbData>);
 
 export default function FlashcardScreen() {
   const colors = useColors();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const compactButtons = width < 360 || fontScale > 1;
+  const buttonPadding = { paddingHorizontal: compactButtons ? spacing.sm : spacing.xl };
   const navigation = useNavigation<NativeStackNavigationProp<FlashcardStackParamList, 'FlashcardMain'>>();
   const {
     activeForms,
@@ -434,13 +436,13 @@ export default function FlashcardScreen() {
 
         {/* Got it / Missed buttons */}
         <View
-          style={[styles.buttonRow, { opacity: flipped ? 1 : 0 }]}
+          style={[styles.buttonRow, { gap: compactButtons ? spacing.sm : spacing.md, opacity: flipped ? 1 : 0 }]}
           pointerEvents={flipped ? 'auto' : 'none'}
           accessibilityElementsHidden={!flipped}
           importantForAccessibility={flipped ? 'auto' : 'no-hide-descendants'}
         >
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.errorBg, borderColor: colors.errorText }]}
+            style={[styles.actionButton, buttonPadding, { backgroundColor: colors.errorBg, borderColor: colors.errorText }]}
             onPress={handleMissed}
             activeOpacity={0.8}
             accessibilityRole="button"
@@ -449,10 +451,10 @@ export default function FlashcardScreen() {
             accessibilityState={{ disabled: !flipped }}
           >
             <Ionicons name="close" size={20} color={colors.errorText} />
-            <Text style={[styles.actionButtonText, { color: colors.errorText }]}>Missed</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.actionButtonText, { color: colors.errorText }]}>Missed</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.successBg, borderColor: colors.successText }]}
+            style={[styles.actionButton, buttonPadding, { backgroundColor: colors.successBg, borderColor: colors.successText }]}
             onPress={handleGotIt}
             activeOpacity={0.8}
             accessibilityRole="button"
@@ -461,7 +463,7 @@ export default function FlashcardScreen() {
             accessibilityState={{ disabled: !flipped }}
           >
             <Ionicons name="checkmark" size={20} color={colors.successText} />
-            <Text style={[styles.actionButtonText, { color: colors.successText }]}>Got it</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.actionButtonText, { color: colors.successText }]}>Got it</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -629,9 +631,9 @@ const styles = StyleSheet.create({
     fontSize: fonts.sizes.xs,
     marginTop: spacing.sm,
   },
-  buttonRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
-  actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1.5 },
-  actionButtonText: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.bold },
+  buttonRow: { flexDirection: 'row', marginTop: spacing.sm },
+  actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm + 2, flexShrink: 1, borderRadius: radius.md, borderWidth: 1.5 },
+  actionButtonText: { flexShrink: 1, fontSize: fonts.sizes.md, fontWeight: fonts.weights.bold },
   retryButton: {
     minHeight: 44,
     justifyContent: 'center',
