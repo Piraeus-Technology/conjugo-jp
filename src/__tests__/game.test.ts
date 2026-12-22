@@ -5,12 +5,13 @@ import {
   rankIndexFor,
   weekStartKey,
 } from '../utils/game';
+import { RANK_IMAGES } from '../utils/rankImages';
 import { applyMasteryResult, EMPTY_MASTERY, parseStoredMastery, seedStarsFromWeights, serializeMastery } from '../utils/mastery';
 import { applyVerbResult, type VerbWeightState } from '../utils/spacedRepetition';
 
 describe('points and ranks', () => {
-  it('scores a quiz answer at 10 and a flashcard at 5', () => {
-    expect(pointsFor(3, 4)).toBe(50);
+  it('scores a quiz answer and a flashcard at 10 each', () => {
+    expect(pointsFor(3, 4)).toBe(70);
   });
 
   it('moves up exactly at each threshold', () => {
@@ -19,6 +20,7 @@ describe('points and ranks', () => {
       if (index > 0) expect(rankIndexFor(rank.points - 1)).toBe(index - 1);
     });
     expect(RANKS).toHaveLength(20);
+    expect(RANK_IMAGES).toHaveLength(RANKS.length);
     expect(rankIndexFor(5_000_000)).toBe(19);
   });
 });
@@ -59,15 +61,15 @@ describe('progress from a hand-built history', () => {
 
   it('adds both tabs into points, today, the streak and each week', () => {
     expect(buildGameProgress(history)).toEqual({
-      points: 1700, // 150 x 10 + 40 x 5
-      rankIndex: 5, // 5級 starts at 1,500
+      points: 1900, // (150 + 40) x 10
+      rankIndex: 5, // 三毛猫 starts at 1,500
       nextRank: RANKS[6],
-      pointsToNextRank: 500,
-      rankFraction: 200 / 700,
+      pointsToNextRank: 300,
+      rankFraction: 400 / 700,
       answersToday: 18,
       streak: 3, // the 22nd, 21st (cards only) and 20th
-      weekPoints: 90 + 20 + 40,
-      lastWeekPoints: 50 + 5 + 40,
+      weekPoints: 90 + 40 + 80,
+      lastWeekPoints: 50 + 10 + 40,
     });
   });
 
@@ -78,7 +80,7 @@ describe('progress from a hand-built history', () => {
 
   it('leaves days ahead of today out of the week', () => {
     const quizDays = [...history.quizDays, { day: '2026-12-25', total: 100, correct: 100 }];
-    expect(buildGameProgress({ ...history, quizDays }).weekPoints).toBe(150);
+    expect(buildGameProgress({ ...history, quizDays }).weekPoints).toBe(210);
   });
 
   it('starts at the first rank and stops at the last', () => {

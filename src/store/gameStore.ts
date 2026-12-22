@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DAILY_GOALS, DEFAULT_DAILY_GOAL, RANKS, type DailyGoal } from '../utils/game';
+import { DEFAULT_DAILY_GOAL, RANKS, isDailyGoal } from '../utils/game';
 import { safeRemoveItem, safeSetItem } from '../utils/safeStorage';
 import { isStoredCount } from '../utils/storedLearningData';
 import { createStoreQueue } from '../utils/storeQueue';
 
 interface GameSnapshot {
-  dailyGoal: DailyGoal;
+  dailyGoal: number;
   /** The last rank the learner was told about. Null until the first check. */
   lastRank: number | null;
   /** The last day the goal banner was shown. */
@@ -17,7 +17,7 @@ interface GameStore extends GameSnapshot {
   loaded: boolean;
   loadError: boolean;
   loadGame: () => Promise<void>;
-  setDailyGoal: (goal: DailyGoal) => Promise<void>;
+  setDailyGoal: (goal: number) => Promise<void>;
   noteRank: (rank: number) => Promise<void>;
   noteGoalShown: (day: string) => Promise<void>;
   resetGame: () => Promise<boolean>;
@@ -39,7 +39,7 @@ function parseStoredGame(stored: string): GameSnapshot {
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaults;
   return {
-    dailyGoal: DAILY_GOALS.includes(parsed.dailyGoal) ? parsed.dailyGoal : defaults.dailyGoal,
+    dailyGoal: isDailyGoal(parsed.dailyGoal) ? parsed.dailyGoal : defaults.dailyGoal,
     lastRank: isStoredCount(parsed.lastRank) && parsed.lastRank < RANKS.length ? parsed.lastRank : null,
     goalShownDay: typeof parsed.goalShownDay === 'string' ? parsed.goalShownDay : null,
   };

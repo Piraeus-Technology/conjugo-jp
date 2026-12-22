@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Leaderboard from '../components/Leaderboard';
 import ProgressBar from '../components/ProgressBar';
 import verbs from '../data/verbs.json';
@@ -9,10 +9,11 @@ import { allLevels } from '../store/practiceSettingsStore';
 import { useMasteryStore } from '../store/masteryStore';
 import { adjectiveKey, adjectiveList } from '../utils/adjectives';
 import type { JLPTLevel, VerbData } from '../utils/conjugate';
-import { CARD_POINTS, QUIZ_POINTS, RANKS, formatPoints } from '../utils/game';
+import { ANSWER_POINTS, RANKS, formatPoints } from '../utils/game';
 import { MAX_STARS, MIN_FORM_ANSWERS } from '../utils/mastery';
 import { pairList } from '../utils/pairs';
 import { formKeyLabel } from '../utils/practiceItems';
+import { RANK_IMAGES } from '../utils/rankImages';
 import { getAccuracyPercent } from '../utils/statsMath';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
 
@@ -118,21 +119,22 @@ export default function ProgressScreen() {
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <View
           accessible
-          accessibilityLabel={`Rank ${rank.reading}. ${formatPoints(progress.points)} points. ${nextRank
-            ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.reading}`
+          accessibilityLabel={`Rank ${rank.meaning}. ${formatPoints(progress.points)} points. ${nextRank
+            ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.meaning}`
             : 'Top rank'}`}
         >
+          <Image source={RANK_IMAGES[progress.rankIndex]} style={styles.rankImage} />
           <Text style={[styles.rankName, { color: colors.primaryText }]}>{rank.name}</Text>
           <Text style={[styles.rankDetail, { color: colors.textSecondary }]}>
-            {rank.reading} · {formatPoints(progress.points)} points
+            {rank.meaning} ({rank.reading}){'\n'}{formatPoints(progress.points)} points
           </Text>
           <ProgressBar fraction={progress.rankFraction} height={10} />
           <Text style={[styles.rankDetail, styles.rankNext, { color: colors.textSecondary }]}>
-            {nextRank ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.name}` : 'Top rank reached'}
+            {nextRank ? `${formatPoints(progress.pointsToNextRank)} points to ${nextRank.name} (${nextRank.meaning})` : 'Top rank reached'}
           </Text>
         </View>
         <Text style={[styles.note, { color: colors.textMuted }]}>
-          A right quiz answer is worth {QUIZ_POINTS} points and a flashcard you got is worth {CARD_POINTS}.
+          Each right quiz answer and each flashcard you got is worth {ANSWER_POINTS} points.
         </Text>
       </View>
 
@@ -200,10 +202,16 @@ export default function ProgressScreen() {
               key={item.name}
               style={styles.ladderRow}
               accessible
-              accessibilityLabel={`${item.reading}, ${formatPoints(item.points)} points${current ? ', your rank' : ''}`}
+              accessibilityLabel={`${item.meaning}, ${formatPoints(item.points)} points${current ? ', your rank' : ''}`}
             >
-              <Text style={[styles.ladderText, styles.ladderName, weight, { color }]}>{item.name}</Text>
-              <Text style={[styles.ladderText, styles.ladderReading, weight, { color }]}>{item.reading}</Text>
+              <Image
+                source={RANK_IMAGES[index]}
+                style={[styles.ladderImage, index > progress.rankIndex && styles.ladderImageAhead]}
+              />
+              <View style={styles.ladderName}>
+                <Text style={[styles.ladderText, weight, { color }]}>{item.name}</Text>
+                <Text style={[styles.ladderMeaning, { color }]}>{item.meaning} ({item.reading})</Text>
+              </View>
               <Text style={[styles.ladderText, weight, { color }]}>{formatPoints(item.points)}</Text>
             </View>
           );
@@ -244,6 +252,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     marginBottom: spacing.sm,
   },
+  rankImage: { width: 120, height: 120, alignSelf: 'center', marginBottom: spacing.sm },
   rankName: { fontSize: fonts.sizes.hero, fontWeight: fonts.weights.bold, textAlign: 'center' },
   rankDetail: { fontSize: fonts.sizes.md, textAlign: 'center', marginBottom: spacing.md },
   rankNext: { marginTop: spacing.sm, marginBottom: 0 },
@@ -264,8 +273,10 @@ const styles = StyleSheet.create({
   formLabel: { fontSize: fonts.sizes.md },
   formKind: { fontSize: fonts.sizes.xs },
   formValue: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold },
-  ladderRow: { flexDirection: 'row', paddingVertical: spacing.xs },
+  ladderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
   ladderText: { fontSize: fonts.sizes.md },
-  ladderName: { width: '28%' },
-  ladderReading: { flex: 1 },
+  ladderImage: { width: 44, height: 44 },
+  ladderImageAhead: { opacity: 0.4 },
+  ladderName: { flex: 1 },
+  ladderMeaning: { fontSize: fonts.sizes.sm },
 });

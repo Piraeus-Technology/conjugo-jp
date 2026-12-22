@@ -47,8 +47,8 @@ function watchMoments(show: (moment: Moment) => void): () => void {
       void game.noteRank(rankIndex);
       // No banner for the rank an existing learner starts on, or after a reset.
       if (game.lastRank !== null && rankIndex > game.lastRank) {
-        const { name, reading } = RANKS[rankIndex];
-        show({ text: `🎉 Rank up: ${name}`, spoken: `Rank up: ${reading}` });
+        const { name, meaning } = RANKS[rankIndex];
+        show({ text: `🎉 Rank up: ${name} (${meaning})`, spoken: `Rank up: ${meaning}` });
       }
     }
 
