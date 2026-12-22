@@ -318,39 +318,41 @@ export default function FlashcardScreen() {
               },
             ]}
           >
-            <TouchableOpacity
-              style={styles.frontContent}
-              onPress={flip}
-              activeOpacity={0.95}
-              accessibilityRole="button"
-              accessibilityLabel={`Tap to reveal ${formLabel.en} (${formLabel.ja}) form of ${view.headword}, ${view.reading}, ${view.translation}.${formLabel.meaning ? ` Meaning: ${formLabel.meaning}` : ''}`}
-              accessibilityHint="Flips the card to reveal the answer"
-            >
-              <Text style={[styles.formLabel, { color: colors.textSecondary }]}>
-                {formLabel.ja} — {formLabel.en}
-              </Text>
-              {formLabel.meaning ? (
-                <Text style={[styles.formHint, { color: colors.textSecondary }]}>
-                  {formLabel.meaning}
-                </Text>
-              ) : null}
-              <Text
-                style={[styles.verbText, { color: colors.primaryText }]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+              <TouchableOpacity
+                style={styles.frontContent}
+                onPress={flip}
+                activeOpacity={0.95}
+                accessibilityRole="button"
+                accessibilityLabel={`Tap to reveal ${formLabel.en} (${formLabel.ja}) form of ${view.headword}, ${view.reading}, ${view.translation}.${formLabel.meaning ? ` Meaning: ${formLabel.meaning}` : ''}`}
+                accessibilityHint="Flips the card to reveal the answer"
               >
-                {view.headword}
-              </Text>
-              <Text style={[styles.readingText, { color: colors.textSecondary }]}>
-                {view.reading}
-              </Text>
-              <Text style={[styles.translationText, { color: colors.textSecondary }]}>
-                {view.translation}
-              </Text>
-              <Text style={[styles.tapHint, { color: colors.textMuted }]}>
-                Tap to reveal
-              </Text>
-            </TouchableOpacity>
+                <Text style={[styles.formLabel, { color: colors.textSecondary }]}>
+                  {formLabel.ja} — {formLabel.en}
+                </Text>
+                {formLabel.meaning ? (
+                  <Text style={[styles.formHint, { color: colors.textSecondary }]}>
+                    {formLabel.meaning}
+                  </Text>
+                ) : null}
+                <Text
+                  style={[styles.verbText, { color: colors.primaryText }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {view.headword}
+                </Text>
+                <Text style={[styles.readingText, { color: colors.textSecondary }]}>
+                  {view.reading}
+                </Text>
+                <Text style={[styles.translationText, { color: colors.textSecondary }]}>
+                  {view.translation}
+                </Text>
+                <Text style={[styles.tapHint, { color: colors.textMuted }]}>
+                  Tap to reveal
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
           </Animated.View>
 
           {/* Back */}
@@ -372,7 +374,7 @@ export default function FlashcardScreen() {
               style={styles.cardScroll}
               contentContainerStyle={styles.cardScrollContent}
               nestedScrollEnabled
-              showsVerticalScrollIndicator={false}
+              showsVerticalScrollIndicator
             >
               <View
                 style={styles.backContent}
@@ -475,12 +477,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
   },
   scoreBar: {
     alignSelf: 'stretch',
     padding: spacing.sm,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
     borderRadius: radius.md,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -500,7 +503,7 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     flex: 1,
-    minHeight: 280,
+    minHeight: 0,
     maxHeight: 520,
   },
   card: {
@@ -517,10 +520,11 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   frontContent: {
-    ...StyleSheet.absoluteFill,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   cardBack: {
     borderWidth: 2,
@@ -536,7 +540,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   formLabel: {
     fontSize: fonts.sizes.sm,
@@ -598,8 +603,7 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     width: '50%',
     alignSelf: 'center',
-    marginTop: spacing.md,
-    marginBottom: spacing.md,
+    marginVertical: spacing.xs,
   },
   exampleLabel: {
     fontSize: fonts.sizes.xs,
@@ -613,7 +617,7 @@ const styles = StyleSheet.create({
     fontSize: fonts.sizes.md,
     lineHeight: 24,
     textAlign: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
     paddingHorizontal: spacing.sm,
   },
   speakButton: {
@@ -622,15 +626,14 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
   },
   tapHint: {
     fontSize: fonts.sizes.xs,
-    position: 'absolute',
-    bottom: spacing.lg,
+    marginTop: spacing.sm,
   },
-  buttonRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.xl, borderRadius: radius.md, borderWidth: 1.5 },
+  buttonRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.md, borderRadius: radius.md, borderWidth: 1.5 },
   actionButtonText: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.bold },
   retryButton: {
     minHeight: 44,
