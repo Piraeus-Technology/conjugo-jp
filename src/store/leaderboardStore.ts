@@ -12,8 +12,9 @@ import { createStoreQueue } from '../utils/storeQueue';
 interface LeaderboardSnapshot {
   /** Null for a player who has not joined. */
   player: { uid: string; name: Nickname } | null;
-  /** Weeks that may hold a row of this player's. Saved before a row is written, so leaving can always find it. */
+  /** Weeks that may hold a row of this player's. Saved before a row is written, to retry cleanup after a lost response. */
   weeks: string[];
+  resetting?: boolean;
   /** What the board last accepted. */
   sent: { week: string; points: number } | null;
 }
@@ -34,13 +35,14 @@ interface LeaderboardStore extends LeaderboardSnapshot {
   leaveLeaderboard: () => Promise<boolean>;
   /** Bring the player's row up to date. Safe to call at any time. */
   syncScore: () => Promise<void>;
+  resetScores: () => Promise<void>;
   refreshBoard: () => Promise<void>;
 }
 
 const STORAGE_KEY = 'leaderboard';
 // firestore.rules refuses a second write within 20 seconds.
 const MIN_WRITE_GAP_MS = 30000;
-const notJoined: LeaderboardSnapshot = { player: null, weeks: [], sent: null };
+const notJoined: LeaderboardSnapshot = { player: null, weeks: [], sent: null, resetting: undefined };
 
 const queue = createStoreQueue();
 let lastWriteAt = 0;
@@ -56,10 +58,11 @@ function parseStoredLeaderboard(stored: string): LeaderboardSnapshot {
   } catch {
     return notJoined;
   }
-  const { player, weeks, sent } = parsed ?? {};
+  const { player, weeks, sent, resetting } = parsed ?? {};
   if (typeof player?.uid !== 'string' || !isNickname(player.name)) return notJoined;
   return {
     player: { uid: player.uid, name: player.name },
+    resetting: resetting === true,
     weeks: Array.isArray(weeks) ? weeks.filter(week => typeof week === 'string') : [],
     sent: typeof sent?.week === 'string' && Number.isInteger(sent.points)
       ? { week: sent.week, points: sent.points }
@@ -69,8 +72,8 @@ function parseStoredLeaderboard(stored: string): LeaderboardSnapshot {
 
 export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
   const save = async (change: Partial<LeaderboardSnapshot>): Promise<boolean> => {
-    const { player, weeks, sent } = { ...get(), ...change };
-    if (!(await safeSetItem(STORAGE_KEY, JSON.stringify({ player, weeks, sent })))) return false;
+    const { player, weeks, sent, resetting } = { ...get(), ...change };
+    if (!(await safeSetItem(STORAGE_KEY, JSON.stringify({ player, weeks, sent, resetting })))) return false;
     set(change);
     return true;
   };
@@ -85,10 +88,23 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     return uid;
   };
 
+  const cleanupWeeks = () => {
+    const today = getTodayKey();
+    const { weeks, sent } = get();
+    return [...new Set([...weeks, ...(sent ? [sent.week] : []), weekStartKey(today), weekStartKey(today, 1)])];
+  };
+
   const updateRow = async () => {
     const today = getTodayKey();
     const progress = readGameProgress(today);
-    if (!get().player || !progress) return;
+    if (!get().player) return;
+    if (get().resetting) {
+      const api = loadApi();
+      const uid = await signIn(api);
+      await api.deleteScores(get().weeks, uid);
+      if (!(await save({ resetting: undefined, weeks: [], sent: null }))) return;
+    }
+    if (!progress) return;
     const week = weekStartKey(today);
     const points = boardPoints(progress.weekPoints, today);
     const { sent } = get();
@@ -104,7 +120,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
     if (!player) return;
 
     if (canWrite && points === 0) {
-      await api.deleteScore(week, uid);
+      await api.deleteScores([week], uid);
       await save({ sent: null });
     } else if (canWrite) {
       if (!get().weeks.includes(week) && !(await save({ weeks: [...get().weeks, week] }))) return;
@@ -115,7 +131,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
 
     for (const oldWeek of oldWeeks) {
       if (!get().weeks.includes(oldWeek)) continue;
-      await api.deleteScore(oldWeek, uid);
+      await api.deleteScores([oldWeek], uid);
       await save({ weeks: get().weeks.filter(item => item !== oldWeek) });
     }
   };
@@ -160,7 +176,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         try {
           const api = loadApi();
           const uid = await signIn(api);
-          for (const week of get().weeks) await api.deleteScore(week, uid);
+          await api.deleteScores(cleanupWeeks(), uid);
           if (!(await save(notJoined))) return;
           left = true;
           lastWriteAt = 0;
@@ -171,6 +187,16 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => {
         }
       });
       return left;
+    },
+
+    resetScores: async () => {
+      await get().loadLeaderboard();
+      await queue.enqueue(async () => {
+        if (!get().player) return;
+        const change = { resetting: true, weeks: cleanupWeeks(), sent: null };
+        if (!(await save(change))) set(change);
+      });
+      await get().syncScore();
     },
 
     syncScore: async () => {

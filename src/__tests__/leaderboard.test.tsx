@@ -23,7 +23,7 @@ jest.mock(
 jest.mock('@react-navigation/native', () => ({ useIsFocused: () => true }));
 jest.mock('../lib/firebaseConfig', () => ({ isLeaderboardConfigured: true }));
 jest.mock('../lib/leaderboardApi', () => ({
-  signIn: jest.fn(), writeScore: jest.fn(), deleteScore: jest.fn(),
+  signIn: jest.fn(), writeScore: jest.fn(), deleteScores: jest.fn(),
   fetchTopRows: jest.fn(), countPlayersAhead: jest.fn(), removePlayer: jest.fn(),
 }));
 
@@ -59,7 +59,7 @@ beforeEach(async () => {
   server.writeScore.mockReset().mockImplementation(async (week, uid, name, points) => {
     rows.set(`${week}/${uid}`, { uid, name, points });
   });
-  server.deleteScore.mockReset().mockImplementation(async (week, uid) => { rows.delete(`${week}/${uid}`); });
+  server.deleteScores.mockReset().mockImplementation(async (weeks, uid) => { for (const week of weeks) rows.delete(`${week}/${uid}`); });
   server.fetchTopRows.mockReset().mockImplementation(async week => [...rows]
     .filter(([key]) => key.startsWith(week)).map(([, row]) => row).sort((a, b) => b.points - a.points).slice(0, 50));
   server.countPlayersAhead.mockReset().mockResolvedValue(0);
@@ -143,7 +143,7 @@ describe('store', () => {
   it('stays joined when leaving fails, because the row is still there', async () => {
     await join();
     await store().syncScore();
-    server.deleteScore.mockRejectedValue(new Error('offline'));
+    server.deleteScores.mockRejectedValue(new Error('offline'));
     expect(await store().leaveLeaderboard()).toBe(false);
     expect(store().player).not.toBeNull();
     expect(server.removePlayer).not.toHaveBeenCalled();
@@ -155,6 +155,26 @@ describe('store', () => {
     practice({});
     await store().syncScore();
     expect(rows.size).toBe(0);
+  });
+
+  it('deletes both open weeks even with an empty saved list', async () => {
+    await join();
+    expect(await store().leaveLeaderboard()).toBe(true);
+    expect(server.deleteScores).toHaveBeenCalledWith([thisWeek, '2026-12-14'], 'me');
+  });
+
+  it('remembers offline reset cleanup through restart and Monday', async () => {
+    await join();
+    await store().syncScore();
+    server.deleteScores.mockRejectedValueOnce(new Error('offline'));
+    practice({});
+    await store().resetScores();
+    __resetLeaderboardStoreForTests();
+    await store().loadLeaderboard();
+    jest.setSystemTime(new Date(2026, 11, 28, 12));
+    practice({ '2026-12-28': 3 });
+    await store().syncScore();
+    expect([...rows.keys()]).toEqual(['2026-12-28/me']);
   });
 
   it('keeps the week that just ended and deletes older ones', async () => {
