@@ -18,17 +18,21 @@ import { isPairEligible, pairList, PAIR_PROMPT_BLANK } from '../utils/pairs';
 import {
   describeQuestion,
   generatePracticeQuestion,
+  practiceFormKey,
   type PracticePool,
   type PracticeQuestion,
 } from '../utils/practiceItems';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useColors, fonts, spacing, radius } from '../utils/theme';
+import GameStrip from '../components/GameStrip';
+import MasteryStars from '../components/MasteryStars';
 import { useSessionAutosave } from '../hooks/useSessionAutosave';
 import { getTodayKey } from '../utils/dayKey';
 import { useTodayKey } from '../hooks/useTodayKey';
 import { useQuizStore } from '../store/quizStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
+import { recordPracticeResult, useMasteryStore } from '../store/masteryStore';
 import { useSessionStore } from '../store/sessionStore';
 import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { maybeRequestStoreReview } from '../utils/storeReviewPrompt';
@@ -52,7 +56,6 @@ export default function QuizScreen() {
     loaded: weightsLoaded,
     loadError: weightsLoadError,
     loadWeights,
-    recordResult,
     getWeight,
   } = useSpacedRepStore();
   const {
@@ -66,10 +69,12 @@ export default function QuizScreen() {
     loadPracticeSettings,
   } = usePracticeSettingsStore();
   const { sessions, loadSessions, saveSession } = useSessionStore();
+  const loadMastery = useMasteryStore(state => state.loadMastery);
   const [question, setQuestion] = useState<PracticeQuestion | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(true);
   const hasRecordedAnswer = React.useRef(false);
+  const scrollView = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const visit = React.useRef<{
     resetCount: number;
     initialTotal: number;
@@ -82,9 +87,24 @@ export default function QuizScreen() {
     loadWeights();
     loadPracticeSettings();
     loadSessions();
-  }, [loadStats, loadWeights, loadPracticeSettings, loadSessions]);
+    // Start loading early. Grading waits for any seed or retry.
+    loadMastery();
+  }, [loadStats, loadWeights, loadPracticeSettings, loadSessions, loadMastery]);
 
-  useFocusEffect(useCallback(() => () => stopSpeech(), []));
+  const pendingReveal = React.useRef(false);
+  const revealFrame = React.useRef<number | null>(null);
+  const cancelReveal = useCallback(() => {
+    pendingReveal.current = false;
+    if (revealFrame.current !== null) {
+      cancelAnimationFrame(revealFrame.current);
+      revealFrame.current = null;
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => () => {
+    cancelReveal();
+    stopSpeech();
+  }, [cancelReveal]));
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -115,12 +135,13 @@ export default function QuizScreen() {
 
   useEffect(() => {
     if (statsLoaded && weightsLoaded && settingsLoaded) {
+      cancelReveal();
       // eslint-disable-next-line react-hooks/set-state-in-effect -- initialize the question when the practice stores finish loading
       setQuestion(generatePracticeQuestion(pool, getWeight));
       setSelectedAnswer(null);
       hasRecordedAnswer.current = false;
     }
-  }, [statsLoaded, weightsLoaded, settingsLoaded, pool, getWeight]);
+  }, [statsLoaded, weightsLoaded, settingsLoaded, pool, getWeight, cancelReveal]);
 
   const view = useMemo(
     () => (question ? describeQuestion(question, selectedAnswer ?? undefined) : null),
@@ -129,11 +150,27 @@ export default function QuizScreen() {
   const isCorrect = selectedAnswer === view?.correctAnswer;
   const answered = selectedAnswer !== null;
 
+  // Remount Next even on a right answer so unchanged height still triggers onLayout.
+  // Android can emit onLayout before mounting Why? and runs scroll commands
+  // before layout updates in the same batch. The first frame can still be
+  // part of that commit. The second lets a full UI dispatch pass before scrolling.
+  const revealNext = () => {
+    if (!pendingReveal.current) return;
+    pendingReveal.current = false;
+    revealFrame.current = requestAnimationFrame(() => {
+      revealFrame.current = requestAnimationFrame(() => {
+        revealFrame.current = null;
+        scrollView.current?.scrollToEnd({ animated: false });
+      });
+    });
+  };
+
   const handleAnswer = (answer: string) => {
     // Synchronous ref guard: `answered` is stale state on a rapid double-tap,
     // which would otherwise record the same question twice.
-    if (hasRecordedAnswer.current || !view) return;
+    if (hasRecordedAnswer.current || !question || !view) return;
     hasRecordedAnswer.current = true;
+    pendingReveal.current = true;
     setSelectedAnswer(answer);
     const stats = useQuizStore.getState();
     if (!visit.current || visit.current.resetCount !== stats.resetCount) {
@@ -166,16 +203,18 @@ export default function QuizScreen() {
       recordAnswer(false, 0);
     }
     progress.answers++;
-    recordResult(view.srKey, correct).catch(() => {});
+    recordPracticeResult(view.srKey, practiceFormKey(question), correct).catch(() => {});
   };
 
   const handleNext = () => {
     if (!hasRecordedAnswer.current) return;
+    cancelReveal();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setQuestion(generatePracticeQuestion(pool, getWeight));
     setSelectedAnswer(null);
     setShowHint(true);
     hasRecordedAnswer.current = false;
+    scrollView.current?.scrollTo({ y: 0, animated: false });
   };
 
   const { unsavedCount, unsavedCorrect, recordProgress } = useSessionAutosave({
@@ -255,7 +294,18 @@ export default function QuizScreen() {
   const pairSentence = view.pairSentence;
 
   return (
-    <ScrollView style={[styles.container, { backgroundColor: colors.bg }]} contentContainerStyle={styles.content}>
+    <ScrollView
+      ref={scrollView}
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.content}
+    >
+      <View>
+      <GameStrip
+        todayKey={todayKey}
+        unsavedCount={unsavedCount}
+        onPress={() => navigation.navigate('Progress')}
+      />
+
       {/* Session score bar */}
       <View style={[styles.scoreCard, { backgroundColor: colors.card }]}>
         <View style={styles.scoreRow}>
@@ -283,6 +333,7 @@ export default function QuizScreen() {
             All-time: {totalCorrect}/{totalQuestions} ({Math.round((totalCorrect / totalQuestions) * 100)}%) · Best streak: {bestStreak}
           </Text>
         )}
+      </View>
       </View>
 
       {/* Question — fills remaining space */}
@@ -406,7 +457,10 @@ export default function QuizScreen() {
         accessibilityElementsHidden={!answered}
         importantForAccessibility={answered ? 'auto' : 'no-hide-descendants'}
       >
+        <MasteryStars wordKey={view.srKey} />
         <TouchableOpacity
+          key={answered ? 'next' : 'placeholder'}
+          onLayout={answered ? revealNext : undefined}
           style={[styles.bottomButton, { backgroundColor: colors.primary }]}
           onPress={handleNext}
           activeOpacity={0.8}
@@ -570,7 +624,8 @@ const styles = StyleSheet.create({
   },
   bottomRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    alignItems: 'center',
+    gap: spacing.md,
   },
   bottomButton: {
     flex: 1,

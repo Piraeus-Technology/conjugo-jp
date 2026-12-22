@@ -15,6 +15,8 @@ import PracticeSettingsScreen from '../screens/PracticeSettingsScreen';
 import QuizScreen from '../screens/QuizScreen';
 import { __resetPracticeSettingsStoreForTests, allForms, allLevels, usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { __resetQuizStoreForTests, useQuizStore } from '../store/quizStore';
+import { __resetGameStoreForTests } from '../store/gameStore';
+import { __resetMasteryStoreForTests, useMasteryStore } from '../store/masteryStore';
 import { __resetSessionStoreForTests } from '../store/sessionStore';
 import { __resetSpacedRepStoreForTests, useSpacedRepStore } from '../store/spacedRepStore';
 import verbs from '../data/verbs.json';
@@ -22,7 +24,7 @@ import adjectives from '../data/adjectives.json';
 import type { AdjectiveData } from '../utils/adjectives';
 
 let mockRouteParams: { verb?: string; highlightForm?: string; mode?: string };
-const mockNavigation = { setOptions: jest.fn(), push: jest.fn(), addListener: () => jest.fn() };
+const mockNavigation = { navigate: jest.fn(), setOptions: jest.fn(), push: jest.fn(), addListener: () => jest.fn() };
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
   useFocusEffect: jest.fn(),
@@ -73,6 +75,8 @@ beforeEach(async () => {
   __resetSessionStoreForTests();
   __resetPracticeSettingsStoreForTests();
   __resetSpacedRepStoreForTests();
+  __resetGameStoreForTests();
+  __resetMasteryStoreForTests();
   const { generateQuestion } = jest.requireMock('../utils/quizQuestion');
   generateQuestion.mockReturnValue(question);
   const { generateFlashcard } = jest.requireMock('../utils/flashcardCard');
@@ -270,6 +274,167 @@ it.each(['focused', 'blurred', 'backgrounded'])('waits for the flip and gates fl
   }
 });
 
+it('gives the word a star and the form a right answer in the quiz, and shows the star once answered', async () => {
+  const screen = await ready(<QuizScreen />);
+  expect(screen.queryByLabelText(/^Mastery:/)).toBeNull();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
+  expect(useMasteryStore.getState()).toMatchObject({
+    words: { 食べる: 1 }, forms: { 'verb:masu': { correct: 1, total: 1 } },
+  });
+  expect(screen.getByLabelText(/1 of 20 answers today\. Rank 10-kyū, 10 points$/)).toBeTruthy();
+});
+
+it('opens Progress from the quiz strip', async () => {
+  const screen = await ready(<QuizScreen />);
+  fireEvent.press(screen.getByLabelText(/answers today/));
+  expect(mockNavigation.navigate).toHaveBeenCalledWith('Progress');
+});
+
+it('shows and announces known stars on the back of the card', async () => {
+  useMasteryStore.setState({ loaded: true, words: { 食べる: 2 } });
+  const screen = await ready(<FlashcardScreen />);
+  fireEvent.press(screen.getByLabelText(/^Tap to reveal /));
+  expect(screen.getByText('★★☆')).toBeTruthy();
+  expect(screen.getByLabelText(/Answer: .*Mastery: 2 of 3 stars/)).toBeTruthy();
+});
+
+it('keeps unknown mastery silent after answering', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await AsyncStorage.setItem('mastery', '{broken');
+  const screen = await ready(<QuizScreen />);
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(screen.queryByLabelText(/^Mastery:/)).toBeNull();
+  expect(screen.queryByText('☆☆☆')).toBeNull();
+});
+
+it('counts the first right answer once when the initial mastery read fails', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await AsyncStorage.setItem('mastery', '{broken');
+  const screen = await ready(<QuizScreen />);
+  await AsyncStorage.removeItem('mastery');
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
+});
+
+// The React Native Jest preset runs requestAnimationFrame on a zero-delay
+// timer. Keep callbacks queued during a frame for the following frame.
+function mockAnimationFrames() {
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  jest.spyOn(global, 'requestAnimationFrame').mockImplementation(callback => {
+    frames.set(++id, callback);
+    return id;
+  });
+  jest.spyOn(global, 'cancelAnimationFrame').mockImplementation(handle => {
+    if (handle != null) frames.delete(handle);
+  });
+  return () => act(() => {
+    for (const [handle, callback] of [...frames]) {
+      frames.delete(handle);
+      callback(0);
+    }
+  });
+}
+
+it('reveals Next without a height change on a right answer and returns to the top on Next', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const scroll = screen.UNSAFE_getByType(ScrollView);
+  const { scrollToEnd, scrollTo } = scroll.instance;
+  const nextButton = () => screen.UNSAFE_getAllByType(TouchableOpacity)
+    .find(node => node.props.accessibilityLabel === 'Next question');
+  const placeholder = nextButton();
+  jest.mocked(scrollToEnd).mockClear();
+  jest.mocked(scrollTo).mockClear();
+  fireEvent(scroll, 'contentSizeChange', 375, 600);
+  expect(scrollToEnd).not.toHaveBeenCalled();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(nextButton()).not.toBe(placeholder);
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  advanceFrame();
+  advanceFrame();
+  expect(scrollToEnd).toHaveBeenCalledWith({ animated: false });
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+  fireEvent.press(screen.getByLabelText('Next question'));
+  expect(scrollTo).toHaveBeenCalledWith({ y: 0, animated: false });
+});
+
+it('waits for the new layout after a miss before scrolling to Next', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const scroll = screen.UNSAFE_getByType(ScrollView);
+  const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
+  fireEvent(scroll, 'contentSizeChange', 375, 600);
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  expect(end).not.toHaveBeenCalled();
+  fireEvent(scroll, 'contentSizeChange', 375, 720);
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  expect(end).not.toHaveBeenCalled();
+  advanceFrame();
+  expect(end).not.toHaveBeenCalled();
+  advanceFrame();
+  expect(end).toHaveBeenCalledWith({ animated: false });
+  expect(end).toHaveBeenCalledTimes(1);
+});
+
+it('leaves scrolling alone when Why? closes and reopens', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const scroll = screen.UNSAFE_getByType(ScrollView);
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  advanceFrame();
+  advanceFrame();
+  const end = jest.mocked(scroll.instance.scrollToEnd).mockClear();
+  for (const height of [600, 720]) {
+    fireEvent.press(screen.getByText('Why?'));
+    fireEvent(scroll, 'contentSizeChange', 375, height);
+    fireEvent(screen.getByLabelText('Next question'), 'layout');
+    advanceFrame();
+    advanceFrame();
+    expect(end).not.toHaveBeenCalled();
+  }
+});
+
+it('drops the pending scroll when Next is tapped between frames', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const end = jest.mocked(screen.UNSAFE_getByType(ScrollView).instance.scrollToEnd).mockClear();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  const next = screen.getByLabelText('Next question');
+  fireEvent(next, 'layout');
+  advanceFrame();
+  fireEvent.press(next);
+  advanceFrame();
+  expect(end).not.toHaveBeenCalled();
+});
+
+it('drops the pending scroll when the quiz loses focus', async () => {
+  const screen = await ready(<QuizScreen />);
+  const advanceFrame = mockAnimationFrames();
+  const blur = jest.mocked(useFocusEffect).mock.calls[0][0]();
+  const end = jest.mocked(screen.UNSAFE_getByType(ScrollView).instance.scrollToEnd).mockClear();
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべる')));
+  fireEvent(screen.getByLabelText('Next question'), 'layout');
+  if (typeof blur === 'function') blur();
+  advanceFrame();
+  advanceFrame();
+  expect(end).not.toHaveBeenCalled();
+});
+
+it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {
+  jest.spyOn(Animated, 'timing').mockReturnValue({
+    start: (complete) => complete?.({ finished: true }), stop: jest.fn(), reset: jest.fn(),
+  });
+  const screen = await ready(<FlashcardScreen />);
+  fireEvent.press(screen.getByLabelText(/^Tap to reveal /));
+  await act(async () => fireEvent.press(screen.getByLabelText('Mark card as ' + grade)));
+  await waitFor(() => expect(useMasteryStore.getState().forms).toEqual({ 'verb:masu': { correct: right, total: 1 } }));
+  expect(useMasteryStore.getState().words['食べる'] ?? 0).toBe(right);
+  expect(screen.getByLabelText(new RegExp(`1 of 20 answers today\\. Rank 10-kyū, ${points} points$`))).toBeTruthy();
+});
+
 it('asks a transitivity pair as a sentence, then shows the whole sentence and both verbs', async () => {
   const { pairList } = jest.requireActual('../utils/pairs');
   mockedPairList().push(...pairList.filter(([, pair]: [string, { intransitive: string }]) => pair.intransitive === '開く'));
@@ -288,6 +453,8 @@ it('asks a transitivity pair as a sentence, then shows the whole sentence and bo
   expect(screen.getByLabelText('Explain this verb choice')).toBeTruthy();
   expect(screen.getByText(/「ドアが」 marks the subject/)).toBeTruthy();
   await waitFor(() => expect(useSpacedRepStore.getState().weights['pair:開く/開ける']).toBeGreaterThan(1));
+  // A pair tests which verb, so it never counts toward a form's accuracy.
+  expect(useMasteryStore.getState().forms).toEqual({});
 });
 
 it('shows partner readings and meanings and records the opened partner in Recent', async () => {

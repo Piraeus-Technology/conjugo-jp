@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { AppState, FlatList, ScrollView, StyleSheet } from 'react-native';
 import React from 'react';
@@ -13,6 +13,12 @@ import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useHistoryStore } from '../store/historyStore';
 import { useFavoritesStore } from '../store/favoritesStore';
 import verbs from '../data/verbs.json';
+
+it('mounts the game banner and registers Progress on the Cards stack', () => {
+  const app = readFileSync(join(__dirname, '../../App.tsx'), 'utf8');
+  expect(app).toMatch(/<GameBanner\s*\/>/);
+  expect(app).toMatch(/<FlashcardStack\.Screen\s+name="Progress"\s+component=\{ProgressScreen\}/);
+});
 
 const mockNavigate = jest.fn();
 const mockNavigation = { navigate: mockNavigate, addListener: () => jest.fn() };
@@ -194,9 +200,13 @@ describe('UI regression guards', () => {
       [colors.n5Text, colors.n5Bg], [colors.n4Text, colors.n4Bg], [colors.n3Text, colors.n3Bg],
       [colors.n2Text, colors.n2Bg], [colors.n1Text, colors.n1Bg], [colors.tabActive, colors.bg],
       [colors.speechIndicatorText, colors.speechIndicatorBg],
+      [colors.star, colors.card], [colors.star, colors.bg], [colors.star, colors.flashcardBack],
     ];
     for (const [text, surface] of textPairs) {
       expect(contrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const fill of [colors.primaryText, colors.successText]) {
+      expect(contrastRatio(fill, colors.progressTrack)).toBeGreaterThanOrEqual(3);
     }
     expect(contrastRatio(colors.uncheckedOutline, colors.card)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(colors.practiceBorder, colors.card)).toBeGreaterThanOrEqual(1.7);

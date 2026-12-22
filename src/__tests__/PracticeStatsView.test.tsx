@@ -16,6 +16,7 @@ const mockNavigation = { addListener: mockAddListener };
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => mockNavigation }));
 
 const labels: PracticeStatsLabels = {
+  streakType: 'quiz',
   countLabel: 'Questions',
   daysLabel: 'Days',
   loadingText: 'Loading stats...',

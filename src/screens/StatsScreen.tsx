@@ -58,6 +58,7 @@ export default function StatsScreen() {
         loadStats();
       }}
       labels={{
+        streakType: 'quiz',
         countLabel: 'Questions',
         daysLabel: 'Days',
         loadingText: 'Loading stats...',

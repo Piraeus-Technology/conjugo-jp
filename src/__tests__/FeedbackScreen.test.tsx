@@ -10,6 +10,8 @@ import {
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import FeedbackScreen from '../screens/FeedbackScreen';
 
+const mockNavigate = jest.fn();
+let mockGameLoaded = true;
 const mockTipJar = jest.fn();
 const mockClearFavorites = jest.fn();
 const mockClearHistory = jest.fn();
@@ -19,12 +21,15 @@ const mockResetFlashcardStats = jest.fn();
 const mockClearFlashcardSessions = jest.fn();
 const mockResetWeights = jest.fn();
 const mockResetPracticeSettings = jest.fn();
+const mockResetMastery = jest.fn();
+const mockResetGame = jest.fn();
+const mockSetDailyGoal = jest.fn();
 
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('expo-constants', () => ({ expoConfig: { version: '1.2.0' } }));
 jest.mock('@react-navigation/native', () => ({
   useFocusEffect: jest.fn(),
-  useNavigation: () => ({ navigate: jest.fn() }),
+  useNavigation: () => ({ navigate: mockNavigate }),
 }));
 jest.mock('../utils/tipJar', () => ({
   useTipJar: () => mockTipJar(),
@@ -74,6 +79,19 @@ jest.mock('../store/practiceSettingsStore', () => ({
     selector({ resetPracticeSettings: () => mockResetPracticeSettings() }),
 }));
 
+jest.mock('../store/masteryStore', () => ({
+  useMasteryStore: (selector: (value: { resetMastery: () => Promise<boolean> }) => unknown) =>
+    selector({ resetMastery: () => mockResetMastery() }),
+}));
+jest.mock('../store/gameStore', () => ({
+  useGameStore: (selector: (value: object) => unknown) => selector({
+    loaded: mockGameLoaded,
+    dailyGoal: 20,
+    setDailyGoal: (goal: number) => mockSetDailyGoal(goal),
+    resetGame: () => mockResetGame(),
+  }),
+}));
+
 describe('FeedbackScreen', () => {
   const originalPlatform = Platform.OS;
   const resetActions = [
@@ -85,10 +103,13 @@ describe('FeedbackScreen', () => {
     mockClearFlashcardSessions,
     mockResetWeights,
     mockResetPracticeSettings,
+    mockResetMastery,
+    mockResetGame,
   ];
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGameLoaded = true;
     mockTipJar.mockReturnValue({ products: [], loading: false, unavailable: false, unsupported: false, tip: jest.fn() });
     resetActions.forEach(reset => reset.mockResolvedValue(true));
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
@@ -165,6 +186,26 @@ describe('FeedbackScreen', () => {
   it('renders More without a keyboard-avoidance wrapper', () => {
     const screen = render(<FeedbackScreen />);
     expect(screen.UNSAFE_queryByType(KeyboardAvoidingView)).toBeNull();
+  });
+
+  it('opens Progress from More', () => {
+    const screen = render(<FeedbackScreen />);
+    fireEvent.press(screen.getByLabelText('Open progress'));
+    expect(mockNavigate).toHaveBeenCalledWith('Progress');
+  });
+
+  it('leaves all goals unchecked until the setting is known', () => {
+    mockGameLoaded = false;
+    const screen = render(<FeedbackScreen />);
+    for (const choice of screen.getAllByRole('radio')) expect(choice).not.toBeChecked();
+  });
+
+  it('shows the current daily goal and saves another choice', () => {
+    const screen = render(<FeedbackScreen />);
+    expect(screen.getByRole('radio', { name: '20 answers a day' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '50 answers a day' })).not.toBeChecked();
+    fireEvent.press(screen.getByRole('radio', { name: '50 answers a day' }));
+    expect(mockSetDailyGoal).toHaveBeenCalledWith(50);
   });
 
   it('requires confirmation before clearing every category of learning data', async () => {

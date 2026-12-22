@@ -18,10 +18,14 @@ import QuizScreen from './src/screens/QuizScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import FlashcardStatsScreen from './src/screens/FlashcardStatsScreen';
 import PracticeSettingsScreen from './src/screens/PracticeSettingsScreen';
+import ProgressScreen from './src/screens/ProgressScreen';
+import GameBanner from './src/components/GameBanner';
 import SpeechIndicator from './src/components/SpeechIndicator';
 import AppErrorBoundary from './src/components/AppErrorBoundary';
 import { useThemeStore } from './src/store/themeStore';
 import { usePracticeSettingsStore } from './src/store/practiceSettingsStore';
+import { useGameStore } from './src/store/gameStore';
+import { useMasteryStore } from './src/store/masteryStore';
 import { useColors, fonts } from './src/utils/theme';
 import { TipJarProvider } from './src/utils/tipJar';
 import type {
@@ -105,6 +109,7 @@ function QuizStackScreen() {
       }}
     >
       <QuizStack.Screen name="QuizMain" component={QuizScreen} options={{ title: 'Quiz' }} />
+      <QuizStack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Progress' }} />
       <QuizStack.Screen
         name="PracticeSettings"
         component={PracticeSettingsScreen}
@@ -130,6 +135,7 @@ function FlashcardStackScreen() {
       }}
     >
       <FlashcardStack.Screen name="FlashcardMain" component={FlashcardScreen} options={{ title: 'Flashcards' }} />
+      <FlashcardStack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Progress' }} />
       <FlashcardStack.Screen
         name="PracticeSettings"
         component={PracticeSettingsScreen}
@@ -155,6 +161,7 @@ function MoreStackScreen() {
       }}
     >
       <MoreStack.Screen name="MoreMain" component={FeedbackScreen} options={{ title: 'More' }} />
+      <MoreStack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Progress' }} />
       <MoreStack.Screen name="Stats" component={StatsScreen} options={{ title: 'Quiz Stats' }} />
       <MoreStack.Screen name="FlashcardStats" component={FlashcardStatsScreen} options={{ title: 'Flashcard Stats' }} />
     </MoreStack.Navigator>
@@ -175,6 +182,9 @@ export default function App() {
     void Promise.all([
       loadTheme(),
       usePracticeSettingsStore.getState().loadPracticeSettings(),
+      useGameStore.getState().loadGame(),
+      // Start loading stars here. Grading also handles a failed first read.
+      useMasteryStore.getState().loadMastery(),
     ]).then(() => setPreferencesReady(true));
   }, []);
 
@@ -275,6 +285,7 @@ export default function App() {
       </NavigationContainer>
       </TipJarProvider>
       <SpeechIndicator />
+      <GameBanner />
       </AppErrorBoundary>
       </SafeAreaProvider>
     </GestureHandlerRootView>

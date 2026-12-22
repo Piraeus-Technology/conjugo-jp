@@ -20,6 +20,7 @@ import { adjectiveList } from '../utils/adjectives';
 import {
   describeCard,
   generatePracticeCard,
+  practiceFormKey,
   type PracticeCard,
   type PracticePool,
 } from '../utils/practiceItems';
@@ -29,7 +30,10 @@ import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useFlashcardStatsStore } from '../store/flashcardStatsStore';
 import { useSpacedRepStore } from '../store/spacedRepStore';
+import { recordPracticeResult, useMasteryStore } from '../store/masteryStore';
 import { useThemeStore } from '../store/themeStore';
+import GameStrip from '../components/GameStrip';
+import MasteryStars, { masteryLabel, useWordStars } from '../components/MasteryStars';
 import { useSessionAutosave } from '../hooks/useSessionAutosave';
 import { useTodayKey } from '../hooks/useTodayKey';
 import type { FlashcardStackParamList } from '../types/navigation';
@@ -38,7 +42,9 @@ const allVerbEntries = Object.entries(verbs as Record<string, VerbData>);
 
 export default function FlashcardScreen() {
   const colors = useColors();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const compactButtons = width < 360 || fontScale > 1;
+  const buttonPadding = { paddingHorizontal: compactButtons ? spacing.sm : spacing.xl };
   const navigation = useNavigation<NativeStackNavigationProp<FlashcardStackParamList, 'FlashcardMain'>>();
   const {
     activeForms,
@@ -56,8 +62,8 @@ export default function FlashcardScreen() {
     loadError: weightsLoadError,
     loadWeights,
     getWeight,
-    recordResult,
   } = useSpacedRepStore();
+  const loadMastery = useMasteryStore(state => state.loadMastery);
   const { autoTTS } = useThemeStore();
   const pool = useMemo((): PracticePool => ({
     verbEntries: allVerbEntries.filter(([, d]) => activeLevels.includes(d.jlpt as JLPTLevel)),
@@ -68,6 +74,7 @@ export default function FlashcardScreen() {
   }), [activeLevels, activeForms, activeAdjectiveForms, adjectivesEnabled]);
   const [card, setCard] = useState<PracticeCard | null>(null);
   const view = useMemo(() => (card ? describeCard(card) : null), [card]);
+  const stars = useWordStars(view?.srKey);
   const [flipped, setFlipped] = useState(false);
   const [flipAnim] = useState(() => new Animated.Value(0));
   const isAnimating = useRef(false);
@@ -82,7 +89,9 @@ export default function FlashcardScreen() {
     loadSessions();
     loadStats();
     loadWeights();
-  }, [loadPracticeSettings, loadSessions, loadStats, loadWeights]);
+    // Start loading early. Grading waits for any seed or retry.
+    loadMastery();
+  }, [loadPracticeSettings, loadSessions, loadStats, loadWeights, loadMastery]);
 
   useFocusEffect(useCallback(() => {
     speechGate.current.focused = true;
@@ -171,26 +180,26 @@ export default function FlashcardScreen() {
   const handleGotIt = () => {
     // Synchronous ref guard: flipped is stale state during the flip-back
     // animation, so a rapid double-tap would otherwise record the card twice.
-    if (!view || !flipped || hasGradedCard.current) return;
+    if (!card || !view || !flipped || hasGradedCard.current) return;
     hasGradedCard.current = true;
     stopSpeech();
     setFlipped(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     recordProgress(true);
     recordReview(true).catch(() => {});
-    recordResult(view.srKey, true).catch(() => {});
+    recordPracticeResult(view.srKey, practiceFormKey(card), true).catch(() => {});
     flipToFront();
   };
 
   const handleMissed = () => {
-    if (!view || !flipped || hasGradedCard.current) return;
+    if (!card || !view || !flipped || hasGradedCard.current) return;
     hasGradedCard.current = true;
     stopSpeech();
     setFlipped(false);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     recordProgress(false);
     recordReview(false).catch(() => {});
-    recordResult(view.srKey, false).catch(() => {});
+    recordPracticeResult(view.srKey, practiceFormKey(card), false).catch(() => {});
     flipToFront();
   };
 
@@ -263,6 +272,12 @@ export default function FlashcardScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.bg }]}>
+      <GameStrip
+        todayKey={todayKey}
+        unsavedCount={unsavedCount}
+        onPress={() => navigation.navigate('Progress')}
+      />
+
       {/* Today's score bar */}
       <View style={[styles.scoreBar, { backgroundColor: colors.card }]}>
         <View style={styles.scoreRow}>
@@ -302,39 +317,41 @@ export default function FlashcardScreen() {
               },
             ]}
           >
-            <TouchableOpacity
-              style={styles.frontContent}
-              onPress={flip}
-              activeOpacity={0.95}
-              accessibilityRole="button"
-              accessibilityLabel={`Tap to reveal ${formLabel.en} (${formLabel.ja}) form of ${view.headword}, ${view.reading}, ${view.translation}.${formLabel.meaning ? ` Meaning: ${formLabel.meaning}` : ''}`}
-              accessibilityHint="Flips the card to reveal the answer"
-            >
-              <Text style={[styles.formLabel, { color: colors.textSecondary }]}>
-                {formLabel.ja} — {formLabel.en}
-              </Text>
-              {formLabel.meaning ? (
-                <Text style={[styles.formHint, { color: colors.textSecondary }]}>
-                  {formLabel.meaning}
-                </Text>
-              ) : null}
-              <Text
-                style={[styles.verbText, { color: colors.primaryText }]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+              <TouchableOpacity
+                style={styles.frontContent}
+                onPress={flip}
+                activeOpacity={0.95}
+                accessibilityRole="button"
+                accessibilityLabel={`Tap to reveal ${formLabel.en} (${formLabel.ja}) form of ${view.headword}, ${view.reading}, ${view.translation}.${formLabel.meaning ? ` Meaning: ${formLabel.meaning}` : ''}`}
+                accessibilityHint="Flips the card to reveal the answer"
               >
-                {view.headword}
-              </Text>
-              <Text style={[styles.readingText, { color: colors.textSecondary }]}>
-                {view.reading}
-              </Text>
-              <Text style={[styles.translationText, { color: colors.textSecondary }]}>
-                {view.translation}
-              </Text>
-              <Text style={[styles.tapHint, { color: colors.textMuted }]}>
-                Tap to reveal
-              </Text>
-            </TouchableOpacity>
+                <Text style={[styles.formLabel, { color: colors.textSecondary }]}>
+                  {formLabel.ja} — {formLabel.en}
+                </Text>
+                {formLabel.meaning ? (
+                  <Text style={[styles.formHint, { color: colors.textSecondary }]}>
+                    {formLabel.meaning}
+                  </Text>
+                ) : null}
+                <Text
+                  style={[styles.verbText, { color: colors.primaryText }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {view.headword}
+                </Text>
+                <Text style={[styles.readingText, { color: colors.textSecondary }]}>
+                  {view.reading}
+                </Text>
+                <Text style={[styles.translationText, { color: colors.textSecondary }]}>
+                  {view.translation}
+                </Text>
+                <Text style={[styles.tapHint, { color: colors.textMuted }]}>
+                  Tap to reveal
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
           </Animated.View>
 
           {/* Back */}
@@ -356,12 +373,12 @@ export default function FlashcardScreen() {
               style={styles.cardScroll}
               contentContainerStyle={styles.cardScrollContent}
               nestedScrollEnabled
-              showsVerticalScrollIndicator={false}
+              showsVerticalScrollIndicator
             >
               <View
                 style={styles.backContent}
                 accessible
-                accessibilityLabel={`${formLabel.ja}, ${formLabel.en}${formLabel.meaning ? `, ${formLabel.meaning}` : ''}. Answer: ${view.answer}.${alsoCorrect ? ` ${alsoCorrect}.` : ''} ${view.headword}, ${view.translation}${exampleSentence ? `. Example: ${exampleSentence}` : ''}`}
+                accessibilityLabel={`${formLabel.ja}, ${formLabel.en}${formLabel.meaning ? `, ${formLabel.meaning}` : ''}. Answer: ${view.answer}.${alsoCorrect ? ` ${alsoCorrect}.` : ''} ${view.headword}, ${view.translation}${exampleSentence ? `. Example: ${exampleSentence}` : ''}${stars === null ? '' : '. ' + masteryLabel(stars)}`}
                 accessibilityHint="Use Got it or Missed to grade this card"
               >
                 <Text style={[styles.formLabel, { color: colors.textSecondary }]}>
@@ -390,6 +407,7 @@ export default function FlashcardScreen() {
                 <Text style={[styles.answerTranslation, { color: colors.textMuted }]}>
                   {view.translation}
                 </Text>
+                <MasteryStars wordKey={view.srKey} />
                 {exampleSentence && (
                   <>
                     <View style={[styles.exampleDivider, { backgroundColor: colors.border }]} />
@@ -418,13 +436,13 @@ export default function FlashcardScreen() {
 
         {/* Got it / Missed buttons */}
         <View
-          style={[styles.buttonRow, { opacity: flipped ? 1 : 0 }]}
+          style={[styles.buttonRow, { gap: compactButtons ? spacing.sm : spacing.md, opacity: flipped ? 1 : 0 }]}
           pointerEvents={flipped ? 'auto' : 'none'}
           accessibilityElementsHidden={!flipped}
           importantForAccessibility={flipped ? 'auto' : 'no-hide-descendants'}
         >
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.errorBg, borderColor: colors.errorText }]}
+            style={[styles.actionButton, buttonPadding, { backgroundColor: colors.errorBg, borderColor: colors.errorText }]}
             onPress={handleMissed}
             activeOpacity={0.8}
             accessibilityRole="button"
@@ -433,10 +451,10 @@ export default function FlashcardScreen() {
             accessibilityState={{ disabled: !flipped }}
           >
             <Ionicons name="close" size={20} color={colors.errorText} />
-            <Text style={[styles.actionButtonText, { color: colors.errorText }]}>Missed</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.actionButtonText, { color: colors.errorText }]}>Missed</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.successBg, borderColor: colors.successText }]}
+            style={[styles.actionButton, buttonPadding, { backgroundColor: colors.successBg, borderColor: colors.successText }]}
             onPress={handleGotIt}
             activeOpacity={0.8}
             accessibilityRole="button"
@@ -445,7 +463,7 @@ export default function FlashcardScreen() {
             accessibilityState={{ disabled: !flipped }}
           >
             <Ionicons name="checkmark" size={20} color={colors.successText} />
-            <Text style={[styles.actionButtonText, { color: colors.successText }]}>Got it</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.actionButtonText, { color: colors.successText }]}>Got it</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -458,12 +476,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
   },
   scoreBar: {
     alignSelf: 'stretch',
     padding: spacing.sm,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
     borderRadius: radius.md,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -483,7 +502,7 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     flex: 1,
-    minHeight: 280,
+    minHeight: 0,
     maxHeight: 520,
   },
   card: {
@@ -500,10 +519,11 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   frontContent: {
-    ...StyleSheet.absoluteFill,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   cardBack: {
     borderWidth: 2,
@@ -519,7 +539,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.xl,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   formLabel: {
     fontSize: fonts.sizes.sm,
@@ -581,8 +602,7 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     width: '50%',
     alignSelf: 'center',
-    marginTop: spacing.md,
-    marginBottom: spacing.md,
+    marginVertical: spacing.xs,
   },
   exampleLabel: {
     fontSize: fonts.sizes.xs,
@@ -596,7 +616,7 @@ const styles = StyleSheet.create({
     fontSize: fonts.sizes.md,
     lineHeight: 24,
     textAlign: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
     paddingHorizontal: spacing.sm,
   },
   speakButton: {
@@ -605,16 +625,15 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.md,
+    marginBottom: spacing.xs,
   },
   tapHint: {
     fontSize: fonts.sizes.xs,
-    position: 'absolute',
-    bottom: spacing.lg,
+    marginTop: spacing.sm,
   },
-  buttonRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.xl, borderRadius: radius.md, borderWidth: 1.5 },
-  actionButtonText: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.bold },
+  buttonRow: { flexDirection: 'row', marginTop: spacing.sm },
+  actionButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm + 2, flexShrink: 1, borderRadius: radius.md, borderWidth: 1.5 },
+  actionButtonText: { flexShrink: 1, fontSize: fonts.sizes.md, fontWeight: fonts.weights.bold },
   retryButton: {
     minHeight: 44,
     justifyContent: 'center',
