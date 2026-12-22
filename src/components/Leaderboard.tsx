@@ -20,7 +20,8 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
     loadLeaderboard, joinLeaderboard, leaveLeaderboard, syncScore, refreshBoard,
   } = useLeaderboardStore();
   const [name, setName] = useState(() => randomNickname());
-  const [busy, setBusy] = useState(false);
+  const [action, setAction] = useState<'join' | 'leave' | null>(null);
+  const busy = action !== null;
   const [joinFailed, setJoinFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
@@ -61,11 +62,12 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
     });
     return () => subscription.remove();
   }, [focused, joined, update]);
-  useEffect(() => {
-    if (focused && joined && sent && !updating.current && foreground.current && weekPoints !== null) {
+  useEffect(() => useLeaderboardStore.subscribe((state, previous) => {
+    if (focused && state.sent && state.sent !== previous.sent && !updating.current &&
+        foreground.current && weekPoints !== null) {
       void refreshBoard(false, showAll);
     }
-  }, [focused, joined, sent, refreshBoard, showAll, weekPoints]);
+  }), [focused, refreshBoard, showAll, weekPoints]);
   // Points earned right after an update have to wait for the next one.
   useEffect(() => {
     if (!focused || !joined || (upToDate && !scoreError)) return;
@@ -76,9 +78,9 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   if (!isLeaderboardConfigured || !loaded || (weekPoints === null && !joined && !lostId)) return null;
 
   const join = async () => {
-    setBusy(true);
+    setAction('join');
     setJoinFailed(!(await joinLeaderboard(name)));
-    setBusy(false);
+    setAction(null);
   };
 
   const confirmLeave = () => Alert.alert(
@@ -90,14 +92,15 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
         text: 'Leave',
         style: 'destructive',
         onPress: async () => {
-          setBusy(true);
+          setAction('leave');
           const left = await leaveLeaderboard();
-          setBusy(false);
+          setAction(null);
           if (left) {
             setName(randomNickname());
             setShowAll(false);
           } else if (!useLeaderboardStore.getState().lostId) {
-            Alert.alert('Could not leave', 'Check your internet connection and try again.');
+            Alert.alert('Could not leave yet',
+              'Your name may still be on the board. Check your internet connection and the free space on this phone, then try again.');
           }
         },
       },
@@ -143,15 +146,17 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
         <Text style={[styles.newName, { color: colors.textPrimary }]}>{formatNickname(name)}</Text>
         {button('Pick another name', () => setName(randomNickname()))}
         <Text style={[styles.note, { color: colors.textMuted }]}>
-          Joining sends this name, your points for the week and a random ID to the leaderboard. Your practice
-          history stays on this phone. You can leave at any time, which deletes your name and points.
+          Joining puts this name and your points for the week on a board other learners can see. A random ID
+          and the time of your last update are stored with them. Your practice history is not sent. Leaving
+          deletes your name and points. If you delete the app without leaving first, they stay on the board
+          until the week ends.
         </Text>
         {joinFailed && (
           <Text style={[styles.note, { color: colors.errorText }]} accessibilityLiveRegion="polite">
-            Could not join. Check your internet connection and try again.
+            Could not join. Check your internet connection and the free space on this phone, then try again.
           </Text>
         )}
-        {button(busy ? 'Joining…' : 'Join the leaderboard', () => { void join(); }, true)}
+        {button(action === 'join' ? 'Joining…' : 'Join the leaderboard', () => { void join(); }, true)}
       </>
     );
 

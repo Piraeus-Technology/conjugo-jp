@@ -240,9 +240,11 @@ describe('board', () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     rows.set(`${thisWeek}/a`, { uid: 'a', name: [0, 0, 100], points: 900 });
     const screen = show();
-    await screen.findByText(/Joining sends this name, your points for the week and a random ID/);
+    await screen.findByText(/Joining puts this name and your points for the week/);
     fireEvent.press(screen.getByText('Pick another name'));
+    const shown = screen.getByText(/^[A-Z][a-z]+ [A-Z][a-z]+ [0-9]{3}$/).props.children;
     await act(async () => fireEvent.press(screen.getByText('Join the leaderboard')));
+    expect(formatNickname(store().player!.name)).toBe(shown);
     const name = formatNickname(store().player!.name);
     expect(await screen.findByLabelText('1. Brave Badger 100, 900 points')).toBeTruthy();
     expect(screen.getByLabelText(`2. ${name}, you, 120 points`)).toBeTruthy();
