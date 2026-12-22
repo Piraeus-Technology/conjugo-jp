@@ -5,8 +5,8 @@
 import { computeStreak } from './activityCalendar';
 import { dateToDayKey } from './dayKey';
 
-export const QUIZ_POINTS = 10;
-export const CARD_POINTS = 5;
+/** For a right quiz answer, and for a flashcard the learner got. */
+export const ANSWER_POINTS = 10;
 
 export const DAILY_GOALS: readonly number[] = [10, 20, 50, 100];
 export const DEFAULT_DAILY_GOAL = 20;
@@ -62,7 +62,7 @@ export const RANKS: readonly Rank[] = [
 ];
 
 export function pointsFor(quizCorrect: number, cardCorrect: number): number {
-  return quizCorrect * QUIZ_POINTS + cardCorrect * CARD_POINTS;
+  return (quizCorrect + cardCorrect) * ANSWER_POINTS;
 }
 
 export function rankIndexFor(points: number): number {

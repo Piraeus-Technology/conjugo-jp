@@ -423,7 +423,7 @@ it('drops the pending scroll when the quiz loses focus', async () => {
   expect(end).not.toHaveBeenCalled();
 });
 
-it.each([['got it', 1, 5], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {
+it.each([['got it', 1, 10], ['missed', 0, 0]])('counts a flashcard marked %s toward stars, form accuracy and points', async (grade, right, points) => {
   jest.spyOn(Animated, 'timing').mockReturnValue({
     start: (complete) => complete?.({ finished: true }), stop: jest.fn(), reset: jest.fn(),
   });

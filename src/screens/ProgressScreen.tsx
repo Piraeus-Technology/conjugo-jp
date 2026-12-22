@@ -9,7 +9,7 @@ import { allLevels } from '../store/practiceSettingsStore';
 import { useMasteryStore } from '../store/masteryStore';
 import { adjectiveKey, adjectiveList } from '../utils/adjectives';
 import type { JLPTLevel, VerbData } from '../utils/conjugate';
-import { CARD_POINTS, QUIZ_POINTS, RANKS, formatPoints } from '../utils/game';
+import { ANSWER_POINTS, RANKS, formatPoints } from '../utils/game';
 import { MAX_STARS, MIN_FORM_ANSWERS } from '../utils/mastery';
 import { pairList } from '../utils/pairs';
 import { formKeyLabel } from '../utils/practiceItems';
@@ -134,7 +134,7 @@ export default function ProgressScreen() {
           </Text>
         </View>
         <Text style={[styles.note, { color: colors.textMuted }]}>
-          A right quiz answer is worth {QUIZ_POINTS} points and a flashcard you got is worth {CARD_POINTS}.
+          Each right quiz answer and each flashcard you got is worth {ANSWER_POINTS} points.
         </Text>
       </View>
 
