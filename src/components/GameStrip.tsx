@@ -34,7 +34,7 @@ export default function GameStrip({ todayKey, unsavedCount, onPress }: {
       hitSlop={{ top: 4, bottom: 4 }}
       accessibilityRole="button"
       accessibilityLabel={progress && rank
-        ? `${progress.streak} day streak. ${answers} of ${dailyGoal} answers today. Rank ${rank.reading}, ${formatPoints(progress.points)} points`
+        ? `${progress.streak} day streak. ${answers} of ${dailyGoal} answers today. Rank ${rank.meaning}, ${formatPoints(progress.points)} points`
         : loadError ? 'Could not load progress' : 'Progress'}
       accessibilityHint="Opens your progress"
     >
