@@ -105,7 +105,7 @@ describe('mastery stars', () => {
       .toEqual({ words: { 'pair:開く/開ける': 1 }, forms: {} });
   });
 
-  it('seeds the stars earlier answers would have earned, even with days between them', () => {
+  it('estimates starting stars from weights after practice at different intervals', () => {
     const DAY = 24 * 60 * 60 * 1000;
     const answered = (gaps: number[], results: boolean[]) => {
       let state: VerbWeightState = { weights: {}, lastPracticedAt: {} };
@@ -116,11 +116,12 @@ describe('mastery stars', () => {
       });
       return seedStarsFromWeights(state.weights)['食べる'] ?? 0;
     };
-    // A few seconds apart: the weight has already drifted off 0.7, 0.49 and 0.343.
+    // The first hit gives 0.7 exactly. Drift applies between answers.
     expect(answered([0], [true])).toBe(1);
     expect(answered([0, 5000], [true, true])).toBe(2);
     expect(answered([0, 5000, 5000], [true, true, true])).toBe(3);
     expect(answered([0, DAY, DAY], [true, true, true])).toBe(3);
+    expect(answered([0, 4 * DAY, 4 * DAY], [true, true, true])).toBe(2);
     expect(answered([0], [false])).toBe(0);
     expect(answered([0, 5000], [true, false])).toBe(0);
   });

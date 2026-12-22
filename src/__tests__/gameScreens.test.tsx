@@ -1,6 +1,6 @@
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import GameBanner, { BANNER_MS } from '../components/GameBanner';
 import GameStrip from '../components/GameStrip';
@@ -49,6 +49,15 @@ function practiced(correct: number) {
 const settle = () => act(async () => { await Promise.resolve(); });
 
 describe('strip', () => {
+  it('keeps Progress reachable when a learning record is unreadable', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await AsyncStorage.setItem('quiz_stats', '{broken');
+    const open = jest.fn();
+    const screen = render(<GameStrip todayKey={today} unsavedCount={0} onPress={open} />);
+    fireEvent.press(await screen.findByText('Could not load progress'));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it('shows streak, goal, rank and points, counts unsaved answers, and opens Progress', async () => {
     practiced(12);
     useGameStore.setState({ loaded: true });
@@ -75,8 +84,17 @@ describe('banner', () => {
     await settle();
     const text = () => screen.queryByText(/./, { includeHiddenElements: true })?.props.children ?? null;
     const next = () => act(() => { jest.advanceTimersByTime(BANNER_MS); });
-    return { text, next };
+    return { text, next, screen };
   }
+
+  it('passes touches through and skips sliding with Reduce Motion', async () => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+    const { screen } = await watch(19);
+    act(() => practiced(20));
+    const banner = screen.UNSAFE_getByType(Animated.View);
+    expect(banner.props.pointerEvents).toBe('none');
+    expect(StyleSheet.flatten(banner.props.style).transform).toEqual([{ translateY: 0 }]);
+  });
 
   it('does not announce the rank an existing learner starts on, then announces the next one', async () => {
     const { text, next } = await watch(149);
@@ -170,6 +188,8 @@ describe('Progress screen', () => {
     });
     const screen = render(<ProgressScreen />);
     await settle();
+    expect(screen.getByLabelText('Points this week: 120')).toBeTruthy();
+    expect(screen.getByLabelText('Points last week: 0')).toBeTruthy();
     expect(screen.getByLabelText('Rank 9-kyū. 120 points. 180 points to 8-kyū')).toBeTruthy();
     expect(screen.getByLabelText('Verbs, N5: 1 of 134 mastered')).toBeTruthy();
     expect(screen.getByLabelText('Adjectives and だ/です, N5: 1 of 80 mastered')).toBeTruthy();

@@ -44,9 +44,9 @@ export function applyMasteryResult(
 }
 
 /**
- * Stars for someone who practiced before stars existed. Each right answer
- * multiplies a word's weight by 0.7, so the weight says roughly how many right
- * answers it is ahead by. Rounded, because weights also drift with time.
+ * Estimate starting stars from weights. A right answer multiplies the
+ * weight by 0.7, but drift between answers and misses prevent an exact
+ * reconstruction of the learner's history.
  */
 export function seedStarsFromWeights(weights: VerbWeightMap): Record<string, number> {
   const words: Record<string, number> = {};

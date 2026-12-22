@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { AppState, FlatList, ScrollView, StyleSheet } from 'react-native';
 import React from 'react';
@@ -13,6 +13,12 @@ import { usePracticeSettingsStore } from '../store/practiceSettingsStore';
 import { useHistoryStore } from '../store/historyStore';
 import { useFavoritesStore } from '../store/favoritesStore';
 import verbs from '../data/verbs.json';
+
+it('mounts the game banner and registers Progress on the Cards stack', () => {
+  const app = readFileSync(join(__dirname, '../../App.tsx'), 'utf8');
+  expect(app).toMatch(/<GameBanner\s*\/>/);
+  expect(app).toMatch(/<FlashcardStack\.Screen\s+name="Progress"\s+component=\{ProgressScreen\}/);
+});
 
 const mockNavigate = jest.fn();
 const mockNavigation = { navigate: mockNavigate, addListener: () => jest.fn() };

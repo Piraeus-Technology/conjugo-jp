@@ -24,7 +24,7 @@ import adjectives from '../data/adjectives.json';
 import type { AdjectiveData } from '../utils/adjectives';
 
 let mockRouteParams: { verb?: string; highlightForm?: string; mode?: string };
-const mockNavigation = { setOptions: jest.fn(), push: jest.fn(), addListener: () => jest.fn() };
+const mockNavigation = { navigate: jest.fn(), setOptions: jest.fn(), push: jest.fn(), addListener: () => jest.fn() };
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => mockNavigation,
   useFocusEffect: jest.fn(),
@@ -283,6 +283,29 @@ it('gives the word a star and the form a right answer in the quiz, and shows the
     words: { 食べる: 1 }, forms: { 'verb:masu': { correct: 1, total: 1 } },
   });
   expect(screen.getByLabelText(/1 of 20 answers today\. Rank 10-kyū, 10 points$/)).toBeTruthy();
+});
+
+it('opens Progress from the quiz strip', async () => {
+  const screen = await ready(<QuizScreen />);
+  fireEvent.press(screen.getByLabelText(/answers today/));
+  expect(mockNavigation.navigate).toHaveBeenCalledWith('Progress');
+});
+
+it('shows and announces known stars on the back of the card', async () => {
+  useMasteryStore.setState({ loaded: true, words: { 食べる: 2 } });
+  const screen = await ready(<FlashcardScreen />);
+  fireEvent.press(screen.getByLabelText(/^Tap to reveal /));
+  expect(screen.getByText('★★☆')).toBeTruthy();
+  expect(screen.getByLabelText(/Answer: .*Mastery: 2 of 3 stars/)).toBeTruthy();
+});
+
+it('keeps unknown mastery silent after answering', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
+  await AsyncStorage.setItem('mastery', '{broken');
+  const screen = await ready(<QuizScreen />);
+  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
+  expect(screen.queryByLabelText(/^Mastery:/)).toBeNull();
+  expect(screen.queryByText('☆☆☆')).toBeNull();
 });
 
 it('counts the first right answer once when the initial mastery read fails', async () => {
