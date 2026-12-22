@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, AppState, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { isLeaderboardConfigured } from '../lib/firebaseConfig';
 import { useLeaderboardStore } from '../store/leaderboardStore';
@@ -14,6 +14,8 @@ const RETRY_MS = 30000;
 /** This week's leaderboard. Contacts the server only for a player who joined. */
 export default function Leaderboard({ weekPoints, today }: { weekPoints: number | null; today: string }) {
   const colors = useColors();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale > 1.3;
   const focused = useIsFocused();
   const {
     player, sent, loaded, lostId, board, boardError, scoreError,
@@ -122,15 +124,15 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
   const renderRow = (position: string, label: string, rowPoints: number, own: boolean, key: string) => (
     <View
       key={key}
-      style={[styles.row, own && { backgroundColor: colors.pillBg }]}
+      style={[styles.row, stacked && styles.stacked, own && { backgroundColor: colors.pillBg }]}
       accessible
       accessibilityLabel={`${position}. ${label}${own ? ', you' : ''}, ${formatPoints(rowPoints)} points`}
     >
-      <Text style={[styles.position, { color: colors.textSecondary }]}>{position}</Text>
-      <Text style={[styles.name, own && styles.own, { color: own ? colors.primaryText : colors.textPrimary }]}>
+      <Text numberOfLines={1} style={[styles.position, { color: colors.textSecondary }]}>{position}</Text>
+      <Text style={[styles.name, stacked && styles.fullName, own && styles.own, { color: own ? colors.primaryText : colors.textPrimary }]}>
         {label}{own ? ' (you)' : ''}
       </Text>
-      <Text style={[styles.points, own && styles.own, { color: own ? colors.primaryText : colors.textSecondary }]}>
+      <Text numberOfLines={1} style={[styles.points, own && styles.own, { color: own ? colors.primaryText : colors.textSecondary }]}>
         {formatPoints(rowPoints)}
       </Text>
     </View>
@@ -242,6 +244,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     borderRadius: radius.md,
     marginTop: spacing.xs,
   },
@@ -249,14 +252,17 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold, textAlign: 'center' },
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
   },
+  stacked: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.xs },
+  fullName: { flex: 0 },
   position: { fontSize: fonts.sizes.sm, minWidth: 32 },
-  name: { flex: 1, fontSize: fonts.sizes.md },
+  name: { flex: 1, minWidth: 110, fontSize: fonts.sizes.md },
   points: { fontSize: fonts.sizes.md },
   own: { fontWeight: fonts.weights.bold },
 });
