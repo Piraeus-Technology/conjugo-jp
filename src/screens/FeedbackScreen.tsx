@@ -233,9 +233,9 @@ export default function FeedbackScreen() {
         <View style={styles.goalSetting}>
           <View style={styles.goalLabel}>
             <Ionicons name="flag-outline" size={20} color={colors.textSecondary} />
-            <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>Daily Goal</Text>
+            <Text style={[styles.settingLabel, { color: colors.textPrimary }]}>Daily Goal (answers)</Text>
           </View>
-          <View style={styles.goalOptions} accessibilityRole="radiogroup" accessibilityLabel="Daily goal, answers per day">
+          <View style={styles.goalOptions} accessibilityRole="radiogroup" accessibilityLabel="Daily Goal (answers)">
             {DAILY_GOALS.map(goal => {
               const selected = goal === dailyGoal;
               return (

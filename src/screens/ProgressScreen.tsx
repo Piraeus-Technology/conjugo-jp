@@ -134,9 +134,9 @@ export default function ProgressScreen() {
 
       <View style={[styles.card, styles.stats, { backgroundColor: colors.card }]}>
         {stat(`${progress.streak}`, 'Day streak')}
-        {stat(`${progress.answersToday}/${dailyGoal}`, 'Today')}
-        {stat(formatPoints(progress.weekPoints), 'This week')}
-        {stat(formatPoints(progress.lastWeekPoints), 'Last week')}
+        {stat(`${progress.answersToday}/${dailyGoal}`, 'Answers today')}
+        {stat(formatPoints(progress.weekPoints), 'Points this week')}
+        {stat(formatPoints(progress.lastWeekPoints), 'Points last week')}
       </View>
 
       {sectionTitle('Mastered words')}
@@ -170,7 +170,7 @@ export default function ProgressScreen() {
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         {formRows.length === 0 ? (
           <Text style={[styles.note, styles.firstNote, { color: colors.textMuted }]}>
-            A form appears here after {MIN_FORM_ANSWERS} answers.
+            A form appears here after {MIN_FORM_ANSWERS} answers. Answers from before version 1.7 are not counted.
           </Text>
         ) : formRows.map(({ key, label, kind, accuracy }) => (
           <View key={key} style={styles.formRow} accessible accessibilityLabel={`${label}, ${kind}: ${accuracy} percent`}>
@@ -244,9 +244,9 @@ const styles = StyleSheet.create({
   note: { fontSize: fonts.sizes.sm, lineHeight: 20, marginTop: spacing.md },
   firstNote: { marginTop: 0 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around', gap: spacing.md },
-  stat: { alignItems: 'center' },
+  stat: { alignItems: 'center', flexBasis: '45%' },
   statValue: { fontSize: fonts.sizes.lg, fontWeight: fonts.weights.bold },
-  statLabel: { fontSize: fonts.sizes.xs, marginTop: 2 },
+  statLabel: { textAlign: 'center', fontSize: fonts.sizes.xs, marginTop: 2 },
   group: { marginTop: spacing.md },
   groupTitle: { fontSize: fonts.sizes.md, fontWeight: fonts.weights.semibold, marginBottom: spacing.xs },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
