@@ -85,7 +85,7 @@ export default function FeedbackScreen() {
   const handleResetLearningData = () => {
     Alert.alert(
       'Reset learning data?',
-      'This permanently removes favorites, search history, quiz and flashcard stats, sessions, points, mastery stars, and adaptive practice weights from this device. Practice settings and the daily goal return to their defaults.',
+      'This permanently removes favorites, search history, quiz and flashcard stats, sessions, points, mastered words, and adaptive practice weights from this device. Practice settings and the daily goal return to their defaults.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -107,7 +107,7 @@ export default function FeedbackScreen() {
               },
               { label: 'flashcard sessions', run: () => flashcardSessions },
               { label: 'adaptive weights', run: resetWeights },
-              { label: 'mastery stars', run: resetMastery },
+              { label: 'mastered words', run: resetMastery },
               { label: 'practice settings', run: resetPracticeSettings },
               { label: 'daily goal', run: resetGame },
             ];
@@ -251,7 +251,7 @@ export default function FeedbackScreen() {
         <View style={styles.rowInfo}>
           <Text style={[styles.rowTitle, { color: colors.errorText }]}>Reset Learning Data</Text>
           <Text style={[styles.rowSubtitle, { color: colors.textSecondary }]}>
-            Clear favorites, history, points, stars, and practice progress
+            Clear favorites, history, points, mastered words, and practice progress
           </Text>
         </View>
       </TouchableOpacity>
