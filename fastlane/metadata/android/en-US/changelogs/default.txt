@@ -1,9 +1,8 @@
-New: practice now earns points!
+A small tidy-up after 1.7.0.
 
-• Right answers in Quiz and Cards earn points and move you up 20 cat ranks, from 子猫 (kitten) to 猫神 (cat god). Your past practice already counts
-• Set a daily goal and keep your streak going
-• Earn up to three stars per word. Three stars means mastered
-• The new Progress screen shows your rank, your week and the words you have mastered
-• Weekly leaderboard: join if you like and compare points under a generated nickname
+• Removed the stars under the answers in Quiz and Cards. They looked like a difficulty rating
+• Progress still counts the words you have mastered, and now explains how it works
+
+New in 1.7: right answers earn points, 20 cat ranks, a daily goal, and an optional weekly leaderboard.
 
 Thanks for studying with ConjuGo!
