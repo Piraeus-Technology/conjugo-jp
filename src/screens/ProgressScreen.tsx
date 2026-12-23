@@ -150,8 +150,8 @@ export default function ProgressScreen() {
       {sectionTitle('Mastered words')}
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <Text style={[styles.note, styles.firstNote, { color: colors.textMuted }]}>
-          A right answer gives a word a star and a miss takes one back. At{' '}
-          three stars the word is mastered.
+          A right answer counts one toward mastering a word and a miss takes
+          one back. At three, the word is mastered.
         </Text>
         {mastery.map(({ title, rows }) => (
           <View key={title} style={styles.group}>

@@ -1,4 +1,4 @@
-// Mastery stars per word and right/wrong counts per form. Pure, so the store
+// Mastery count per word (called stars here) and right/wrong counts per form. Pure, so the store
 // and the Progress screen share one set of rules.
 import { isStoredCount } from './storedLearningData';
 import type { VerbWeightMap } from './spacedRepetition';
@@ -22,7 +22,7 @@ export interface MasteryState {
 export const EMPTY_MASTERY: MasteryState = { words: {}, forms: {} };
 const MASTERY_SCHEMA_VERSION = 1;
 
-/** A right answer adds a star and a miss takes one back. */
+/** A right answer adds one and a miss takes one back. At MAX_STARS the word is mastered. */
 export function applyMasteryResult(
   current: MasteryState,
   key: string,

@@ -274,14 +274,13 @@ it.each(['focused', 'blurred', 'backgrounded'])('waits for the flip and gates fl
   }
 });
 
-it('gives the word a star and the form a right answer in the quiz, and shows the star once answered', async () => {
+it('counts a right quiz answer for the word and the form, and shows no stars', async () => {
   const screen = await ready(<QuizScreen />);
-  expect(screen.queryByLabelText(/^Mastery:/)).toBeNull();
   await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
-  expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
-  expect(useMasteryStore.getState()).toMatchObject({
+  await waitFor(() => expect(useMasteryStore.getState()).toMatchObject({
     words: { 食べる: 1 }, forms: { 'verb:masu': { correct: 1, total: 1 } },
-  });
+  }));
+  expect(screen.queryByText(/[★☆]/)).toBeNull();
   expect(screen.getByLabelText(/1 of 20 answers today\. Rank Kitten, 10 points$/)).toBeTruthy();
 });
 
@@ -291,21 +290,13 @@ it('opens Progress from the quiz strip', async () => {
   expect(mockNavigation.navigate).toHaveBeenCalledWith('Progress');
 });
 
-it('shows and announces known stars on the back of the card', async () => {
+it('shows and announces no stars on the back of the card', async () => {
   useMasteryStore.setState({ loaded: true, words: { 食べる: 2 } });
   const screen = await ready(<FlashcardScreen />);
   fireEvent.press(screen.getByLabelText(/^Tap to reveal /));
-  expect(screen.getByText('★★☆')).toBeTruthy();
-  expect(screen.getByLabelText(/Answer: .*Mastery: 2 of 3 stars/)).toBeTruthy();
-});
-
-it('keeps unknown mastery silent after answering', async () => {
-  jest.spyOn(console, 'warn').mockImplementation(() => {});
-  await AsyncStorage.setItem('mastery', '{broken');
-  const screen = await ready(<QuizScreen />);
-  await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
-  expect(screen.queryByLabelText(/^Mastery:/)).toBeNull();
-  expect(screen.queryByText('☆☆☆')).toBeNull();
+  expect(screen.getByLabelText(/Answer: /)).toBeTruthy();
+  expect(screen.queryByText(/[★☆]/)).toBeNull();
+  expect(screen.queryByLabelText(/Mastery|stars/)).toBeNull();
 });
 
 it('counts the first right answer once when the initial mastery read fails', async () => {
@@ -314,7 +305,7 @@ it('counts the first right answer once when the initial mastery read fails', asy
   const screen = await ready(<QuizScreen />);
   await AsyncStorage.removeItem('mastery');
   await act(async () => fireEvent.press(screen.getByLabelText('Answer: たべます')));
-  expect(await screen.findByLabelText('Mastery: 1 of 3 stars')).toBeTruthy();
+  await waitFor(() => expect(useMasteryStore.getState().words).toEqual({ 食べる: 1 }));
 });
 
 // The React Native Jest preset runs requestAnimationFrame on a zero-delay

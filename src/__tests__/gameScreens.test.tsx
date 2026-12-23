@@ -153,19 +153,22 @@ describe('banner', () => {
     const { text, next } = await watch(29, { lastRank: 1, dailyGoal: 30 });
     act(() => {
       practiced(30);
-      useMasteryStore.setState({ lastMastered: { key: 'pair:開く/開ける' } });
     });
     const seen = [text()];
     next();
     seen.push(text());
     next();
-    seen.push(text());
-    next();
-    expect(seen).toEqual(['🎉 Rank up: 黒猫 (Black cat)', '🎯 Daily goal reached', '★★★ 開く／開ける mastered']);
+    expect(seen).toEqual(['🎉 Rank up: 黒猫 (Black cat)', '🎯 Daily goal reached']);
     expect(text()).toBeNull();
-    expect(announce.mock.calls.map(([words]) => words)).toEqual([
-      'Rank up: Black cat', 'Daily goal reached', '開く／開ける mastered',
-    ]);
+    expect(announce.mock.calls.map(([words]) => words)).toEqual(['Rank up: Black cat', 'Daily goal reached']);
+  });
+
+  it('stays quiet when a word is mastered', async () => {
+    const { text } = await watch(5, { lastRank: 0 });
+    act(() => useMasteryStore.setState({ words: { 食べる: 2 } }));
+    await act(async () => { await useMasteryStore.getState().recordMastery('食べる', 'verb:te', true); });
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 3 });
+    expect(text()).toBeNull();
   });
 
   it('follows a reset back down without a banner', async () => {

@@ -5,13 +5,10 @@ import { readGameProgress } from '../hooks/useGameProgress';
 import { useFlashcardSessionStore } from '../store/flashcardSessionStore';
 import { useFlashcardStatsStore } from '../store/flashcardStatsStore';
 import { useGameStore } from '../store/gameStore';
-import { useMasteryStore } from '../store/masteryStore';
 import { useQuizStore } from '../store/quizStore';
 import { useSessionStore } from '../store/sessionStore';
-import { parseAdjectiveKey } from '../utils/adjectives';
 import { getTodayKey } from '../utils/dayKey';
 import { RANKS } from '../utils/game';
-import { pairLabel, parsePairKey } from '../utils/pairs';
 import { fonts, radius, spacing, useColors } from '../utils/theme';
 
 interface Moment {
@@ -22,12 +19,7 @@ interface Moment {
 const FADE_MS = 180;
 export const BANNER_MS = 2200;
 
-function masteredWord(key: string): string {
-  const pair = parsePairKey(key);
-  return pair ? pairLabel(pair).words : parseAdjectiveKey(key) ?? key;
-}
-
-/** Watch the stores and report a rank-up, the daily goal and a mastered word as they happen. */
+/** Watch the stores and report a rank-up and the daily goal as they happen. */
 function watchMoments(show: (moment: Moment) => void): () => void {
   let last: { day: string; answers: number } | null = null;
 
@@ -67,11 +59,6 @@ function watchMoments(show: (moment: Moment) => void): () => void {
     useSessionStore.subscribe(check),
     useFlashcardSessionStore.subscribe(check),
     useGameStore.subscribe(check),
-    useMasteryStore.subscribe((state, previous) => {
-      if (!state.lastMastered || state.lastMastered === previous.lastMastered) return;
-      const word = masteredWord(state.lastMastered.key);
-      show({ text: `★★★ ${word} mastered`, spoken: `${word} mastered` });
-    }),
   ];
   return () => unsubscribe.forEach(stop => stop());
 }
