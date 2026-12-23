@@ -26,7 +26,6 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useColors, fonts, spacing, radius } from '../utils/theme';
 import GameStrip from '../components/GameStrip';
-import MasteryStars from '../components/MasteryStars';
 import { useSessionAutosave } from '../hooks/useSessionAutosave';
 import { getTodayKey } from '../utils/dayKey';
 import { useTodayKey } from '../hooks/useTodayKey';
@@ -457,7 +456,6 @@ export default function QuizScreen() {
         accessibilityElementsHidden={!answered}
         importantForAccessibility={answered ? 'auto' : 'no-hide-descendants'}
       >
-        <MasteryStars wordKey={view.srKey} />
         <TouchableOpacity
           key={answered ? 'next' : 'placeholder'}
           onLayout={answered ? revealNext : undefined}

@@ -200,7 +200,6 @@ describe('UI regression guards', () => {
       [colors.n5Text, colors.n5Bg], [colors.n4Text, colors.n4Bg], [colors.n3Text, colors.n3Bg],
       [colors.n2Text, colors.n2Bg], [colors.n1Text, colors.n1Bg], [colors.tabActive, colors.bg],
       [colors.speechIndicatorText, colors.speechIndicatorBg],
-      [colors.star, colors.card], [colors.star, colors.bg], [colors.star, colors.flashcardBack],
     ];
     for (const [text, surface] of textPairs) {
       expect(contrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5);

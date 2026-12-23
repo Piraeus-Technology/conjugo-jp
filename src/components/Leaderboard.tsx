@@ -119,7 +119,7 @@ export default function Leaderboard({ weekPoints, today }: { weekPoints: number 
 
   const confirmLeave = () => Alert.alert(
     'Leave the leaderboard?',
-    'Your name and points are deleted from the board. Your points, rank and stars stay on this phone.',
+    'Your name and points are deleted from the board. Your points, rank and mastered words stay on this phone.',
     [
       { text: 'Cancel', style: 'cancel' },
       {

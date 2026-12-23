@@ -42,20 +42,18 @@ describe('mastery store', () => {
     expect(useMasteryStore.getState()).toMatchObject({ words: {}, forms: {}, loaded: true });
   });
 
-  it('reports a word each time it reaches three stars, and not while it stays there', async () => {
+  it('stops a word at three and takes one back on a miss', async () => {
     const answer = (correct: boolean) => useMasteryStore.getState().recordMastery('食べる', 'verb:te', correct);
     await answer(true);
     await answer(true);
-    expect(useMasteryStore.getState().lastMastered).toBeNull();
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 2 });
     await answer(true);
-    const first = useMasteryStore.getState().lastMastered;
-    expect(first).toEqual({ key: '食べる' });
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 3 });
     await answer(true);
-    expect(useMasteryStore.getState().lastMastered).toBe(first);
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 3 });
     await answer(false);
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 2 });
     await answer(true);
-    expect(useMasteryStore.getState().lastMastered).toEqual({ key: '食べる' });
-    expect(useMasteryStore.getState().lastMastered).not.toBe(first);
     expect(await stored('mastery')).toMatchObject({ words: { 食べる: 3 }, forms: { 'verb:te': { correct: 5, total: 6 } } });
   });
 

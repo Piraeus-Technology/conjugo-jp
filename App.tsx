@@ -185,7 +185,7 @@ export default function App() {
       loadTheme(),
       usePracticeSettingsStore.getState().loadPracticeSettings(),
       useGameStore.getState().loadGame(),
-      // Start loading stars here. Grading also handles a failed first read.
+      // Start loading mastery here. Grading also handles a failed first read.
       useMasteryStore.getState().loadMastery(),
     ]).then(() => setPreferencesReady(true));
   }, []);

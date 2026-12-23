@@ -3,7 +3,6 @@ import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   EMPTY_MASTERY,
-  MAX_STARS,
   applyMasteryResult,
   parseStoredMastery,
   seedStarsFromWeights,
@@ -15,8 +14,6 @@ import { parseStoredWeights } from '../utils/spacedRepetition';
 import { createStoreQueue } from '../utils/storeQueue';
 
 interface MasteryStore extends MasteryState {
-  /** The latest word to reach three stars. A new object each time, so a repeat is noticed. */
-  lastMastered: { key: string } | null;
   loaded: boolean;
   loadError: boolean;
   loadMastery: () => Promise<void>;
@@ -30,7 +27,6 @@ const queue = createStoreQueue();
 
 export const useMasteryStore = create<MasteryStore>((set, get) => ({
   ...EMPTY_MASTERY,
-  lastMastered: null,
   loaded: false,
   loadError: false,
 
@@ -45,7 +41,7 @@ export const useMasteryStore = create<MasteryStore>((set, get) => ({
           set({ ...parseStoredMastery(stored), loaded: true, loadError: false });
           return;
         }
-        // First run with stars: start from what the learner has already shown.
+        // With no saved mastery record, seed from practice weights to carry over the learner's progress.
         const weights = await AsyncStorage.getItem('spaced_rep_weights');
         const seeded: MasteryState = {
           words: seedStarsFromWeights(parseStoredWeights(weights, Date.now()).weights),
@@ -77,8 +73,7 @@ export const useMasteryStore = create<MasteryStore>((set, get) => ({
         console.warn('Failed to persist mastery');
         return;
       }
-      const mastered = next.words[key] === MAX_STARS && words[key] !== MAX_STARS;
-      set(mastered ? { ...next, lastMastered: { key } } : next);
+      set(next);
     });
   },
 
@@ -91,7 +86,7 @@ export const useMasteryStore = create<MasteryStore>((set, get) => ({
         console.warn('Failed to reset mastery');
         return;
       }
-      set({ ...EMPTY_MASTERY, lastMastered: null, loaded: true, loadError: false });
+      set({ ...EMPTY_MASTERY, loaded: true, loadError: false });
       cleared = true;
     });
     return cleared;
@@ -111,5 +106,5 @@ export async function recordPracticeResult(key: string, formKey: string | null, 
 
 export function __resetMasteryStoreForTests() {
   queue.reset();
-  useMasteryStore.setState({ ...EMPTY_MASTERY, lastMastered: null, loaded: false, loadError: false });
+  useMasteryStore.setState({ ...EMPTY_MASTERY, loaded: false, loadError: false });
 }
