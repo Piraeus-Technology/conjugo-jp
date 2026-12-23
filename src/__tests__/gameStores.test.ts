@@ -46,7 +46,9 @@ describe('mastery store', () => {
     const answer = (correct: boolean) => useMasteryStore.getState().recordMastery('食べる', 'verb:te', correct);
     await answer(true);
     await answer(true);
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 2 });
     await answer(true);
+    expect(useMasteryStore.getState().words).toEqual({ 食べる: 3 });
     await answer(true);
     expect(useMasteryStore.getState().words).toEqual({ 食べる: 3 });
     await answer(false);

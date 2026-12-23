@@ -85,7 +85,7 @@ export default function FeedbackScreen() {
   const handleResetLearningData = () => {
     Alert.alert(
       'Reset learning data?',
-      'This permanently removes favorites, search history, quiz and flashcard stats, sessions, points, mastered words, and adaptive practice weights from this device. Practice settings and the daily goal return to their defaults.',
+      'This permanently removes favorites, search history, quiz and flashcard stats, sessions, points, word progress, form accuracy, and adaptive practice weights from this device. Practice settings and the daily goal return to their defaults.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -107,7 +107,7 @@ export default function FeedbackScreen() {
               },
               { label: 'flashcard sessions', run: () => flashcardSessions },
               { label: 'adaptive weights', run: resetWeights },
-              { label: 'mastered words', run: resetMastery },
+              { label: 'word progress and form accuracy', run: resetMastery },
               { label: 'practice settings', run: resetPracticeSettings },
               { label: 'daily goal', run: resetGame },
             ];

@@ -41,7 +41,7 @@ export const useMasteryStore = create<MasteryStore>((set, get) => ({
           set({ ...parseStoredMastery(stored), loaded: true, loadError: false });
           return;
         }
-        // First run with stars: start from what the learner has already shown.
+        // With no saved mastery record, seed from practice weights to carry over the learner's progress.
         const weights = await AsyncStorage.getItem('spaced_rep_weights');
         const seeded: MasteryState = {
           words: seedStarsFromWeights(parseStoredWeights(weights, Date.now()).weights),
