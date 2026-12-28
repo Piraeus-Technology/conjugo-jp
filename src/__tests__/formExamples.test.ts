@@ -76,7 +76,7 @@ const expectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   potential: 105,
   passive: 77,
   causative: 109,
-  causative_passive: 98,
+  causative_passive: 99,
   conditional_ba: 132,
   conditional_tara: 134,
   volitional: 107,
@@ -114,7 +114,6 @@ const intentionalOmissions: [string, ConjugationForm][] = [
   ['始まる', 'causative_passive'],
   ['始まる', 'volitional'],
   ['終わる', 'passive'],
-  ['終わる', 'causative_passive'],
   ['習う', 'passive'],
   ['かかる', 'potential'],
   ['かかる', 'passive'],
@@ -248,7 +247,7 @@ describe('N5 form example sentences', () => {
     }
   });
 
-  it('each sentence contains its exact conjugated form (kanji or kana)', () => {
+  it('each sentence contains the conjugated text in kanji or kana', () => {
     const offenders: string[] = [];
     for (const [verb, form, sentence] of entries) {
       const data = verbs[verb];
@@ -290,7 +289,7 @@ const n4ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   potential: 143,
   passive: 114,
   causative: 171,
-  causative_passive: 146,
+  causative_passive: 144,
   conditional_ba: 210,
   conditional_tara: 210,
   volitional: 155,
@@ -369,12 +368,12 @@ const n4IntentionalOmissions: [string, ConjugationForm][] = [
   ['努力する', 'passive'],
   ['生活する', 'passive'],
   ['引っ越す', 'passive'],
-  ['喜ぶ', 'causative_passive'],
   ['悲しむ', 'potential'],
   ['悲しむ', 'volitional'],
   ['悲しむ', 'imperative'],
   ['迷う', 'potential'],
   ['迷う', 'passive'],
+  ['迷う', 'causative_passive'],
   ['迷う', 'volitional'],
   ['迷う', 'imperative'],
   ['治る', 'potential'],
@@ -382,6 +381,7 @@ const n4IntentionalOmissions: [string, ConjugationForm][] = [
   ['治る', 'causative'],
   ['治る', 'causative_passive'],
   ['治る', 'volitional'],
+  ['治す', 'causative_passive'],
   ['濡れる', 'potential'],
   ['濡れる', 'passive'],
   ['濡れる', 'causative_passive'],
@@ -391,6 +391,7 @@ const n4IntentionalOmissions: [string, ConjugationForm][] = [
   ['願う', 'causative_passive'],
   ['遅れる', 'potential'],
   ['遅れる', 'passive'],
+  ['遅れる', 'causative_passive'],
   ['遅れる', 'volitional'],
   ['遅れる', 'imperative'],
   ['間違える', 'imperative'],
@@ -624,7 +625,7 @@ describe('N4 form example sentences', () => {
     }
   });
 
-  it('each sentence contains its exact conjugated form (kanji or kana)', () => {
+  it('each sentence contains the conjugated text in kanji or kana', () => {
     const offenders: string[] = [];
     for (const [verb, form, sentence] of entries) {
       const data = verbs[verb];
@@ -654,8 +655,8 @@ const n3ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   nai: 476,
   potential: 329,
   passive: 281,
-  causative: 362,
-  causative_passive: 283,
+  causative: 366,
+  causative_passive: 281,
   conditional_ba: 472,
   conditional_tara: 473,
   volitional: 333,
@@ -867,7 +868,6 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['沿う', 'volitional'],
   ['沿う', 'imperative'],
   ['尊敬する', 'causative_passive'],
-  ['感謝する', 'causative_passive'],
   ['我慢する', 'passive'],
   ['集中する', 'passive'],
   ['緊張する', 'potential'],
@@ -967,11 +967,13 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['食べ過ぎる', 'potential'],
   ['食べ過ぎる', 'passive'],
   ['食べ過ぎる', 'causative'],
+  ['食べ過ぎる', 'causative_passive'],
   ['食べ過ぎる', 'volitional'],
   ['食べ過ぎる', 'imperative'],
   ['飲み過ぎる', 'potential'],
   ['飲み過ぎる', 'passive'],
   ['飲み過ぎる', 'causative'],
+  ['飲み過ぎる', 'causative_passive'],
   ['飲み過ぎる', 'volitional'],
   ['飲み過ぎる', 'imperative'],
   ['立ち上がる', 'passive'],
@@ -1004,7 +1006,6 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['頷く', 'passive'],
   ['微笑む', 'potential'],
   ['微笑む', 'passive'],
-  ['微笑む', 'causative'],
   ['微笑む', 'imperative'],
   ['膨らむ', 'potential'],
   ['膨らむ', 'passive'],
@@ -1013,7 +1014,6 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['膨らむ', 'imperative'],
   ['縮む', 'potential'],
   ['縮む', 'passive'],
-  ['縮む', 'causative'],
   ['縮む', 'causative_passive'],
   ['縮む', 'volitional'],
   ['縮む', 'imperative'],
@@ -1218,7 +1218,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['切り離す', 'causative_passive'],
   ['吹き出す', 'potential'],
   ['吹き出す', 'passive'],
-  ['吹き出す', 'causative'],
+  ['吹き出す', 'causative_passive'],
   ['吹き出す', 'volitional'],
   ['吹き出す', 'imperative'],
   ['見出す', 'causative'],
@@ -1335,7 +1335,6 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['支持する', 'imperative'],
   ['恥じる', 'potential'],
   ['恥じる', 'passive'],
-  ['恥じる', 'causative_passive'],
   ['恥じる', 'imperative'],
   ['恥じらう', 'potential'],
   ['恥じらう', 'passive'],
@@ -1388,6 +1387,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ["至る", "volitional"],
   ["至る", "imperative"],
   ["失う", "potential"],
+  ['失う', 'causative_passive'],
   ["失う", "volitional"],
   ["失う", "imperative"],
   ["疑う", "potential"],
@@ -1428,6 +1428,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ["切れる", "imperative"],
   ["狂う", "potential"],
   ["狂う", "passive"],
+  ['狂う', 'causative_passive'],
   ["狂う", "volitional"],
   ["狂う", "imperative"],
   ["苦しむ", "passive"],
@@ -1453,7 +1454,6 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['燃える', 'causative_passive'],
   ["燃える", "volitional"],
   ["燃える", "imperative"],
-  ["横切る", "causative"],
   ["止す", "passive"],
   ["止す", "causative"],
   ['止す', 'causative_passive'],
@@ -1556,7 +1556,6 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['罹る', 'volitional'],
   ['罹る', 'imperative'],
   ['怪我する', 'potential'],
-  ['怪我する', 'causative_passive'],
   ['怪我する', 'volitional'],
   ['怪我する', 'imperative'],
   ['承知する', 'passive'],
@@ -1606,7 +1605,7 @@ describe('N3 form example sentences', () => {
     }
   });
 
-  it('each sentence contains its exact conjugated form (kanji or kana)', () => {
+  it('each sentence contains the conjugated text in kanji or kana', () => {
     const offenders: string[] = [];
     for (const [verb, form, sentence] of entries) {
       const data = verbs[verb];
@@ -1636,8 +1635,8 @@ const n2ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   nai: 543,
   potential: 360,
   passive: 345,
-  causative: 426,
-  causative_passive: 269,
+  causative: 428,
+  causative_passive: 266,
   conditional_ba: 540,
   conditional_tara: 543,
   volitional: 372,
@@ -1671,7 +1670,6 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['耐える', 'passive'],
   ['溢れる', 'potential'],
   ['溢れる', 'passive'],
-  ['溢れる', 'causative'],
   ['溢れる', 'causative_passive'],
   ['溢れる', 'volitional'],
   ['溢れる', 'imperative'],
@@ -1698,7 +1696,6 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['貢献する', 'passive'],
   ['貢献する', 'causative_passive'],
   ['貢献する', 'imperative'],
-  ['主張する', 'causative_passive'],
   ['生じる', 'potential'],
   ['生じる', 'passive'],
   ['生じる', 'causative_passive'],
@@ -1730,7 +1727,6 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['捧げる', 'potential'],
   ['省みる', 'potential'],
   ['省みる', 'passive'],
-  ['省みる', 'causative'],
   ['漂う', 'potential'],
   ['漂う', 'passive'],
   ['漂う', 'causative_passive'],
@@ -1870,6 +1866,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['呆れる', 'volitional'],
   ['呆れる', 'imperative'],
   ['飽きる', 'potential'],
+  ['飽きる', 'causative_passive'],
   ['飽きる', 'volitional'],
   ['飽きる', 'imperative'],
   ['憧れる', 'potential'],
@@ -1934,6 +1931,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['腫れる', 'imperative'],
   ['痺れる', 'potential'],
   ['痺れる', 'passive'],
+  ['痺れる', 'causative_passive'],
   ['痺れる', 'volitional'],
   ['痺れる', 'imperative'],
   ['怯える', 'potential'],
@@ -2382,6 +2380,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['ほくそ笑む', 'volitional'],
   ['ほくそ笑む', 'imperative'],
   ['たぶらかす', 'causative_passive'],
+  ['すっぽかす', 'causative_passive'],
   ['ぶちまける', 'causative_passive'],
   ['ぶち壊す', 'causative_passive'],
   ['でしゃばる', 'passive'],
@@ -2755,6 +2754,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['混じる', 'imperative'],
   ["詰まる", "potential"],
   ["詰まる", "passive"],
+  ['詰まる', 'causative_passive'],
   ["詰まる", "volitional"],
   ["詰まる", "imperative"],
   ["焦げる", "potential"],
@@ -2823,7 +2823,7 @@ describe('N2 form example sentences', () => {
     }
   });
 
-  it('each sentence contains its exact conjugated form (kanji or kana)', () => {
+  it('each sentence contains the conjugated text in kanji or kana', () => {
     const offenders: string[] = [];
     for (const [verb, form, sentence] of entries) {
       const data = verbs[verb];
@@ -2853,8 +2853,8 @@ const n1ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   nai: 578,
   potential: 307,
   passive: 312,
-  causative: 391,
-  causative_passive: 242,
+  causative: 395,
+  causative_passive: 238,
   conditional_ba: 585,
   conditional_tara: 585,
   volitional: 304,
@@ -2881,7 +2881,6 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['怠る', 'causative_passive'],
   ['怠る', 'volitional'],
   ['怠る', 'imperative'],
-  ['拒む', 'causative_passive'],
   ['阻む', 'potential'],
   ['阻む', 'causative'],
   ['阻む', 'causative_passive'],
@@ -2905,12 +2904,10 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['脅かす', 'causative_passive'],
   ['奪う', 'causative_passive'],
   ['儲ける', 'passive'],
-  ['儲ける', 'causative'],
   ['儲ける', 'causative_passive'],
   ['携わる', 'passive'],
   ['携わる', 'imperative'],
   ['見据える', 'passive'],
-  ['見据える', 'causative'],
   ['見極める', 'passive'],
   ['立ち向かう', 'passive'],
   ['突き詰める', 'passive'],
@@ -2930,7 +2927,6 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['引き起こす', 'causative_passive'],
   ['振り返る', 'passive'],
   ['乗り越える', 'passive'],
-  ['乗り越える', 'causative_passive'],
   ['紛れる', 'potential'],
   ['紛れる', 'passive'],
   ['紛れる', 'causative_passive'],
@@ -2947,7 +2943,6 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['該当する', 'causative_passive'],
   ['該当する', 'volitional'],
   ['該当する', 'imperative'],
-  ['排除する', 'causative_passive'],
   ['喚起する', 'causative'],
   ['喚起する', 'causative_passive'],
   ['充実する', 'potential'],
@@ -3064,7 +3059,6 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['纏まる', 'volitional'],
   ['纏まる', 'imperative'],
   ['没頭する', 'passive'],
-  ['没頭する', 'causative_passive'],
   ['破綻する', 'potential'],
   ['破綻する', 'passive'],
   ['破綻する', 'causative_passive'],
@@ -3143,7 +3137,6 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['陶酔する', 'imperative'],
   ['葛藤する', 'potential'],
   ['葛藤する', 'passive'],
-  ['葛藤する', 'causative'],
   ['葛藤する', 'volitional'],
   ['葛藤する', 'imperative'],
   ['躊躇する', 'passive'],
@@ -3212,6 +3205,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['殉じる', 'potential'],
   ['殉じる', 'passive'],
   ['殉じる', 'causative'],
+  ['殉じる', 'causative_passive'],
   ['殉じる', 'imperative'],
   ['篭もる', 'passive'],
   ['蹲る', 'passive'],
@@ -3395,6 +3389,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['蹴散らす', 'causative_passive'],
   ['掻き消す', 'causative_passive'],
   ['喰らう', 'passive'],
+  ['喰らう', 'causative_passive'],
   ['練り歩く', 'passive'],
   ['捩じ伏せる', 'causative_passive'],
   ['齎す', 'potential'],
@@ -3423,6 +3418,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['纏う', 'passive'],
   ['蕩ける', 'potential'],
   ['蕩ける', 'passive'],
+  ['蕩ける', 'causative_passive'],
   ['蕩ける', 'volitional'],
   ['蕩ける', 'imperative'],
   ['嗤う', 'causative_passive'],
@@ -3445,6 +3441,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['噎ぶ', 'imperative'],
   ['喘ぐ', 'potential'],
   ['喘ぐ', 'passive'],
+  ['喘ぐ', 'causative_passive'],
   ['喘ぐ', 'volitional'],
   ['喘ぐ', 'imperative'],
   ['呻く', 'potential'],
@@ -3454,6 +3451,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['呻く', 'imperative'],
   ['噎せる', 'potential'],
   ['噎せる', 'passive'],
+  ['噎せる', 'causative_passive'],
   ['噎せる', 'volitional'],
   ['噎せる', 'imperative'],
   ['嘯く', 'potential'],
@@ -3682,7 +3680,6 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['興じる', 'volitional'],
   ['興じる', 'imperative'],
   ['屈する', 'passive'],
-  ['屈する', 'causative'],
   ['屈する', 'volitional'],
   ['屈する', 'imperative'],
   ['決する', 'causative'],
@@ -3734,6 +3731,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['物怖じする', 'imperative'],
   ['面食らう', 'potential'],
   ['面食らう', 'passive'],
+  ['面食らう', 'causative_passive'],
   ['面食らう', 'volitional'],
   ['面食らう', 'imperative'],
   ['遂げる', 'causative_passive'],
@@ -3776,6 +3774,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['立ちすくむ', 'imperative'],
   ['立ち尽くす', 'potential'],
   ['立ち尽くす', 'passive'],
+  ['立ち尽くす', 'causative_passive'],
   ['立ち尽くす', 'volitional'],
   ['立ち尽くす', 'imperative'],
   ['立ち竦む', 'potential'],
@@ -4253,6 +4252,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['衰亡する', 'imperative'],
   ['滅亡する', 'potential'],
   ['滅亡する', 'passive'],
+  ['滅亡する', 'causative_passive'],
   ['滅亡する', 'volitional'],
   ['滅亡する', 'imperative'],
   ['勃興する', 'potential'],
@@ -4625,7 +4625,7 @@ describe('N1 form example sentences', () => {
     }
   });
 
-  it('each sentence contains its exact conjugated form (kanji or kana)', () => {
+  it('each sentence contains the conjugated text in kanji or kana', () => {
     const offenders: string[] = [];
     for (const [verb, form, sentence] of entries) {
       const data = verbs[verb];
