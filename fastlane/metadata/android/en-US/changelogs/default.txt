@@ -1,8 +1,7 @@
-A small tidy-up after 1.7.0.
+New: example sentences for two of the hardest verb forms.
 
-• Removed the stars under the answers in Quiz and Cards. They looked like a difficulty rating
-• Progress still counts the words you have mastered, and now explains how it works
-
-New in 1.7: right answers earn points, 20 cat ranks, a daily goal, and an optional weekly leaderboard.
+• Causative passive (飲ませられる, "be made to drink"): more than 1,000 verbs from N5 to N1 now show an example on the back of the card
+• Causative (飲ませる, "make or let someone drink"): 178 more verbs now have an example
+• If a form sounds unnatural for a verb, its card has no example
 
 Thanks for studying with ConjuGo!
