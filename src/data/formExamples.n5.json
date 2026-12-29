@@ -26,7 +26,7 @@
     "passive": "ジュースが犬に飲まれる。",
     "causative": "子供に薬を飲ませる。",
     "causative_passive": "母に苦い薬を飲ませられる。",
-    "conditional_ba": "この薬を飲めば治る。",
+    "conditional_ba": "熱いお茶を飲めば、体が温かくなります。",
     "conditional_tara": "コーヒーを飲んだら出かけます。",
     "volitional": "一緒にお茶を飲もう。",
     "imperative": "水をたくさん飲め！"
@@ -386,7 +386,7 @@
     "causative": "子供を庭で遊ばせる。",
     "causative_passive": "親に嫌いな子と遊ばせられる。",
     "conditional_ba": "外で遊べば元気になる。",
-    "conditional_tara": "外で遊んだら元気になる。",
+    "conditional_tara": "友達の家で遊んだら、帰りが遅くなった。",
     "volitional": "今日は公園で遊ぼう。",
     "imperative": "もっと外で遊べ！"
   },
@@ -426,8 +426,8 @@
     "passive": "彼はみんなに好感を持たれる。",
     "causative": "子供にかばんを持たせる。",
     "causative_passive": "いつも重い荷物を持たせられる。",
-    "conditional_ba": "傘を持てば安心だ。",
-    "conditional_tara": "お金を持ったら買い物に行く。",
+    "conditional_ba": "この荷物も、二人で持てば重くないよ。",
+    "conditional_tara": "このかばんを持ったら、とても重かった。",
     "volitional": "この箱を一緒に持とう。",
     "imperative": "この荷物を持て！"
   },
@@ -621,8 +621,8 @@
     "nai": "私はその店を知らない。",
     "passive": "その店はみんなに知られる。",
     "causative": "明日の予定を友達に知らせる。",
-    "conditional_ba": "道を知れば一人で行ける。",
-    "conditional_tara": "場所を知ったら教えてください。",
+    "conditional_ba": "このニュースを知れば、母は喜ぶでしょう。",
+    "conditional_tara": "このことを知ったら、父は何と言うだろう。",
     "volitional": "もっと日本の文化を知ろう。",
     "imperative": "まず自分の弱点を知れ。"
   },
@@ -860,8 +860,8 @@
     "te": "時間がかかって、遅くなりました。",
     "ta": "駅まで三十分かかった。",
     "nai": "ここからはお金がかからない。",
-    "conditional_ba": "お金がかかれば、行きません。",
-    "conditional_tara": "時間がかかったら、電話してね。"
+    "conditional_ba": "壁に絵がかかれば、部屋が明るくなります。",
+    "conditional_tara": "会社まで二時間もかかったら、大変だ。"
   },
   "渡る": {
     "masu": "私は橋を渡ります。",
@@ -1149,7 +1149,7 @@
     "causative": "子供に犬を呼ばせる。",
     "causative_passive": "父にタクシーを呼ばせられる。",
     "conditional_ba": "大きな声で呼べば聞こえる。",
-    "conditional_tara": "私を呼んだらすぐ行く。",
+    "conditional_tara": "名前を呼んだら、猫が来ました。",
     "volitional": "みんなを呼ぼう。",
     "imperative": "すぐに先生を呼べ。"
   },
@@ -1403,8 +1403,8 @@
     "te": "ビザが要って困った。",
     "ta": "思ったより時間が要った。",
     "nai": "ここでは切符が要らない。",
-    "conditional_ba": "お金が要れば言ってね。",
-    "conditional_tara": "傘が要ったら貸すよ。"
+    "conditional_ba": "もっといすが要れば、隣の部屋から持ってきます。",
+    "conditional_tara": "もし大きい車が要ったら、兄に借ります。"
   },
   "登る": {
     "masu": "明日山に登ります。",
@@ -1492,7 +1492,7 @@
     "nai": "この傘はもう長くもたない。",
     "causative": "電池を長くもたせる。",
     "conditional_ba": "天気がもてば出かける。",
-    "conditional_tara": "電池がもったら使い続ける。"
+    "conditional_tara": "この靴が三年もったら、安い買い物です。"
   },
   "頑張る": {
     "masu": "私は明日も頑張ります。",
@@ -1652,7 +1652,7 @@
     "te": "母がお金をくれて、うれしかった。",
     "ta": "友達が花をくれた。",
     "nai": "彼は何もくれない。",
-    "conditional_ba": "プレゼントをくれれば、喜ぶよ。",
+    "conditional_ba": "父がお金を少しくれれば、その本が買える。",
     "conditional_tara": "誰かが手伝ってくれたら、助かる。"
   },
   "みえる": {
@@ -1684,7 +1684,7 @@
     "nai": "彼はお金に困らない。",
     "causative": "わざと友達を困らせる。",
     "causative_passive": "子供の難しい質問に困らせられる。",
-    "conditional_ba": "困れば、私に相談してください。",
+    "conditional_ba": "お金に困れば、だれでも働くよ。",
     "conditional_tara": "困ったら、すぐ電話してください。"
   },
   "疲れる": {
@@ -1696,7 +1696,7 @@
     "nai": "私は走っても疲れない。",
     "causative": "子供を遊ばせて疲れさせる。",
     "causative_passive": "妹の長い話に疲れさせられる。",
-    "conditional_ba": "疲れれば、ゆっくり休もう。",
+    "conditional_ba": "子供は疲れれば、すぐに寝ます。",
     "conditional_tara": "疲れたら、少し休んでください。"
   },
   "休む": {
@@ -1711,7 +1711,7 @@
     "causative": "子供を早く休ませる。",
     "causative_passive": "熱がないのに、学校を休ませられる。",
     "conditional_ba": "少し休めば、元気になるよ。",
-    "conditional_tara": "少し休んだら元気になるよ。",
+    "conditional_tara": "学校を一日休んだら、宿題がたくさんあった。",
     "volitional": "今日はもう休もう。",
     "imperative": "今日はゆっくり休め。"
   },
@@ -1727,7 +1727,7 @@
     "causative": "学生に練習を始めさせる。",
     "causative_passive": "父に嫌いなスポーツを始めさせられる。",
     "conditional_ba": "早く始めれば、早く終わる。",
-    "conditional_tara": "授業を始めたら、静かにしてください。",
+    "conditional_tara": "水泳を始めたら、ごはんがおいしくなった。",
     "volitional": "さあ、勉強を始めよう。",
     "imperative": "今すぐ仕事を始めろ。"
   },
@@ -1743,7 +1743,7 @@
     "causative": "子供にピアノを弾かせる。",
     "causative_passive": "客が来ると、ピアノを弾かせられる。",
     "conditional_ba": "ピアノを弾けば、楽しくなる。",
-    "conditional_tara": "ピアノを弾いたら、聞かせてください。",
+    "conditional_tara": "姉がピアノを弾いたら、みんなが歌いました。",
     "volitional": "みんなでギターを弾こう。",
     "imperative": "その曲を弾け。"
   },
@@ -1940,7 +1940,7 @@
     "te": "走っている途中で靴が脱げて、転んだ。",
     "ta": "階段で片方の靴が脱げた。",
     "nai": "ひもをしっかり結べば、靴は脱げない。",
-    "conditional_ba": "走るたびに靴が脱げれば、危ない。",
+    "conditional_ba": "歩いている時に靴が脱げれば、だれでも困る。",
     "conditional_tara": "靴が脱げたら、ひもを結び直してください。"
   }
 }

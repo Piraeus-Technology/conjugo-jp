@@ -201,7 +201,7 @@
     "causative": "友達に弟を助けさせる。",
     "causative_passive": "ゲームでは、いつも弱い仲間を助けさせられる。",
     "conditional_ba": "君が助ければ間に合う。",
-    "conditional_tara": "彼が助けたら間に合う。",
+    "conditional_tara": "けがをした鳥を助けたら、元気に飛んでいった。",
     "volitional": "みんなで助けよう。",
     "imperative": "早くあの人を助けろ！"
   },
@@ -248,7 +248,7 @@
     "causative": "妹に弟を起こさせる。",
     "causative_passive": "母に毎朝兄を起こさせられる。",
     "conditional_ba": "早く起こせば間に合う。",
-    "conditional_tara": "私を起こしたら教えて。",
+    "conditional_tara": "寝ている父を起こしたら、怒られた。",
     "volitional": "そろそろ子供を起こそう。",
     "imperative": "すぐに弟を起こせ！"
   },
@@ -561,7 +561,7 @@
     "causative": "弟に火に注意させる。",
     "causative_passive": "店長に、うるさい客を注意させられる。",
     "conditional_ba": "よく注意すれば間違えない。",
-    "conditional_tara": "もっと注意したら間違えなかった。",
+    "conditional_tara": "友達に注意したら、けんかになった。",
     "volitional": "風邪をひかないように注意しよう。",
     "imperative": "車に注意しろ。"
   },
@@ -711,7 +711,7 @@
     "causative": "夜遅く帰って母を心配させる。",
     "causative_passive": "帰りが遅い息子に、毎晩心配させられる。",
     "conditional_ba": "そんなに心配すれば疲れるよ。",
-    "conditional_tara": "心配したら電話してね。",
+    "conditional_tara": "お母さんが心配したら、子供も心配になるよ。",
     "volitional": "一緒に弟のことを心配しよう。",
     "imperative": "自分のことを少しは心配しろ。"
   },
@@ -819,7 +819,7 @@
     "causative": "部下に連絡させる。",
     "causative_passive": "店が休みになると、客全員に連絡させられる。",
     "conditional_ba": "連絡すれば、すぐ来てくれる。",
-    "conditional_tara": "あとで連絡したら教えてね。",
+    "conditional_tara": "先生に連絡したら、すぐに返事が来た。",
     "volitional": "あとで先生に連絡しよう。",
     "imperative": "今すぐ連絡しろ！"
   },
@@ -865,7 +865,7 @@
     "causative": "プレゼントで友達を喜ばせる。",
     "causative_passive": "子供の成長には、いつも喜ばせられる。",
     "conditional_ba": "君が喜べば、私も嬉しい。",
-    "conditional_tara": "母が喜んだら、私も嬉しい。",
+    "conditional_tara": "両親がこの旅行を喜んだら、来年も連れて行きたい。",
     "volitional": "一緒に喜ぼう。",
     "imperative": "もっと素直に喜べ！"
   },
@@ -880,7 +880,7 @@
     "causative": "嘘で母を悲しませる。",
     "causative_passive": "息子のうそに、いつも悲しませられる。",
     "conditional_ba": "そんなに悲しめば、体に悪い。",
-    "conditional_tara": "そんなに悲しんだら、体に悪い。"
+    "conditional_tara": "君が悲しんだら、みんなも悲しくなるよ。"
   },
   "迷う": {
     "masu": "どちらにするか迷います。",
@@ -890,7 +890,7 @@
     "ta": "知らない町で迷った。",
     "nai": "地図があれば迷わない。",
     "causative": "複雑な道で客を迷わせる。",
-    "conditional_ba": "迷えば、店の人に聞こう。",
+    "conditional_ba": "この森で迷えば、なかなか出られない。",
     "conditional_tara": "道に迷ったら、電話してね。"
   },
   "治る": {
@@ -914,7 +914,7 @@
     "potential": "この医者なら治せる。",
     "passive": "難しい病気も名医に治される。",
     "causative": "医者にけがを治させる。",
-    "conditional_ba": "早く治せば、すぐ良くなる。",
+    "conditional_ba": "けがを治せば、また試合に出られる。",
     "conditional_tara": "病気を治したら、旅行に行こう。",
     "volitional": "まず風邪を治そう。",
     "imperative": "ちゃんと薬を飲んで治せ！"
@@ -955,7 +955,7 @@
     "potential": "心から願える夢がある。",
     "passive": "平和が世界中で願われる。",
     "conditional_ba": "強く願えばかなう。",
-    "conditional_tara": "願ったら口に出してね。",
+    "conditional_tara": "神社で合格を願ったら、本当に受かった。",
     "volitional": "みんなの健康を願おう。",
     "imperative": "幸せを強く願え！"
   },
@@ -967,7 +967,7 @@
     "ta": "授業に遅れた。",
     "nai": "明日は遅れない。",
     "causative": "彼を会議に遅れさせる。",
-    "conditional_ba": "遅れれば連絡してね。",
+    "conditional_ba": "約束に遅れれば、彼女は怒るだろう。",
     "conditional_tara": "遅れたら電話して。"
   },
   "間違える": {
@@ -1071,7 +1071,7 @@
     "ta": "新しいめがねがよく似合った。",
     "nai": "この色はあまり似合わない。",
     "conditional_ba": "その服が似合えば、買います。",
-    "conditional_tara": "このドレスが似合ったら、買います。"
+    "conditional_tara": "この帽子をかぶってみて、似合ったら買います。"
   },
   "驚く": {
     "masu": "この値段を聞くと、みんな驚きます。",
@@ -1084,7 +1084,7 @@
     "causative": "大きな声で人を驚かせる。",
     "causative_passive": "子供の自由な考えに驚かせられる。",
     "conditional_ba": "そんなに驚けば体に悪いよ。",
-    "conditional_tara": "結果を見て驚いたら、教えてね。",
+    "conditional_tara": "馬が音に驚いたら、急に走り出すかもしれない。",
     "imperative": "この大きさを見て驚け。"
   },
   "起こる": {
@@ -1118,7 +1118,7 @@
     "ta": "大学に受かった。",
     "nai": "勉強しないと、試験に受からない。",
     "causative": "子供を必ず試験に受からせる。",
-    "conditional_ba": "試験に受かれば、お祝いをしよう。",
+    "conditional_ba": "東京の大学に受かれば、春から一人で暮らします。",
     "conditional_tara": "試験に受かったら、お祝いをしよう。",
     "imperative": "絶対にこの試験に受かれ。"
   },
@@ -1241,7 +1241,7 @@
     "potential": "この映画なら誰でも感動できる。",
     "causative": "あの先生は学生を感動させる。",
     "causative_passive": "子供たちの歌に、いつも感動させられる。",
-    "conditional_ba": "映画を見て感動すれば涙が出る。",
+    "conditional_ba": "見た人が感動すれば、それはいい映画だ。",
     "conditional_tara": "あの映画を見て感動したら泣くだろう。",
     "volitional": "いい音楽を聞いて感動しよう。",
     "imperative": "この映画を見て感動しろ。"
@@ -1441,8 +1441,8 @@
     "ta": "空で星が光った。",
     "nai": "今日は星が光らない。",
     "causative": "電球を光らせる。",
-    "conditional_ba": "星が光れば願い事をする。",
-    "conditional_tara": "星が光ったら教えて。",
+    "conditional_ba": "このランプが光れば、準備ができたということです。",
+    "conditional_tara": "夜空が光ったら、少し遅れて大きな音がした。",
     "imperative": "もっと明るく光れ！"
   },
   "太る": {
@@ -1513,7 +1513,7 @@
     "nai": "夜の山道では、車とほとんどすれ違わない。",
     "potential": "道が広いので、車とすれ違える。",
     "causative": "細い道で二台の車をすれ違わせる。",
-    "conditional_ba": "彼女とすれ違えば、いつも挨拶する。",
+    "conditional_ba": "この狭い道で車がすれ違えば、人は歩けない。",
     "conditional_tara": "彼とすれ違ったら、声をかけてください。",
     "imperative": "対向車が来たら、ゆっくりすれ違え。"
   },
@@ -1559,7 +1559,7 @@
     "potential": "注意すれば、もっと気をつけられる。",
     "causative": "母は子供に火に気をつけさせる。",
     "causative_passive": "祖母といると、言葉に気をつけさせられる。",
-    "conditional_ba": "毎日気をつければ、病気にならない。",
+    "conditional_ba": "もう少し気をつければ、字がきれいに書ける。",
     "conditional_tara": "少し気をつけたら、けがをしなくなった。",
     "volitional": "明日からもっと気をつけよう。",
     "imperative": "足元に気をつけろ！"
@@ -1588,7 +1588,7 @@
     "ta": "急に地面が震えた。",
     "nai": "緊張しても、声は震えない。",
     "causative": "怖い話で彼女を震えさせる。",
-    "conditional_ba": "寒さで体が震えれば、上着を着なさい。",
+    "conditional_ba": "怖くて声が震えれば、みんなに気づかれる。",
     "conditional_tara": "手が震えたら、深呼吸しよう。"
   },
   "叶える": {
@@ -1614,7 +1614,7 @@
     "te": "彼に騙されて、お金を失った。",
     "ta": "私は昨日その店に騙された。",
     "nai": "気をつければ、誰にも騙されない。",
-    "conditional_ba": "もし騙されれば、すぐ警察に行く。",
+    "conditional_ba": "一度騙されれば、次は気をつけるようになる。",
     "conditional_tara": "騙されたら、すぐに相談してください。"
   },
   "諦める": {
@@ -1846,7 +1846,7 @@
     "ta": "面白い話を思い付いた。",
     "nai": "いい考えが思い付かない。",
     "causative": "学生に自分で案を思い付かせる。",
-    "conditional_ba": "いい案を思い付けば教えて。",
+    "conditional_ba": "何かいい方法を思い付けば、仕事が早く終わるのに。",
     "conditional_tara": "何か思い付いたら言ってね。",
     "volitional": "もっといい方法を思い付こうとした。",
     "imperative": "早くいい案を思い付け。"
@@ -2322,7 +2322,7 @@
     "causative": "そりで子どもを坂ですべらせる。",
     "causative_passive": "冬の授業で、急な坂をスキーですべらせられる。",
     "conditional_ba": "道がこおってすべれば、けがをする。",
-    "conditional_tara": "道ですべったら、けがをする。",
+    "conditional_tara": "氷の上ですべったら、みんなに笑われた。",
     "volitional": "今日はスキーで山をすべろう。",
     "imperative": "こわがらずに、その坂をすべれ！"
   },
@@ -2690,7 +2690,7 @@
     "te": "祖父が亡くなって三年になる。",
     "ta": "祖父は去年亡くなった。",
     "nai": "先生が亡くならないうちに、もう一度お礼を伝えたい。",
-    "conditional_ba": "契約者が亡くなれば、保険金が支払われる。",
+    "conditional_ba": "王様が亡くなれば、息子が次の王様になる。",
     "conditional_tara": "家族が亡くなったら、市役所に届けを出してください。"
   },
   "写す": {
@@ -2933,7 +2933,7 @@
     "nai": "親しい間柄だから、お互いに遠慮しない。",
     "causative": "お客様に遠慮させるのは良くない。",
     "causative_passive": "人数が多いと、いつも私が遠慮させられる。",
-    "conditional_ba": "あまり遠慮すれば、かえって相手に気を遣わせる。",
+    "conditional_ba": "君が遠慮すれば、みんなも食べにくくなる。",
     "conditional_tara": "こちらが遠慮したら、彼女はすぐに別の日を提案してくれた。",
     "volitional": "今夜はお酒を遠慮しよう。",
     "imperative": "人の家ではもう少し遠慮しろ。"
