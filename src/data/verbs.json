@@ -5614,7 +5614,7 @@
     "reading": "からむ",
     "group": "godan",
     "godanRow": "mu",
-    "translation": "to get entangled, to be involved",
+    "translation": "to get entangled, to be involved, to hassle someone",
     "jlpt": "N2",
     "transitive": false,
     "examples": [{ "ja": "利害が絡む。", "en": "Interests are involved." }]
@@ -5822,7 +5822,7 @@
     "reading": "はく",
     "group": "godan",
     "godanRow": "ku",
-    "translation": "to vomit, to spit out",
+    "translation": "to vomit, to spit out, to exhale, to say what one really feels",
     "jlpt": "N2",
     "transitive": true,
     "examples": [{ "ja": "息を吐く。", "en": "I exhale." }]
@@ -11102,7 +11102,10 @@
     "translation": "to spend, to consume, to devote",
     "jlpt": "N2",
     "transitive": true,
-    "examples": [{ "ja": "労力を費やす。", "en": "I devote effort." }]
+    "examples": [{ "ja": "労力を費やす。", "en": "I devote effort." }],
+    "searchAliases": [
+      "費す"
+    ]
   },
   "嗤う": {
     "reading": "わらう",
