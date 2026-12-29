@@ -7556,7 +7556,7 @@
     "translation": "to sew",
     "jlpt": "N3",
     "transitive": true,
-    "examples": [{ "ja": "ボタンを縫う。", "en": "I sew a button." }]
+    "examples": [{ "ja": "着物を縫う。", "en": "I sew a kimono." }]
   },
   "編む": {
     "reading": "あむ",
@@ -8668,7 +8668,7 @@
     "translation": "to reach an extreme, to be cornered",
     "jlpt": "N2",
     "transitive": false,
-    "examples": [{ "ja": "困窮が窮まる。", "en": "The hardship reaches its limit." }]
+    "examples": [{ "ja": "進退窮まる。", "en": "I am cornered with no way out." }]
   },
   "儚む": {
     "reading": "はかなむ",
@@ -11099,7 +11099,7 @@
     "reading": "ついやす",
     "group": "godan",
     "godanRow": "su",
-    "translation": "to spend, to devote",
+    "translation": "to spend, to consume, to devote",
     "jlpt": "N2",
     "transitive": true,
     "examples": [{ "ja": "労力を費やす。", "en": "I devote effort." }]
@@ -11697,15 +11697,6 @@
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "一石を投じる。", "en": "I make a splash." }]
-  },
-  "費す": {
-    "reading": "ついやす",
-    "group": "godan",
-    "godanRow": "su",
-    "translation": "to spend, to consume",
-    "jlpt": "N3",
-    "transitive": true,
-    "examples": [{ "ja": "時間を費す。", "en": "I spend time." }]
   },
   "講演する": {
     "reading": "こうえんする",
