@@ -37,6 +37,10 @@ describe('verb search', () => {
     expect(searchVerbs('tabemasu')[0].matchDetail).toContain('ます');
   });
 
+  it.each(['費す', '費した'])('finds 費やす by the older spelling %s', query => {
+    expect(searchVerbs(query).map(row => row.verb)).toContain('費やす');
+  });
+
   it('matches 成り行く by its て-form reading', () => {
     expect(searchVerbs('なりいって')).toContainEqual(
       expect.objectContaining({ verb: '成り行く', matchForm: 'te' }),

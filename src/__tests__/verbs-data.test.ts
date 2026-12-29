@@ -26,6 +26,11 @@ describe('Verb data integrity', () => {
     expect(Object.keys(verbs)).not.toContain('嗜める');
   });
 
+  test('keeps 費やす and excludes its other spelling 費す', () => {
+    expect(verbs['費やす'].reading).toBe('ついやす');
+    expect(Object.keys(verbs)).not.toContain('費す');
+  });
+
   test('has verbs', () => {
     expect(verbEntries.length).toBeGreaterThan(0);
   });
