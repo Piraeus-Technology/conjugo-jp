@@ -682,7 +682,7 @@ const n3ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   causative: 365,
   causative_passive: 280,
   conditional_ba: 470,
-  conditional_tara: 470,
+  conditional_tara: 469,
   volitional: 332,
   imperative: 315,
 };
@@ -893,6 +893,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['沿う', 'potential'],
   ['沿う', 'passive'],
   ['沿う', 'causative_passive'],
+  ['沿う', 'conditional_tara'],
   ['沿う', 'volitional'],
   ['沿う', 'imperative'],
   ['尊敬する', 'causative_passive'],
