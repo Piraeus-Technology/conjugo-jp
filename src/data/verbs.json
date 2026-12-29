@@ -585,7 +585,7 @@
     "reading": "しる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to know",
+    "translation": "to know, to find out",
     "jlpt": "N5",
     "transitive": true,
     "examples": [
@@ -681,7 +681,7 @@
     "reading": "だす",
     "group": "godan",
     "godanRow": "su",
-    "translation": "to take out, to submit",
+    "translation": "to take out, to submit, to send (a letter), to serve (food)",
     "jlpt": "N5",
     "transitive": true,
     "examples": [
@@ -4611,7 +4611,7 @@
     "reading": "あおぐ",
     "group": "godan",
     "godanRow": "gu",
-    "translation": "to look up at, to revere",
+    "translation": "to look up at, to revere, to seek (help, advice or a decision)",
     "jlpt": "N1",
     "transitive": true,
     "examples": [{ "ja": "空を仰ぐ。", "en": "I look up at the sky." }]
@@ -4964,7 +4964,7 @@
     "reading": "ひく",
     "group": "godan",
     "godanRow": "ku",
-    "translation": "to pull, to catch (a cold)",
+    "translation": "to pull, to catch (a cold), to draw (lots or a line)",
     "jlpt": "N5",
     "transitive": true,
     "examples": [{ "ja": "風邪を引く。", "en": "I catch a cold." }]
@@ -7313,7 +7313,7 @@
     "reading": "ふさがる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to be blocked, to be occupied",
+    "translation": "to be blocked, to be occupied, to close up (a wound)",
     "jlpt": "N1",
     "transitive": false,
     "examples": [{ "ja": "道が塞がる。", "en": "The road is blocked." }]
@@ -11090,7 +11090,7 @@
   "納める": {
     "reading": "おさめる",
     "group": "ichidan",
-    "translation": "to supply, to store",
+    "translation": "to supply, to store, to pay (taxes or fees)",
     "jlpt": "N2",
     "transitive": true,
     "examples": [{ "ja": "倉庫に納める。", "en": "I store in the warehouse." }]
@@ -12653,7 +12653,7 @@
   "服する": {
     "reading": "ふくする",
     "group": "irregular",
-    "translation": "to serve, to submit to",
+    "translation": "to serve, to submit to, to observe mourning",
     "jlpt": "N1",
     "excludeForms": ["potential"],
     "unavailableForms": ["potential"],
@@ -13830,7 +13830,7 @@
     "reading": "おかす",
     "group": "godan",
     "godanRow": "su",
-    "translation": "to commit (a crime)",
+    "translation": "to commit (a crime), to make (a mistake)",
     "jlpt": "N2",
     "transitive": true,
     "examples": [{ "ja": "罪を犯す。", "en": "I commit a crime." }]
@@ -14432,7 +14432,7 @@
   "巻き上げる": {
     "reading": "まきあげる",
     "group": "ichidan",
-    "translation": "to roll up, to swindle",
+    "translation": "to roll up, to swindle, to whip up (dust or leaves), to haul up",
     "jlpt": "N2",
     "transitive": true,
     "examples": [{ "ja": "金を巻き上げる。", "en": "I swindle money." }]
@@ -18197,7 +18197,7 @@
     "reading": "はやる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to be popular, to be in fashion",
+    "translation": "to be popular, to be in fashion, to go around (an illness)",
     "jlpt": "N2",
     "transitive": false,
     "examples": [
