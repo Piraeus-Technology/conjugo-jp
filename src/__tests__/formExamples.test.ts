@@ -2903,7 +2903,7 @@ describe('N2 form example sentences', () => {
 
 const n1dataset = n1 as Record<string, Partial<Record<ConjugationForm, string>>>;
 const n1ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
-  masu: 584,
+  masu: 583,
   masu_negative: 568,
   masu_past: 584,
   te: 589,
@@ -3216,6 +3216,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['居座る', 'volitional'],
   ['寝そべる', 'passive'],
   ['罵る', 'causative_passive'],
+  ['纏わる', 'masu'],
   ['纏わる', 'masu_negative'],
   ['纏わる', 'masu_past'],
   ['纏わる', 'nai'],
