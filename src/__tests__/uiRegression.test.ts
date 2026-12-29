@@ -109,8 +109,8 @@ describe('UI regression guards', () => {
 
   it('shows the empty state when every saved word is gone from the app', () => {
     const removed = ['嗜める', 'adj:嗜める'];
-    useFavoritesStore.setState({ favorites: removed, loaded: true });
-    useHistoryStore.setState({ history: removed, loaded: true });
+    useFavoritesStore.setState({ favorites: [...removed], loaded: true });
+    useHistoryStore.setState({ history: [...removed], loaded: true });
     const screen = renderHome();
     try {
       expect(screen.queryByText('Favorites')).toBeNull();
@@ -125,11 +125,31 @@ describe('UI regression guards', () => {
     }
   });
 
+  it('shows the remaining Favorites in saved order when they load after Home opens', () => {
+    useFavoritesStore.setState({ favorites: [], loaded: false });
+    useHistoryStore.setState({ history: [], loaded: true });
+    const screen = renderHome();
+    try {
+      act(() => useFavoritesStore.setState({ favorites: ['adj:高い', '嗜める', '食べる'], loaded: true }));
+      expect(screen.getByText('Favorites')).toBeTruthy();
+      expect(screen.queryByText('Recent')).toBeNull();
+      const shown = screen.UNSAFE_getAllByType(ReanimatedSwipeable)
+        .map(row => within(row).getByRole('button').props.accessibilityLabel.split(',')[0]);
+      expect(shown).toEqual(['高い', '食べる']);
+      expect(screen.queryByText('Search for any Japanese verb, adjective or conjugation')).toBeNull();
+    } finally {
+      screen.unmount();
+      useFavoritesStore.setState({ favorites: [] });
+      useHistoryStore.setState({ history: [] });
+    }
+  });
+
   it('fills all ten Recent rows when a newer saved word is gone from the app', () => {
     const recent = Object.keys(verbs).slice(0, 11);
     useHistoryStore.setState({ history: ['嗜める', ...recent], loaded: true });
     const screen = renderHome();
     try {
+      expect(screen.getByText('Recent')).toBeTruthy();
       const shown = screen.UNSAFE_getAllByType(ReanimatedSwipeable)
         .map(row => within(row).getByRole('button').props.accessibilityLabel.split(',')[0]);
       expect(shown).toEqual(recent.slice(0, 10));
