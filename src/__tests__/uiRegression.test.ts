@@ -108,7 +108,7 @@ describe('UI regression guards', () => {
   });
 
   it('shows the empty state when every saved word is gone from the app', () => {
-    const removed = ['嗜める', 'adj:嗜める'];
+    const removed = ['成り行く', '嗜める', 'adj:嗜める'];
     useFavoritesStore.setState({ favorites: [...removed], loaded: true });
     useHistoryStore.setState({ history: [...removed], loaded: true });
     const screen = renderHome();
