@@ -11,6 +11,8 @@ const verbs = verbsJson as Record<string, VerbData>;
 const dataset = n5 as Record<string, Partial<Record<ConjugationForm, string>>>;
 const exampleForms: ConjugationForm[] = [
   'masu',
+  'masu_negative',
+  'masu_past',
   'te',
   'ta',
   'nai',
@@ -23,9 +25,6 @@ const exampleForms: ConjugationForm[] = [
   'volitional',
   'imperative',
 ];
-// ません and ました sentences exist for N5, N4 and N1 only. N3 and N2 are checked
-// against the shorter list until theirs are written.
-const politeExampleForms: ConjugationForm[] = ['masu', 'masu_negative', 'masu_past', ...exampleForms.slice(1)];
 
 function hasExampleSurface(sentence: string, surface: string, form: ConjugationForm): boolean {
   // ませんでした is a different card from ません.
@@ -67,14 +66,13 @@ function expectExcludedFormsAbsent(
 function nonExcludeOmissions(
   level: VerbData['jlpt'],
   examples: Record<string, Partial<Record<ConjugationForm, string>>>,
-  forms: ConjugationForm[] = exampleForms,
 ): [string, ConjugationForm][] {
   const omissions: [string, ConjugationForm][] = [];
   for (const verb of Object.keys(examples)) {
     const data = verbs[verb];
     if (!data || data.jlpt !== level) continue;
     const excluded = new Set(data.excludeForms || []);
-    for (const form of forms) {
+    for (const form of exampleForms) {
       if (!excluded.has(form) && !examples[verb]?.[form]) {
         omissions.push([verb, form]);
       }
@@ -295,7 +293,7 @@ describe('N5 form example sentences', () => {
   });
 
   it('omits only intentional non-exclude N5 forms', () => {
-    expect(nonExcludeOmissions('N5', dataset, politeExampleForms)).toEqual(intentionalOmissions);
+    expect(nonExcludeOmissions('N5', dataset)).toEqual(intentionalOmissions);
   });
 });
 
@@ -667,13 +665,15 @@ describe('N4 form example sentences', () => {
   });
 
   it('omits only intentional non-exclude N4 forms', () => {
-    expect(nonExcludeOmissions('N4', n4dataset, politeExampleForms)).toEqual(n4IntentionalOmissions);
+    expect(nonExcludeOmissions('N4', n4dataset)).toEqual(n4IntentionalOmissions);
   });
 });
 
 const n3dataset = n3 as Record<string, Partial<Record<ConjugationForm, string>>>;
 const n3ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   masu: 477,
+  masu_negative: 468,
+  masu_past: 469,
   te: 476,
   ta: 475,
   nai: 476,
@@ -796,6 +796,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['過ぎる', 'imperative'],
   ['預かる', 'passive'],
   ['従う', 'passive'],
+  ['似る', 'masu_negative'],
   ['当たる', 'potential'],
   ['当たる', 'passive'],
   ['当たる', 'causative'],
@@ -830,6 +831,8 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['抜ける', 'passive'],
   ['抜ける', 'volitional'],
   ['抜ける', 'imperative'],
+  ['干る', 'masu_negative'],
+  ['干る', 'masu_past'],
   ['干る', 'potential'],
   ['干る', 'passive'],
   ['干る', 'causative'],
@@ -902,6 +905,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['後悔する', 'volitional'],
   ['後悔する', 'imperative'],
   ['独立する', 'passive'],
+  ['発見する', 'masu_negative'],
   ['発見する', 'causative_passive'],
   ['禁止する', 'causative_passive'],
   ['成長する', 'passive'],
@@ -1122,6 +1126,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['辿り着く', 'passive'],
   ['辿り着く', 'causative'],
   ['辿り着く', 'causative_passive'],
+  ['差し掛かる', 'masu_negative'],
   ['差し掛かる', 'potential'],
   ['差し掛かる', 'passive'],
   ['差し掛かる', 'causative'],
@@ -1139,6 +1144,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['発足する', 'causative_passive'],
   ['発足する', 'volitional'],
   ['発足する', 'imperative'],
+  ['達成する', 'masu_negative'],
   ['対立する', 'potential'],
   ['対立する', 'passive'],
   ['対立する', 'volitional'],
@@ -1150,6 +1156,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['参る', 'passive'],
   ['参る', 'causative'],
   ['参る', 'causative_passive'],
+  ['存じる', 'masu_past'],
   ['存じる', 'ta'],
   ['存じる', 'potential'],
   ['存じる', 'passive'],
@@ -1165,12 +1172,14 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['溢れ出す', 'causative_passive'],
   ['溢れ出す', 'volitional'],
   ['溢れ出す', 'imperative'],
+  ['切り抜ける', 'masu_negative'],
   ['切り抜ける', 'passive'],
   ['切り抜ける', 'causative_passive'],
   ['張り切る', 'potential'],
   ['張り切る', 'passive'],
   ['張り切る', 'causative_passive'],
   ['振り向く', 'potential'],
+  ['打ち勝つ', 'masu_negative'],
   ['打ち勝つ', 'passive'],
   ['打ち勝つ', 'causative_passive'],
   ['立ち止まる', 'passive'],
@@ -1208,7 +1217,9 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['察する', 'causative'],
   ['察する', 'causative_passive'],
   ['察する', 'imperative'],
+  ['適する', 'masu_past'],
   ['適する', 'conditional_tara'],
+  ['属する', 'masu_past'],
   ['思い至る', 'potential'],
   ['思い至る', 'passive'],
   ['思い至る', 'causative'],
@@ -1219,6 +1230,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['立ち回る', 'causative_passive'],
   ['立ち直る', 'passive'],
   ['立ち直る', 'causative_passive'],
+  ['立ちはだかる', 'masu_negative'],
   ['立ちはだかる', 'potential'],
   ['立ちはだかる', 'passive'],
   ['立ちはだかる', 'causative'],
@@ -1230,6 +1242,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['擦れ違う', 'causative_passive'],
   ['擦れ違う', 'volitional'],
   ['擦れ違う', 'imperative'],
+  ['見分ける', 'masu_negative'],
   ['言い争う', 'causative_passive'],
   ['言い争う', 'volitional'],
   ['言い争う', 'imperative'],
@@ -1264,6 +1277,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['妥結する', 'volitional'],
   ['妥結する', 'imperative'],
   ['予防する', 'causative_passive'],
+  ['所有する', 'masu_past'],
   ['所有する', 'causative_passive'],
   ['所有する', 'volitional'],
   ['所有する', 'imperative'],
@@ -1390,6 +1404,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ["覚める", "volitional"],
   ["覚める", "imperative"],
   ["去る", "passive"],
+  ['優れる', 'masu_past'],
   ["優れる", "conditional_ba"],
   ["優れる", "conditional_tara"],
   ['済ませる', 'passive'],
@@ -1423,6 +1438,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['売れる', 'causative_passive'],
   ["売れる", "volitional"],
   ["売れる", "imperative"],
+  ['劣る', 'masu_past'],
   ["溺れる", "potential"],
   ["溺れる", "passive"],
   ["溺れる", "causative"],
@@ -1478,6 +1494,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['燃える', 'causative_passive'],
   ["燃える", "volitional"],
   ["燃える", "imperative"],
+  ['基づく', 'masu_past'],
   ["止す", "passive"],
   ["止す", "causative"],
   ['止す', 'causative_passive'],
@@ -1654,6 +1671,8 @@ describe('N3 form example sentences', () => {
 const n2dataset = n2 as Record<string, Partial<Record<ConjugationForm, string>>>;
 const n2ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   masu: 544,
+  masu_negative: 538,
+  masu_past: 543,
   te: 544,
   ta: 545,
   nai: 543,
@@ -2088,6 +2107,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['怯む', 'causative_passive'],
   ['怯む', 'volitional'],
   ['怯む', 'imperative'],
+  ['窮まる', 'masu_negative'],
   ['窮まる', 'potential'],
   ['窮まる', 'passive'],
   ['窮まる', 'causative'],
@@ -2157,12 +2177,14 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['抱きしめる', 'causative_passive'],
   ['突き進む', 'passive'],
   ['突き進む', 'causative_passive'],
+  ['差し迫る', 'masu_negative'],
   ['差し迫る', 'potential'],
   ['差し迫る', 'passive'],
   ['差し迫る', 'causative'],
   ['差し迫る', 'causative_passive'],
   ['差し迫る', 'volitional'],
   ['差し迫る', 'imperative'],
+  ['行き届く', 'masu_past'],
   ['行き届く', 'potential'],
   ['行き届く', 'passive'],
   ['行き届く', 'causative'],
@@ -2248,6 +2270,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['絡み合う', 'causative_passive'],
   ['絡み合う', 'volitional'],
   ['絡み合う', 'imperative'],
+  ['巻き返す', 'masu_negative'],
   ['巻き返す', 'causative_passive'],
   ['食い下がる', 'passive'],
   ['食い下がる', 'causative'],
@@ -2510,6 +2533,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['弾き出す', 'causative_passive'],
   ['飛びつく', 'passive'],
   ['飛びつく', 'causative_passive'],
+  ['乗り切る', 'masu_negative'],
   ['乗り切る', 'passive'],
   ['乗り切る', 'causative_passive'],
   ['乗り出す', 'passive'],
@@ -2606,6 +2630,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['巻き上げる', 'causative_passive'],
   ['呼び寄せる', 'causative'],
   ['呼び寄せる', 'causative_passive'],
+  ['見合う', 'masu_past'],
   ['見合う', 'potential'],
   ['見合う', 'passive'],
   ['見合う', 'causative'],
@@ -2638,6 +2663,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['打ち解ける', 'causative_passive'],
   ['打ち解ける', 'imperative'],
   ['成り行く', 'masu'],
+  ['成り行く', 'masu_negative'],
   ['成り行く', 'te'],
   ['成り行く', 'nai'],
   ['成り行く', 'potential'],
@@ -2723,6 +2749,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ['建つ', 'imperative'],
   ['散らす', 'causative'],
   ['散らす', 'causative_passive'],
+  ['次ぐ', 'masu_negative'],
   ['次ぐ', 'nai'],
   ['次ぐ', 'conditional_ba'],
   ['次ぐ', 'conditional_tara'],
@@ -2805,6 +2832,7 @@ const n2IntentionalOmissions: [string, ConjugationForm][] = [
   ["仕上がる", "volitional"],
   ["仕上がる", "imperative"],
   ["当てはめる", "passive"],
+  ['亡くす', 'masu_negative'],
   ['亡くす', 'potential'],
   ['亡くす', 'passive'],
   ['亡くす', 'causative'],
@@ -4694,7 +4722,7 @@ describe('N1 form example sentences', () => {
   });
 
   it('omits only intentional non-exclude N1 forms', () => {
-    expect(nonExcludeOmissions('N1', n1dataset, politeExampleForms)).toEqual(n1IntentionalOmissions);
+    expect(nonExcludeOmissions('N1', n1dataset)).toEqual(n1IntentionalOmissions);
   });
 });
 
