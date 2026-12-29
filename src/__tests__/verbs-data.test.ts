@@ -20,7 +20,7 @@ describe('Verb data integrity', () => {
     expect(Object.keys(verbs)).not.toContain('話し掛ける');
   });
 
-  test('has 窘める (to reprove) but not its miswriting 嗜める', () => {
+  test('reads 窘める as たしなめる, keeps 嗜む and excludes 嗜める', () => {
     expect(verbs['窘める'].reading).toBe('たしなめる');
     expect(Object.keys(verbs)).toContain('嗜む');
     expect(Object.keys(verbs)).not.toContain('嗜める');
