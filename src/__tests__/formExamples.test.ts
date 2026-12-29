@@ -31,7 +31,8 @@ function hasExampleSurface(sentence: string, surface: string, form: ConjugationF
   // ませんでした is a different card from ません.
   if (form === 'masu_negative') return sentence.split(surface).slice(1).some(suffix => !suffix.startsWith('でした'));
   // The past can also appear inside a conditional or a たり listing.
-  if (form !== 'ta' && form !== 'masu_past') return sentence.includes(surface);
+  if (form === 'masu_past') return sentence.split(surface).slice(1).some(suffix => !/^[らり]/.test(suffix));
+  if (form !== 'ta') return sentence.includes(surface);
   return sentence.split(surface).slice(1).some(suffix => !/^(?:ら(?!し(?:い|く|ければ|かった))|り)/.test(suffix));
 }
 
@@ -44,6 +45,7 @@ it('distinguishes the past form from たら and たり, including in compounds',
 
 it('distinguishes ました from ましたら and ません from ませんでした', () => {
   expect(hasExampleSurface('駅に着きましたら、電話します。', '着きました', 'masu_past')).toBe(false);
+  expect(hasExampleSurface('駅に着きましたらしい。', '着きました', 'masu_past')).toBe(false);
   expect(hasExampleSurface('昨日、駅に着きました。', '着きました', 'masu_past')).toBe(true);
   expect(hasExampleSurface('昨日は何も食べませんでした。', '食べません', 'masu_negative')).toBe(false);
   expect(hasExampleSurface('私は肉を食べません。', '食べません', 'masu_negative')).toBe(true);
@@ -300,7 +302,7 @@ describe('N5 form example sentences', () => {
 const n4dataset = n4 as Record<string, Partial<Record<ConjugationForm, string>>>;
 const n4ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   masu: 210,
-  masu_negative: 210,
+  masu_negative: 209,
   masu_past: 210,
   te: 211,
   ta: 211,
@@ -334,6 +336,7 @@ const n4IntentionalOmissions: [string, ConjugationForm][] = [
   ['壊れる', 'causative'],
   ['壊れる', 'causative_passive'],
   ['壊れる', 'volitional'],
+  ['見つける', 'masu_negative'],
   ['直る', 'potential'],
   ['直る', 'passive'],
   ['直る', 'causative'],
@@ -2869,8 +2872,8 @@ describe('N2 form example sentences', () => {
 const n1dataset = n1 as Record<string, Partial<Record<ConjugationForm, string>>>;
 const n1ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   masu: 585,
-  masu_negative: 580,
-  masu_past: 586,
+  masu_negative: 568,
+  masu_past: 584,
   te: 590,
   ta: 590,
   nai: 578,
@@ -2934,6 +2937,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['見極める', 'passive'],
   ['立ち向かう', 'passive'],
   ['突き詰める', 'passive'],
+  ['思い切る', 'masu_negative'],
   ['思い切る', 'passive'],
   ['思い切る', 'causative'],
   ['思い切る', 'causative_passive'],
@@ -2968,6 +2972,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['該当する', 'imperative'],
   ['喚起する', 'causative'],
   ['喚起する', 'causative_passive'],
+  ['克服する', 'masu_negative'],
   ['充実する', 'potential'],
   ['充実する', 'passive'],
   ['充実する', 'causative_passive'],
@@ -3060,6 +3065,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['成り立つ', 'imperative'],
   ['溶け込む', 'passive'],
   ['溶け込む', 'causative_passive'],
+  ['思い知る', 'masu_negative'],
   ['思い知る', 'potential'],
   ['思い知る', 'passive'],
   ['思い知る', 'volitional'],
@@ -3169,6 +3175,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['収斂する', 'causative_passive'],
   ['収斂する', 'volitional'],
   ['収斂する', 'imperative'],
+  ['堪能する', 'masu_negative'],
   ['堪能する', 'passive'],
   ['堪能する', 'causative_passive'],
   ['醸成する', 'causative_passive'],
@@ -3177,6 +3184,8 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['居座る', 'volitional'],
   ['寝そべる', 'passive'],
   ['罵る', 'causative_passive'],
+  ['纏わる', 'masu_negative'],
+  ['纏わる', 'masu_past'],
   ['纏わる', 'potential'],
   ['纏わる', 'passive'],
   ['纏わる', 'causative'],
@@ -3351,6 +3360,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['鑑みる', 'causative_passive'],
   ['鑑みる', 'volitional'],
   ['鑑みる', 'imperative'],
+  ['見受ける', 'masu_negative'],
   ['見受ける', 'nai'],
   ['見受ける', 'potential'],
   ['見受ける', 'causative'],
@@ -3376,6 +3386,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['有する', 'causative_passive'],
   ['有する', 'volitional'],
   ['有する', 'imperative'],
+  ['擁する', 'masu_negative'],
   ['擁する', 'passive'],
   ['擁する', 'causative'],
   ['擁する', 'causative_passive'],
@@ -4016,6 +4027,8 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['詣でる', 'imperative'],
   ['嗜む', 'passive'],
   ['嗜む', 'imperative'],
+  ['嗜める', 'masu_negative'],
+  ['嗜める', 'masu_past'],
   ['嗜める', 'causative'],
   ['嗜める', 'causative_passive'],
   ['嗜める', 'volitional'],
@@ -4031,10 +4044,12 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['佇む', 'causative_passive'],
   ['佇む', 'volitional'],
   ['佇む', 'imperative'],
+  ['窺い知る', 'masu_negative'],
   ['窺い知る', 'causative'],
   ['窺い知る', 'causative_passive'],
   ['窺い知る', 'volitional'],
   ['窺い知る', 'imperative'],
+  ['垣間見る', 'masu_negative'],
   ['垣間見る', 'volitional'],
   ['垣間見る', 'imperative'],
   ['腐心する', 'potential'],
@@ -4078,6 +4093,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['慶賀する', 'causative_passive'],
   ['慶賀する', 'volitional'],
   ['慶賀する', 'imperative'],
+  ['拝謁する', 'masu_negative'],
   ['拝謁する', 'nai'],
   ['拝謁する', 'potential'],
   ['拝謁する', 'passive'],
@@ -4479,6 +4495,7 @@ const n1IntentionalOmissions: [string, ConjugationForm][] = [
   ['思い残す', 'causative_passive'],
   ['思い残す', 'volitional'],
   ['思い残す', 'imperative'],
+  ['思い定める', 'masu_negative'],
   ['思い定める', 'potential'],
   ['思い定める', 'passive'],
   ['思い定める', 'causative'],
@@ -4682,4 +4699,25 @@ describe('N1 form example sentences', () => {
   it('omits only intentional non-exclude N1 forms', () => {
     expect(nonExcludeOmissions('N1', n1dataset, politeExampleForms)).toEqual(n1IntentionalOmissions);
   });
+});
+
+it('looks up every example unchanged and returns undefined for intentional omissions', () => {
+  for (const examples of [dataset, n4dataset, n3dataset, n2dataset, n1dataset]) {
+    for (const [verb, forms] of Object.entries(examples)) {
+      for (const [form, sentence] of Object.entries(forms)) {
+        expect(getExampleSentence(verb, form as ConjugationForm)).toBe(sentence);
+      }
+    }
+  }
+  for (const omissions of [
+    intentionalOmissions,
+    n4IntentionalOmissions,
+    n3IntentionalOmissions,
+    n2IntentionalOmissions,
+    n1IntentionalOmissions,
+  ]) {
+    for (const [verb, form] of omissions) {
+      expect(getExampleSentence(verb, form)).toBeUndefined();
+    }
+  }
 });
