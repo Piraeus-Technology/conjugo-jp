@@ -98,7 +98,7 @@
     "passive": "人混みで財布を落とされる。",
     "causative": "わざと水を落とさせる。",
     "causative_passive": "医者に体重を五キロ落とさせられる。",
-    "conditional_ba": "速度を落とせば安全だ。",
+    "conditional_ba": "暗い所で小さな鍵を落とせば、見つけるのは大変だ。",
     "conditional_tara": "鍵を落としたら困る。",
     "volitional": "少し速度を落とそう。",
     "imperative": "ペンキを早く落とせ！"
@@ -126,7 +126,7 @@
     "causative": "子供におもちゃを壊させる。",
     "causative_passive": "古い家を自分の手で壊させられる。",
     "conditional_ba": "これを壊せば中が見える。",
-    "conditional_tara": "皿を壊したら謝ってね。",
+    "conditional_tara": "弟がまた時計を壊したら、今度はどうしよう。",
     "volitional": "古い小屋を壊そう。",
     "imperative": "そのドアを壊せ！"
   },
@@ -314,7 +314,7 @@
     "ta": "暑い日が続いた。",
     "nai": "いい天気は続かない。",
     "causative": "もう少し話を続かせる。",
-    "conditional_ba": "この道が続けば駅に着く。",
+    "conditional_ba": "暑い日が続けば、アイスがよく売れる。",
     "conditional_tara": "雨が続いたら中止だ。"
   },
   "伝える": {
@@ -366,7 +366,7 @@
     "te": "音楽が聞こえて楽しい。",
     "ta": "誰かの声が聞こえた。",
     "nai": "うるさくて声が聞こえない。",
-    "conditional_ba": "音が聞こえれば返事して。",
+    "conditional_ba": "隣の部屋から声が聞こえれば、母がいると分かります。",
     "conditional_tara": "ベルが聞こえたら来て。"
   },
   "増える": {
@@ -410,7 +410,7 @@
     "ta": "今日は店が込んだ。",
     "nai": "朝は電車が込まない。",
     "conditional_ba": "電車が込めばバスに乗る。",
-    "conditional_tara": "道が込んだら早く出る。"
+    "conditional_tara": "店が込んだら、私も手伝うよ。"
   },
   "味わう": {
     "masu": "ゆっくりお茶を味わいます。",
@@ -711,7 +711,7 @@
     "causative": "夜遅く帰って母を心配させる。",
     "causative_passive": "帰りが遅い息子に、毎晩心配させられる。",
     "conditional_ba": "そんなに心配すれば疲れるよ。",
-    "conditional_tara": "お母さんが心配したら、子供も心配になるよ。",
+    "conditional_tara": "帰りが遅くて母が心配したら、どうするの。",
     "volitional": "一緒に弟のことを心配しよう。",
     "imperative": "自分のことを少しは心配しろ。"
   },
@@ -865,7 +865,7 @@
     "causative": "プレゼントで友達を喜ばせる。",
     "causative_passive": "子供の成長には、いつも喜ばせられる。",
     "conditional_ba": "君が喜べば、私も嬉しい。",
-    "conditional_tara": "両親がこの旅行を喜んだら、来年も連れて行きたい。",
+    "conditional_tara": "試合に勝ったと思って喜んだら、まだ五分残っていた。",
     "volitional": "一緒に喜ぼう。",
     "imperative": "もっと素直に喜べ！"
   },
@@ -1455,7 +1455,7 @@
     "potential": "彼はいくら食べても太れる。",
     "causative": "犬にお菓子を食べさせて太らせる。",
     "causative_passive": "映画の役のために、十キロも太らせられる。",
-    "conditional_ba": "もう少し太れば健康だ。",
+    "conditional_ba": "これ以上太れば、このズボンがはけなくなる。",
     "conditional_tara": "太ったら運動しよう。",
     "volitional": "今年は少し太ろう。",
     "imperative": "ちゃんと食べて太れ！"
@@ -1500,7 +1500,7 @@
     "causative": "子供にボールをぶつけさせる。",
     "causative_passive": "練習で、ボールを何度も壁にぶつけさせられる。",
     "conditional_ba": "強くぶつければ割れる。",
-    "conditional_tara": "頭をぶつけたら冷やして。",
+    "conditional_tara": "机の角に足をぶつけたら、弟に笑われた。",
     "volitional": "この球を的にぶつけよう。",
     "imperative": "そのボールをぶつけろ！"
   },
@@ -1960,7 +1960,7 @@
     "ta": "夜になって道が空いた。",
     "nai": "週末はずっと空かない。",
     "conditional_ba": "店が空けば入ろう。",
-    "conditional_tara": "席が空いたら呼んでね。"
+    "conditional_tara": "電車が空いたら、あちらに移りましょう。"
   },
   "伺う": {
     "masu": "明日お宅に伺います。",
@@ -1993,8 +1993,8 @@
     "te": "コートを召して出かける。",
     "ta": "先生は上着を召した。",
     "nai": "今日は何も召さない。",
-    "conditional_ba": "上着を召せば暖かい。",
-    "conditional_tara": "コートを召したら出よう。"
+    "conditional_ba": "白い服を召せば、この赤い花がよく合うでしょう。",
+    "conditional_tara": "先生がコートを召したら、車をこちらへお願いします。"
   },
   "終える": {
     "masu": "今日中に仕事を終えます。",
@@ -2741,7 +2741,7 @@
     "causative": "警察が人々を後ろに下がらせる。",
     "causative_passive": "危ないと言われて、後ろに下がらせられる。",
     "conditional_ba": "値段が下がれば買う。",
-    "conditional_tara": "熱が下がったら学校に行ってもいい。",
+    "conditional_tara": "この店の人気が下がったら、並ばずに入れるかな。",
     "volitional": "危ないから少し下がろう。",
     "imperative": "危ないから下がれ。"
   },

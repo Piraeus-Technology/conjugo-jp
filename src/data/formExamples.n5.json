@@ -153,7 +153,7 @@
     "passive": "弟に質問される。",
     "causative": "子どもに掃除させる。",
     "causative_passive": "いつも私だけ掃除をさせられる。",
-    "conditional_ba": "運動すれば元気になる。",
+    "conditional_ba": "何をすればいいですか。",
     "conditional_tara": "宿題をしたら遊ぶ。",
     "volitional": "一緒に勉強しよう。",
     "imperative": "早く宿題をしろ！"
@@ -355,7 +355,7 @@
     "causative": "子供を早く寝させる。",
     "causative_passive": "眠くないのに、九時に寝させられる。",
     "conditional_ba": "早く寝れば元気になる。",
-    "conditional_tara": "寝たら電気を消す。",
+    "conditional_tara": "子供が寝たら、二人で映画を見よう。",
     "volitional": "もう寝よう。",
     "imperative": "早く寝ろ！"
   },
@@ -714,7 +714,7 @@
     "passive": "彼はいつも友達に写真を撮られる。",
     "causative": "先生は私に写真を撮らせる。",
     "causative_passive": "旅行ではいつも私が写真を撮らせられる。",
-    "conditional_ba": "ここで撮れば景色がきれいだ。",
+    "conditional_ba": "ここから撮れば、山も川も写真に入ります。",
     "conditional_tara": "写真を撮ったら送ります。",
     "volitional": "みんなで写真を撮ろう。",
     "imperative": "ここで写真を撮れ。"
@@ -860,7 +860,7 @@
     "te": "時間がかかって、遅くなりました。",
     "ta": "駅まで三十分かかった。",
     "nai": "ここからはお金がかからない。",
-    "conditional_ba": "壁に絵がかかれば、部屋が明るくなります。",
+    "conditional_ba": "電話がかかれば、ここでも音が聞こえます。",
     "conditional_tara": "会社まで二時間もかかったら、大変だ。"
   },
   "渡る": {
@@ -1653,7 +1653,7 @@
     "ta": "友達が花をくれた。",
     "nai": "彼は何もくれない。",
     "conditional_ba": "父がお金を少しくれれば、その本が買える。",
-    "conditional_tara": "誰かが手伝ってくれたら、助かる。"
+    "conditional_tara": "姉がこのかばんをくれたら、学校に持って行きたい。"
   },
   "みえる": {
     "masu": "ここから海がみえます。",

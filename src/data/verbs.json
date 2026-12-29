@@ -3465,7 +3465,7 @@
     "translation": "to warm up",
     "jlpt": "N3",
     "transitive": false,
-    "examples": [{ "ja": "部屋が温まる。", "en": "The room warms up." }]
+    "examples": [{ "ja": "冷えた足が温まる。", "en": "My cold feet warm up." }]
   },
   "冷める": {
     "reading": "さめる",
@@ -7867,10 +7867,10 @@
     "reading": "わずらう",
     "group": "godan",
     "godanRow": "u",
-    "translation": "to suffer from (illness), to worry",
+    "translation": "to worry",
     "jlpt": "N2",
     "transitive": true,
-    "examples": [{ "ja": "病に煩う。", "en": "I suffer from an illness." }]
+    "examples": [{ "ja": "家族の将来を煩う。", "en": "I worry about my family’s future." }]
   },
   "煩わす": {
     "reading": "わずらわす",
@@ -8613,10 +8613,10 @@
     "reading": "しぼる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to squeeze, to narrow down",
+    "translation": "to squeeze out (juice, milk or oil), to extort",
     "jlpt": "N2",
     "transitive": true,
-    "examples": [{ "ja": "候補を搾る。", "en": "I narrow down the candidates." }]
+    "examples": [{ "ja": "牧場で牛の乳を搾る。", "en": "I milk a cow on the farm." }]
   },
   "練る": {
     "reading": "ねる",
@@ -10469,7 +10469,7 @@
     "translation": "to squeeze out, to wring out",
     "jlpt": "N1",
     "transitive": true,
-    "examples": [{ "ja": "勇気を搾り出す。", "en": "I squeeze out courage." }]
+    "examples": [{ "ja": "オレンジから果汁を搾り出す。", "en": "I squeeze the juice out of an orange." }]
   },
   "捩じ伏せる": {
     "reading": "ねじふせる",
@@ -10551,7 +10551,7 @@
   "蕩ける": {
     "reading": "とろける",
     "group": "ichidan",
-    "translation": "to melt (figurative), to be enchanted",
+    "translation": "to melt, to be enchanted",
     "jlpt": "N1",
     "transitive": false,
     "examples": [{ "ja": "チーズが蕩ける。", "en": "The cheese melts." }]
@@ -11172,7 +11172,7 @@
   "噎せる": {
     "reading": "むせる",
     "group": "ichidan",
-    "translation": "to choke (on food/drink)",
+    "translation": "to choke (on food, drink or smoke)",
     "jlpt": "N1",
     "transitive": false,
     "examples": [{ "ja": "水を飲んで噎せる。", "en": "I choke while drinking water." }]
@@ -11233,10 +11233,10 @@
   "粛正する": {
     "reading": "しゅくせいする",
     "group": "irregular",
-    "translation": "to purge, to clean up",
+    "translation": "to root out corruption, to restore discipline",
     "jlpt": "N1",
     "transitive": true,
-    "examples": [{ "ja": "組織を粛正する。", "en": "I purge the organization." }]
+    "examples": [{ "ja": "組織を粛正する。", "en": "I root out corruption in the organization." }]
   },
   "瞑想する": {
     "reading": "めいそうする",
