@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { AppState, FlatList, ScrollView, StyleSheet } from 'react-native';
 import React from 'react';
-import { act, fireEvent, isHiddenFromAccessibility, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, isHiddenFromAccessibility, render, waitFor, within } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -105,6 +105,38 @@ describe('UI regression guards', () => {
     expect(mockNavigate).toHaveBeenCalledWith('Conjugation', { verb, highlightForm: undefined });
     screen.unmount();
     useFavoritesStore.setState({ favorites: [], loaded: true });
+  });
+
+  it('shows the empty state when every saved word is gone from the app', () => {
+    const removed = ['嗜める', 'adj:嗜める'];
+    useFavoritesStore.setState({ favorites: removed, loaded: true });
+    useHistoryStore.setState({ history: removed, loaded: true });
+    const screen = renderHome();
+    try {
+      expect(screen.queryByText('Favorites')).toBeNull();
+      expect(screen.queryByText('Recent')).toBeNull();
+      expect(screen.getByText('Search for any Japanese verb, adjective or conjugation')).toBeTruthy();
+      expect(useFavoritesStore.getState().favorites).toEqual(removed);
+      expect(useHistoryStore.getState().history).toEqual(removed);
+    } finally {
+      screen.unmount();
+      useFavoritesStore.setState({ favorites: [] });
+      useHistoryStore.setState({ history: [] });
+    }
+  });
+
+  it('fills all ten Recent rows when a newer saved word is gone from the app', () => {
+    const recent = Object.keys(verbs).slice(0, 11);
+    useHistoryStore.setState({ history: ['嗜める', ...recent], loaded: true });
+    const screen = renderHome();
+    try {
+      const shown = screen.UNSAFE_getAllByType(ReanimatedSwipeable)
+        .map(row => within(row).getByRole('button').props.accessibilityLabel.split(',')[0]);
+      expect(shown).toEqual(recent.slice(0, 10));
+    } finally {
+      screen.unmount();
+      useHistoryStore.setState({ history: [] });
+    }
   });
 
   it('lets assistive technology remove a Recent entry without a swipe', async () => {

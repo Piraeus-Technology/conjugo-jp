@@ -68,6 +68,16 @@ const transitivityFilters: { value: boolean; label: string }[] = [
   { value: false, label: '自動詞 (Intr.)' },
 ];
 
+// Favorites and history hold verb headwords and adj:<headword> keys. An app update
+// can remove a word that someone saved, so a saved key may have nothing to show.
+function findSavedWord(key: string) {
+  const adjective = parseAdjectiveKey(key);
+  const data = adjective
+    ? adjectiveMap[adjective]
+    : (verbs as Record<string, VerbData>)[key];
+  return data ? { adjective, verb: adjective ?? key, data } : null;
+}
+
 function DeleteAction({ translation }: { translation: SharedValue<number> }) {
   const panelStyle = useAnimatedStyle(() => ({
     opacity: translation.value < 0 ? 1 : 0,
@@ -95,6 +105,8 @@ export default function HomeScreen() {
   const navigation = useNavigation<NavProp>();
   const { history, loadHistory, addToHistory, removeFromHistory } = useHistoryStore();
   const { favorites, loadFavorites, toggleFavorite } = useFavoritesStore();
+  const shownFavorites = useMemo(() => favorites.filter(key => findSavedWord(key)), [favorites]);
+  const shownHistory = useMemo(() => history.filter(key => findSavedWord(key)).slice(0, 10), [history]);
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [selectedLevels, setSelectedLevels] = useState<JLPTLevel[]>([]);
@@ -294,14 +306,10 @@ export default function HomeScreen() {
     );
   };
 
-  // Favorites and history hold verb headwords and adj:<headword> keys.
   const renderSwipeableRow = (key: string, type: 'favorite' | 'history') => {
-    const adjective = parseAdjectiveKey(key);
-    const data = adjective
-      ? adjectiveMap[adjective]
-      : (verbs as Record<string, VerbData>)[key];
-    if (!data) return null;
-    const verb = adjective ?? key;
+    const saved = findSavedWord(key);
+    if (!saved) return null;
+    const { adjective, verb, data } = saved;
 
     const handleSwipeDelete = () => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -451,23 +459,23 @@ export default function HomeScreen() {
           </TouchableOpacity>
 
           {/* Favorites */}
-          {favorites.length > 0 && (
+          {shownFavorites.length > 0 && (
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Favorites</Text>
-              {favorites.map((verb) => renderSwipeableRow(verb, 'favorite'))}
+              {shownFavorites.map((verb) => renderSwipeableRow(verb, 'favorite'))}
             </View>
           )}
 
           {/* Recent history */}
-          {history.length > 0 && (
+          {shownHistory.length > 0 && (
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Recent</Text>
-              {history.slice(0, 10).map((verb) => renderSwipeableRow(verb, 'history'))}
+              {shownHistory.map((verb) => renderSwipeableRow(verb, 'history'))}
             </View>
           )}
 
           {/* Empty state */}
-          {favorites.length === 0 && history.length === 0 && (
+          {shownFavorites.length === 0 && shownHistory.length === 0 && (
             <View style={styles.emptyContainer}>
               <Text style={styles.heroEmoji}>📖</Text>
               <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>ConjuGo JP</Text>
