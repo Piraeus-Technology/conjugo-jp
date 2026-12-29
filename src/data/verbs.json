@@ -1658,7 +1658,7 @@
     "reading": "かよう",
     "group": "godan",
     "godanRow": "u",
-    "translation": "to commute",
+    "translation": "to commute, to go regularly",
     "jlpt": "N4",
     "transitive": false,
     "examples": [
@@ -3852,7 +3852,7 @@
   "掲げる": {
     "reading": "かかげる",
     "group": "ichidan",
-    "translation": "to hold up, to put up (a flag)",
+    "translation": "to hold up, to put up (a flag), to set out (a goal or policy)",
     "jlpt": "N2",
     "transitive": true,
     "examples": [{ "ja": "旗を掲げる。", "en": "I raise a flag." }]
@@ -5573,7 +5573,7 @@
     "translation": "to heat (a room or the air)",
     "jlpt": "N3",
     "transitive": true,
-    "examples": [{ "ja": "スープを暖める。", "en": "I warm up the soup." }]
+    "examples": [{ "ja": "寝室を暖める。", "en": "I heat the bedroom." }]
   },
   "痛む": {
     "reading": "いたむ",
@@ -5623,7 +5623,7 @@
     "reading": "こる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to be absorbed in, to stiffen",
+    "translation": "to be absorbed in, to stiffen, to take great care over",
     "jlpt": "N2",
     "transitive": false,
     "examples": [{ "ja": "料理に凝る。", "en": "I get into cooking." }]
@@ -6154,7 +6154,7 @@
     "reading": "しめきる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to close, to shut tight",
+    "translation": "to close (applications or registration)",
     "jlpt": "N1",
     "transitive": true,
     "examples": [{ "ja": "応募を締め切る。", "en": "I close the applications." }]
@@ -9525,7 +9525,7 @@
     "reading": "くりだす",
     "group": "godan",
     "godanRow": "su",
-    "translation": "to march out, to launch (attacks)",
+    "translation": "to march out, to launch (attacks), to go out together for fun",
     "jlpt": "N1",
     "transitive": true,
     "examples": [{ "ja": "技を繰り出す。", "en": "I launch a technique." }]
@@ -12668,7 +12668,7 @@
     "excludeForms": ["potential"],
     "unavailableForms": ["potential"],
     "transitive": false,
-    "examples": [{ "ja": "実態に則する。", "en": "I conform to the actual situation." }]
+    "examples": [{ "ja": "基本方針に則する。", "en": "I follow the basic policy." }]
   },
   "抗する": {
     "reading": "こうする",
@@ -13993,15 +13993,6 @@
     "jlpt": "N2",
     "transitive": false,
     "examples": [{ "ja": "他人に成り済ます。", "en": "I impersonate someone else." }]
-  },
-  "成り行く": {
-    "reading": "なりゆく",
-    "group": "godan",
-    "godanRow": "ku",
-    "translation": "to develop, to turn out",
-    "jlpt": "N2",
-    "transitive": false,
-    "examples": [{ "ja": "事態が成り行く。", "en": "The situation develops." }]
   },
   "浮上する": {
     "reading": "ふじょうする",
