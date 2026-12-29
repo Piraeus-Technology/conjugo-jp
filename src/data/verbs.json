@@ -14770,14 +14770,6 @@
     "transitive": true,
     "examples": [{ "ja": "俳句を嗜む。", "en": "I enjoy haiku." }]
   },
-  "嗜める": {
-    "reading": "たしなめる",
-    "group": "ichidan",
-    "translation": "to admonish gently, to reprove",
-    "jlpt": "N1",
-    "transitive": true,
-    "examples": [{ "ja": "無礼を嗜める。", "en": "I gently reprove the rudeness." }]
-  },
   "綻ぶ": {
     "reading": "ほころぶ",
     "group": "godan",

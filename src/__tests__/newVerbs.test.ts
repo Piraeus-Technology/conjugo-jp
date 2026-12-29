@@ -69,7 +69,7 @@ describe('verbs added from the JLPT lists', () => {
     const inherited = [
       'する', '入る', '届く', '続く', '込む', '触る', '並ぶ', '沈む', '浮かぶ', '退く',
       '進む', '叶う', '抜く', '整う', '傾く', '挫く', '開く', 'つく', '向く', '廃る',
-      '落ち着く', '和らぐ', '揃う', '縮む', '間違う', '育つ', '緩む', '繋ぐ', '弾く', '剥く', '嗜む',
+      '落ち着く', '和らぐ', '揃う', '縮む', '間違う', '育つ', '緩む', '繋ぐ', '弾く', '剥く',
     ];
     const collisions = Object.entries(verbs).flatMap(([word, data]) => {
       const potential = conjugate(word, data, 'potential').value;
