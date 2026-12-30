@@ -1,7 +1,8 @@
-New: example sentences for two of the hardest verb forms.
+Many more example sentences, and clearer ones.
 
-• Causative passive (飲ませられる, "be made to drink"): more than 1,000 verbs from N5 to N1 now show an example on the back of the card
-• Causative (飲ませる, "make or let someone drink"): 178 more verbs now have an example
-• If a form sounds unnatural for a verb, its card has no example
+• Polite negative and polite past (飲みません, 飲みました): more than 3,800 new sentences, from N5 to N1
+• Almost 3,000 older sentences rewritten to show the form in a clearer scene
+• Clearer English meanings for about 40 verbs
+• Home no longer shows an empty Favorites or Recent heading when a saved word has left the app
 
 Thanks for studying with ConjuGo!
