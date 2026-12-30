@@ -2416,7 +2416,7 @@
     "reading": "むすぶ",
     "group": "godan",
     "godanRow": "bu",
-    "translation": "to tie, to connect",
+    "translation": "to tie, to connect, to conclude (a contract)",
     "jlpt": "N3",
     "transitive": true,
     "examples": [
@@ -3227,7 +3227,7 @@
     "reading": "つのる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to recruit, to grow intense",
+    "translation": "to recruit, to raise (donations), to grow intense",
     "jlpt": "N1",
     "transitive": true,
     "examples": [
@@ -7832,7 +7832,7 @@
     "reading": "つきあう",
     "group": "godan",
     "godanRow": "u",
-    "translation": "to go out with, to associate with",
+    "translation": "to go out with, to associate with, to keep (someone) company",
     "jlpt": "N3",
     "transitive": false,
     "examples": [{ "ja": "彼女と付き合う。", "en": "I go out with her." }]
@@ -12304,7 +12304,7 @@
     "reading": "はる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to stretch, to paste",
+    "translation": "to stretch, to paste, to pitch (a tent)",
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "テントを張る。", "en": "I pitch a tent." }]
