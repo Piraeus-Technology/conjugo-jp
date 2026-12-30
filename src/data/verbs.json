@@ -3427,7 +3427,7 @@
     "reading": "あたる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to hit, to be correct",
+    "translation": "to hit, to be correct, to win (a prize)",
     "jlpt": "N3",
     "transitive": false,
     "examples": [{ "ja": "予想が当たる。", "en": "The prediction is correct." }]
@@ -3582,7 +3582,7 @@
     "reading": "つむ",
     "group": "godan",
     "godanRow": "mu",
-    "translation": "to stack or pile up (things); to accumulate (e.g. experience)",
+    "translation": "to stack or pile up (things); to load (cargo); to accumulate (e.g. experience)",
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "経験を積む。", "en": "I gain experience." }]
@@ -3637,7 +3637,7 @@
     "translation": "to save up, to accumulate",
     "jlpt": "N3",
     "transitive": true,
-    "examples": [{ "ja": "お金を溜める。", "en": "I save up money." }]
+    "examples": [{ "ja": "書類を溜める。", "en": "I let paperwork pile up." }]
   },
   "驚かす": {
     "reading": "おどろかす",
@@ -5531,7 +5531,7 @@
     "reading": "いらっしゃる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to be, to go (honorific)",
+    "translation": "to be, to go, to come (honorific)",
     "jlpt": "N3",
     "transitive": false,
     "excludeForms": ["potential", "passive", "causative", "causative_passive", "volitional"],
@@ -10960,7 +10960,7 @@
     "translation": "to move (something) to an earlier time; to speed up",
     "jlpt": "N2",
     "transitive": true,
-    "examples": [{ "ja": "足を早める。", "en": "I speed up my pace." }]
+    "examples": [{ "ja": "締め切りを早める。", "en": "I move the deadline up." }]
   },
   "遅らせる": {
     "reading": "おくらせる",

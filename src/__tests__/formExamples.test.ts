@@ -31,6 +31,11 @@ function hasExampleSurface(sentence: string, surface: string, form: ConjugationF
   if (form === 'masu_negative') return sentence.split(surface).slice(1).some(suffix => !suffix.startsWith('でした'));
   // The past can also appear inside a conditional or a たり listing.
   if (form === 'masu_past') return sentence.split(surface).slice(1).some(suffix => !/^[らり]/.test(suffix));
+  // 書け also starts 書ける and 書けば. Keep quoted commands like 書けなんて.
+  if (form === 'imperative') {
+    const continuation = /^(?:[るたてば]|れば|ない|なく|なかった|なければ|ます|ました|ません)/;
+    return sentence.split(surface).slice(1).some(suffix => !continuation.test(suffix));
+  }
   if (form !== 'ta') return sentence.includes(surface);
   return sentence.split(surface).slice(1).some(suffix => !/^(?:ら(?!し(?:い|く|ければ|かった))|り)/.test(suffix));
 }
@@ -48,6 +53,16 @@ it('distinguishes ました from ましたら and ません from ませんでし
   expect(hasExampleSurface('昨日、駅に着きました。', '着きました', 'masu_past')).toBe(true);
   expect(hasExampleSurface('昨日は何も食べませんでした。', '食べません', 'masu_negative')).toBe(false);
   expect(hasExampleSurface('私は肉を食べません。', '食べません', 'masu_negative')).toBe(true);
+});
+
+it('distinguishes commands from potential and conditional forms', () => {
+  for (const form of ['書ける', '書けない', '書けます', '書けた', '書けて', '書けば']) {
+    expect(hasExampleSurface(form, '書け', 'imperative')).toBe(false);
+  }
+  expect(hasExampleSurface('彼に会えば分かる。', '会え', 'imperative')).toBe(false);
+  expect(hasExampleSurface('踏み倒せなんて', '踏み倒せ', 'imperative')).toBe(true);
+  expect(hasExampleSurface('貶めろなどとは', '貶めろ', 'imperative')).toBe(true);
+  expect(hasExampleSurface('溶け込め、絶対に', '溶け込め', 'imperative')).toBe(true);
 });
 
 function expectExcludedFormsAbsent(
@@ -684,7 +699,7 @@ const n3ExpectedCountsByForm: Partial<Record<ConjugationForm, number>> = {
   conditional_ba: 470,
   conditional_tara: 469,
   volitional: 332,
-  imperative: 315,
+  imperative: 314,
 };
 
 const n3IntentionalOmissions: [string, ConjugationForm][] = [
@@ -921,6 +936,7 @@ const n3IntentionalOmissions: [string, ConjugationForm][] = [
   ['逃す', 'causative'],
   ['逃す', 'causative_passive'],
   ['逃す', 'volitional'],
+  ['逃す', 'imperative'],
   ['広がる', 'potential'],
   ['広がる', 'passive'],
   ['広がる', 'causative'],

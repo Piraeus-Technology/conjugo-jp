@@ -77,7 +77,7 @@
     "conditional_ba": "この本を読めば分かる。",
     "conditional_tara": "本を読んだら寝ます。",
     "volitional": "今日は本を読もう。",
-    "imperative": "この本を読め！"
+    "imperative": "次のページを大きい声で読め。"
   },
   "書く": {
     "masu": "毎日手紙を書きます。",
@@ -93,7 +93,7 @@
     "conditional_ba": "ここに名前を書けばいい。",
     "conditional_tara": "手紙を書いたら出します。",
     "volitional": "一緒に手紙を書こう。",
-    "imperative": "ここに名前を書け！"
+    "imperative": "答えは黒いペンで書け。"
   },
   "話す": {
     "masu": "私は日本語を話します。",
@@ -156,7 +156,7 @@
     "conditional_ba": "何をすればいいですか。",
     "conditional_tara": "宿題をしたら遊ぶ。",
     "volitional": "昼休みに、みんなでサッカーをしよう。",
-    "imperative": "早く宿題をしろ！"
+    "imperative": "電話なら、外でしろ。"
   },
   "ある": {
     "masu": "机の上に本があります。",
@@ -262,7 +262,7 @@
     "conditional_ba": "家を出れば駅は近い。",
     "conditional_tara": "家を出たら電話する。",
     "volitional": "そろそろ外に出よう。",
-    "imperative": "早く外に出ろ！"
+    "imperative": "お日さま、早く出ろ！"
   },
   "会う": {
     "masu": "明日友達に会います。",
@@ -277,7 +277,7 @@
     "conditional_ba": "彼に会えば分かる。",
     "conditional_tara": "彼に会ったら言ってね。",
     "volitional": "今度カフェで会おう。",
-    "imperative": "明日駅で会え！"
+    "imperative": "帰る前に母さんに会えよ。"
   },
   "作る": {
     "masu": "母は毎日料理を作ります。",
@@ -309,7 +309,7 @@
     "conditional_ba": "辞書を使えば分かる。",
     "conditional_tara": "これを使ったら返してね。",
     "volitional": "新しいペンを使おう。",
-    "imperative": "この辞書を使え！"
+    "imperative": "肉を切る時は、このナイフを使え。"
   },
   "立つ": {
     "masu": "先生が前に立ちます。",
@@ -341,7 +341,7 @@
     "conditional_ba": "ここに座れば楽だ。",
     "conditional_tara": "座ったら話そう。",
     "volitional": "あの席に座ろう。",
-    "imperative": "ここに座れ！"
+    "imperative": "ご飯の時は、ちゃんと座れ。"
   },
   "寝る": {
     "masu": "私は十時に寝ます。",
@@ -357,7 +357,7 @@
     "conditional_ba": "早く寝れば元気になる。",
     "conditional_tara": "子供が寝たら、二人で映画を見よう。",
     "volitional": "もう寝よう。",
-    "imperative": "早く寝ろ！"
+    "imperative": "熱があるなら、今日は寝ろ。"
   },
   "起きる": {
     "masu": "毎朝六時に起きます。",
@@ -472,7 +472,7 @@
     "conditional_ba": "窓を開ければ涼しい。",
     "conditional_tara": "ドアを開けたら猫がいた。",
     "volitional": "暑いから窓を開けよう。",
-    "imperative": "早くドアを開けろ！"
+    "imperative": "もっと大きく口を開けろ。"
   },
   "閉める": {
     "masu": "夜は店を閉めます。",
@@ -564,7 +564,7 @@
     "conditional_ba": "コートを着れば寒くない。",
     "conditional_tara": "セーターを着たら暖かくなった。",
     "volitional": "寒いから上着を着よう。",
-    "imperative": "早くコートを着ろ。"
+    "imperative": "仕事では白いシャツを着ろ。"
   },
   "脱ぐ": {
     "masu": "玄関で靴を脱ぎます。",
@@ -579,7 +579,7 @@
     "conditional_ba": "上着を脱げば涼しい。",
     "conditional_tara": "コートを脱いだら楽になった。",
     "volitional": "部屋の中だから、帽子を脱ごう。",
-    "imperative": "ここで靴を脱げ。"
+    "imperative": "汚い靴下は、ここで脱げ。"
   },
   "言う": {
     "masu": "私は本当のことを言います。",
@@ -595,7 +595,7 @@
     "conditional_ba": "そう言えば分かる。",
     "conditional_tara": "そう言ったら笑われた。",
     "volitional": "朝は大きい声で「おはよう」と言おう。",
-    "imperative": "本当のことを言え。"
+    "imperative": "痛いなら、痛いと言え。"
   },
   "思う": {
     "masu": "明日は晴れると思います。",
@@ -733,7 +733,7 @@
     "conditional_ba": "今日出せば間に合う。",
     "conditional_tara": "手紙を出したら教えてください。",
     "volitional": "今日ごみを出そう。",
-    "imperative": "早く宿題を出せ。"
+    "imperative": "教科書を机の上に出せ。"
   },
   "入れる": {
     "masu": "コーヒーに砂糖を入れます。",
@@ -765,7 +765,7 @@
     "conditional_ba": "電気を消せば部屋が暗くなる。",
     "conditional_tara": "火を消したら出かける。",
     "volitional": "もう電気を消そう。",
-    "imperative": "早くテレビを消せ！"
+    "imperative": "間違えた所だけを消せ。"
   },
   "つける": {
     "masu": "部屋の電気をつけます。",
@@ -876,7 +876,7 @@
     "conditional_ba": "橋を渡れば、駅に着きます。",
     "conditional_tara": "橋を渡ったら、右へ曲がってください。",
     "volitional": "一緒に道を渡ろう。",
-    "imperative": "急いで道を渡れ。"
+    "imperative": "橋がないから、船で渡れ。"
   },
   "曲がる": {
     "masu": "次の角を右に曲がります。",
@@ -890,7 +890,7 @@
     "conditional_ba": "そこを曲がれば、お店があります。",
     "conditional_tara": "角を曲がったら、銀行が見えます。",
     "volitional": "次の道を曲がろう。",
-    "imperative": "そこで右に曲がれ。"
+    "imperative": "学校が見えたら、左に曲がれ。"
   },
   "吹く": {
     "masu": "今日は強い風が吹きます。",
@@ -983,7 +983,7 @@
     "conditional_ba": "早く届ければ間に合う。",
     "conditional_tara": "荷物を届けたら電話する。",
     "volitional": "私が荷物を届けよう。",
-    "imperative": "早くこの手紙を届けろ！"
+    "imperative": "この薬をおじいさんに届けろ。"
   },
   "忘れる": {
     "masu": "すぐに名前を忘れます。",
@@ -1058,7 +1058,7 @@
     "conditional_ba": "切符をもらえば中に入れる。",
     "conditional_tara": "お金をもらったら買い物に行く。",
     "volitional": "先生に本を貸してもらおう。",
-    "imperative": "早くチケットをもらえ！"
+    "imperative": "紙がない人は、先生にもらえ。"
   },
   "貸す": {
     "masu": "友だちにペンを貸します。",
@@ -1090,7 +1090,7 @@
     "conditional_ba": "本を借りれば家で読める。",
     "conditional_tara": "お金を借りたら必ず返す。",
     "volitional": "漢字が分からないから、辞書を借りよう。",
-    "imperative": "図書館で本を借りろ！"
+    "imperative": "ペンがないなら、隣の人に借りろ。"
   },
   "押す": {
     "masu": "私はボタンを押します。",
@@ -1122,7 +1122,7 @@
     "conditional_ba": "みんなで歌えば楽しい。",
     "conditional_tara": "歌ったら気分が良くなった。",
     "volitional": "一緒に歌おう。",
-    "imperative": "もっと大きな声で歌え。"
+    "imperative": "もう一度、初めから歌え。"
   },
   "飛ぶ": {
     "masu": "鳥が空を飛びます。",
@@ -1199,7 +1199,7 @@
     "conditional_ba": "安く売れば早く売れる。",
     "conditional_tara": "車を売ったらお金が入る。",
     "volitional": "いらない物を売ろう。",
-    "imperative": "その本を私に売れ。"
+    "imperative": "この花を駅の前で売れ。"
   },
   "払う": {
     "masu": "私がお金を払います。",
@@ -1394,7 +1394,7 @@
     "conditional_ba": "地図を持っていけば安心だ。",
     "conditional_tara": "お金を持っていったら買える。",
     "volitional": "飲み物を持っていこう。",
-    "imperative": "傘を持っていけ。"
+    "imperative": "この皿を台所へ持っていけ。"
   },
   "要る": {
     "masu": "お金が要ります。",
@@ -1465,7 +1465,7 @@
     "conditional_ba": "不安をなくせば楽になる。",
     "conditional_tara": "財布をなくしたら電話して。",
     "volitional": "ごみを全部なくそう。",
-    "imperative": "その不安をなくせ。"
+    "imperative": "世界から戦争をなくせ。"
   },
   "やる": {
     "masu": "私が仕事をやります。",
@@ -1552,7 +1552,7 @@
     "causative": "父は、鳥を鳴かせるのが上手だ。",
     "conditional_ba": "鳥が鳴けば朝だ。",
     "conditional_tara": "鳥が鳴いたら起きよう。",
-    "imperative": "もっと大きな声で鳴け。"
+    "imperative": "猫なら「にゃあ」と鳴け。"
   },
   "動く": {
     "masu": "ここを押すと、人形の手が動きます。",
@@ -1815,7 +1815,7 @@
     "conditional_ba": "傘を差せば濡れない。",
     "conditional_tara": "傘を差したら、風で飛ばされた。",
     "volitional": "雨が降ってきたから傘を差そう。",
-    "imperative": "雨だから傘を差せ。"
+    "imperative": "暑い日は、日傘を差せ。"
   },
   "吸う": {
     "masu": "父は毎朝たばこを吸います。",
@@ -1831,7 +1831,7 @@
     "conditional_ba": "深く息を吸えば落ち着く。",
     "conditional_tara": "息を吸ったら止めてください。",
     "volitional": "外に出て空気を吸おう。",
-    "imperative": "大きく息を吸え。"
+    "imperative": "口ではなく、鼻で息を吸え。"
   },
   "違う": {
     "masu": "私の意見は少し違います。",
@@ -1931,7 +1931,7 @@
     "conditional_ba": "毎日練習すれば、だんだん上達する。",
     "conditional_tara": "一通り練習したら、録音を聞いてみよう。",
     "volitional": "もう一度ゆっくり練習しよう。",
-    "imperative": "苦手な箇所をもっと練習しろ。"
+    "imperative": "難しい所だけ練習しろ。"
   },
   "脱げる": {
     "masu": "このスリッパはすぐ脱げます。",
