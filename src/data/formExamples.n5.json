@@ -262,7 +262,7 @@
     "conditional_ba": "家を出れば駅は近い。",
     "conditional_tara": "家を出たら電話する。",
     "volitional": "そろそろ外に出よう。",
-    "imperative": "火事だ、早く建物の外に出ろ！"
+    "imperative": "お日さま、早く出ろ！"
   },
   "会う": {
     "masu": "明日友達に会います。",
@@ -277,7 +277,7 @@
     "conditional_ba": "彼に会えば分かる。",
     "conditional_tara": "彼に会ったら言ってね。",
     "volitional": "今度カフェで会おう。",
-    "imperative": "結婚する前に、私の親に会え。"
+    "imperative": "帰る前に母さんに会えよ。"
   },
   "作る": {
     "masu": "母は毎日料理を作ります。",
@@ -1931,7 +1931,7 @@
     "conditional_ba": "毎日練習すれば、だんだん上達する。",
     "conditional_tara": "一通り練習したら、録音を聞いてみよう。",
     "volitional": "もう一度ゆっくり練習しよう。",
-    "imperative": "苦手な箇所をもっと練習しろ。"
+    "imperative": "難しい所だけ練習しろ。"
   },
   "脱げる": {
     "masu": "このスリッパはすぐ脱げます。",
