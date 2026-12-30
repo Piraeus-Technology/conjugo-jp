@@ -4629,7 +4629,7 @@
     "reading": "くむ",
     "group": "godan",
     "godanRow": "mu",
-    "translation": "to assemble, to cross (arms)",
+    "translation": "to assemble, to cross (arms), to pair up, to team up",
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "腕を組む。", "en": "I cross my arms." }]
@@ -6751,7 +6751,7 @@
     "reading": "ふきこむ",
     "group": "godan",
     "godanRow": "mu",
-    "translation": "to blow into, to record",
+    "translation": "to blow into, to record, to put (ideas) into someone's head",
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "風が吹き込む。", "en": "Wind blows in." }]
@@ -12277,7 +12277,7 @@
     "reading": "ゆずる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to yield, to give way",
+    "translation": "to yield, to give way, to hand over",
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "席を譲る。", "en": "I give up my seat." }]
