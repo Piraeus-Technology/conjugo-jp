@@ -100,7 +100,7 @@
     "causative_passive": "映画のために、何枚もお皿を落とさせられる。",
     "conditional_ba": "暗い所で小さな鍵を落とせば、見つけるのは大変だ。",
     "conditional_tara": "鍵を落としたら困る。",
-    "volitional": "木にかかったボールを、棒で落とそう。",
+    "volitional": "池に小さな石を一つ落とそう。",
     "imperative": "ペンキを早く落とせ！"
   },
   "落ちる": {
@@ -804,7 +804,7 @@
     "causative_passive": "母に、二度とうそをつかないと約束させられる。",
     "conditional_ba": "あなたが約束すれば信じる。",
     "conditional_tara": "約束したら必ず守ってね。",
-    "volitional": "また会おうと約束しよう。",
+    "volitional": "けんかをしないと約束しよう。",
     "imperative": "二度と遅れないと約束しろ。"
   },
   "連絡する": {
@@ -1457,7 +1457,7 @@
     "causative_passive": "映画の役のために、十キロも太らせられる。",
     "conditional_ba": "これ以上太れば、このズボンがはけなくなる。",
     "conditional_tara": "太ったら運動しよう。",
-    "volitional": "今年は少し太ろう。",
+    "volitional": "病気でやせたから、少し太ろう。",
     "imperative": "ちゃんと食べて太れ！"
   },
   "痩せる": {
@@ -1485,7 +1485,7 @@
     "passive": "後ろから人にぶつかられる。",
     "conditional_ba": "車にぶつかれば大けがをする。",
     "conditional_tara": "壁にぶつかったら止まって。",
-    "volitional": "勇気を出して問題にぶつかろう。",
+    "volitional": "二つの船がぶつかろうとしている。",
     "imperative": "正面からぶつかれ！"
   },
   "ぶつける": {
