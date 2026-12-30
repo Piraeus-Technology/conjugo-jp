@@ -155,7 +155,7 @@
     "causative_passive": "いつも私だけ掃除をさせられる。",
     "conditional_ba": "何をすればいいですか。",
     "conditional_tara": "宿題をしたら遊ぶ。",
-    "volitional": "一緒に勉強しよう。",
+    "volitional": "昼休みに、みんなでサッカーをしよう。",
     "imperative": "早く宿題をしろ！"
   },
   "ある": {
@@ -292,7 +292,7 @@
     "causative_passive": "毎朝弟のお弁当を作らせられる。",
     "conditional_ba": "時間を作れば会える。",
     "conditional_tara": "料理を作ったら呼んでね。",
-    "volitional": "一緒にケーキを作ろう。",
+    "volitional": "みんなでクラスの歌を作ろう。",
     "imperative": "早く朝ごはんを作れ！"
   },
   "使う": {
@@ -387,7 +387,7 @@
     "causative_passive": "親に嫌いな子と遊ばせられる。",
     "conditional_ba": "外で遊べば元気になる。",
     "conditional_tara": "友達の家で遊んだら、帰りが遅くなった。",
-    "volitional": "今日は公園で遊ぼう。",
+    "volitional": "晩ご飯の後で、トランプをして遊ぼう。",
     "imperative": "もっと外で遊べ！"
   },
   "泳ぐ": {
@@ -402,7 +402,7 @@
     "causative_passive": "冷たいプールで泳がせられる。",
     "conditional_ba": "毎日泳げば上手になる。",
     "conditional_tara": "海で泳いだら気持ちいい。",
-    "volitional": "明日は海で泳ごう。",
+    "volitional": "昼ご飯の前に、もう少し泳ごう。",
     "imperative": "もっと速く泳げ！"
   },
   "死ぬ": {
@@ -502,7 +502,7 @@
     "causative_passive": "父に駅から家まで歩かせられる。",
     "conditional_ba": "少し歩けば駅に着く。",
     "conditional_tara": "公園を歩いたら気分がよくなった。",
-    "volitional": "今日は駅まで歩こう。",
+    "volitional": "車が多いから、あの細い道を歩こう。",
     "imperative": "もっと速く歩け。"
   },
   "走る": {
@@ -548,7 +548,7 @@
     "causative_passive": "学校の前で、自転車を降りさせられる。",
     "conditional_ba": "ここで降りれば近い。",
     "conditional_tara": "電車を降りたら友達がいた。",
-    "volitional": "次の駅で降りよう。",
+    "volitional": "バスが全然動かないから、もう降りよう。",
     "imperative": "ここで降りろ。"
   },
   "着る": {
@@ -578,7 +578,7 @@
     "causative_passive": "店の入り口で靴を脱がせられる。",
     "conditional_ba": "上着を脱げば涼しい。",
     "conditional_tara": "コートを脱いだら楽になった。",
-    "volitional": "暑いから上着を脱ごう。",
+    "volitional": "部屋の中だから、帽子を脱ごう。",
     "imperative": "ここで靴を脱げ。"
   },
   "言う": {
@@ -594,7 +594,7 @@
     "causative_passive": "みんなの前で名前を言わせられる。",
     "conditional_ba": "そう言えば分かる。",
     "conditional_tara": "そう言ったら笑われた。",
-    "volitional": "本当のことを言おう。",
+    "volitional": "朝は大きい声で「おはよう」と言おう。",
     "imperative": "本当のことを言え。"
   },
   "思う": {
@@ -610,7 +610,7 @@
     "causative_passive": "旅行をすると、家が一番だと思わせられる。",
     "conditional_ba": "今思えば楽しかった。",
     "conditional_tara": "変だと思ったら聞いてね。",
-    "volitional": "そう思おう。"
+    "volitional": "昨日のことは、悪い夢だと思おう。"
   },
   "知る": {
     "masu": "町のニュースは、いつも新聞で知ります。",
@@ -793,7 +793,7 @@
     "causative": "道を渡る前に、犬を止まらせる。",
     "conditional_ba": "電車が止まれば降りられる。",
     "conditional_tara": "バスが止まったら降ります。",
-    "volitional": "次の駅で止まろう。",
+    "volitional": "地図を見たいから、ちょっと止まろう。",
     "imperative": "そこで止まれ！"
   },
   "始まる": {
@@ -1013,7 +1013,7 @@
     "causative_passive": "一日で漢字を五十も覚えさせられる。",
     "conditional_ba": "毎日覚えれば上手になる。",
     "conditional_tara": "全部覚えたら休もう。",
-    "volitional": "新しい言葉を覚えよう。",
+    "volitional": "来週歌うから、この歌を覚えよう。",
     "imperative": "この単語をしっかり覚えろ！"
   },
   "答える": {
@@ -1089,7 +1089,7 @@
     "causative_passive": "兄のために、お金を借りさせられる。",
     "conditional_ba": "本を借りれば家で読める。",
     "conditional_tara": "お金を借りたら必ず返す。",
-    "volitional": "図書館で本を借りよう。",
+    "volitional": "漢字が分からないから、辞書を借りよう。",
     "imperative": "図書館で本を借りろ！"
   },
   "押す": {
@@ -1134,7 +1134,7 @@
     "potential": "この鳥は高く飛べる。",
     "conditional_ba": "高く飛べば遠くが見える。",
     "conditional_tara": "鳥が飛んだら写真を撮る。",
-    "volitional": "高い所から飛ぼう。",
+    "volitional": "「海の上を飛ぼう」と鳥が言いました。",
     "imperative": "もっと高く飛べ。"
   },
   "呼ぶ": {
@@ -1291,7 +1291,7 @@
     "causative_passive": "母に学校へ電話させられる。",
     "conditional_ba": "電話すれば、すぐわかる。",
     "conditional_tara": "電話したら、いなかった。",
-    "volitional": "あとで電話しよう。",
+    "volitional": "おばあさんの誕生日だから、電話しよう。",
     "imperative": "すぐ家に電話しろ！"
   },
   "結婚する": {
@@ -1306,7 +1306,7 @@
     "causative_passive": "好きではない人と結婚させられる。",
     "conditional_ba": "結婚すれば、幸せになる。",
     "conditional_tara": "結婚したら、引っこす。",
-    "volitional": "来年結婚しよう。",
+    "volitional": "昨日、彼に「結婚しよう」と言われた。",
     "imperative": "早く結婚しろ！"
   },
   "泊まる": {
@@ -1565,7 +1565,7 @@
     "passive": "写真をとる時に動かれると困る。",
     "conditional_ba": "もっと動けば元気になる。",
     "conditional_tara": "電車が動いたら教えて。",
-    "volitional": "そろそろ次の場所へ動こう。",
+    "volitional": "一日中座っていたから、少し動こう。",
     "imperative": "早く前へ動け。"
   },
   "動かす": {
@@ -1617,7 +1617,7 @@
     "causative_passive": "ダンスの練習でいつもペアにならせられる。",
     "conditional_ba": "春になれば暖かくなる。",
     "conditional_tara": "夜になったら帰ろう。",
-    "volitional": "今年は医者になろう。",
+    "volitional": "明日から、妹に優しいお兄さんになろう。",
     "imperative": "強い人になれ。"
   },
   "できる": {
@@ -1775,7 +1775,7 @@
     "causative_passive": "まだ読んでいる本を返させられる。",
     "conditional_ba": "今日返せば大丈夫です。",
     "conditional_tara": "本を返したら教えてください。",
-    "volitional": "明日、図書館に本を返そう。",
+    "volitional": "暗くなる前に、自転車を返そう。",
     "imperative": "借りた物は早く返せ。"
   },
   "消える": {

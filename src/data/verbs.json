@@ -13997,7 +13997,7 @@
   "浮上する": {
     "reading": "ふじょうする",
     "group": "irregular",
-    "translation": "to surface, to come to light",
+    "translation": "to surface, to come to light, to rise (in rank)",
     "jlpt": "N2",
     "transitive": false,
     "examples": [{ "ja": "問題が浮上する。", "en": "A problem comes to light." }]
@@ -17253,7 +17253,7 @@
     "reading": "ころす",
     "group": "godan",
     "godanRow": "su",
-    "translation": "to kill",
+    "translation": "to kill, to stifle (one's voice or breath)",
     "jlpt": "N3",
     "transitive": true,
     "examples": [

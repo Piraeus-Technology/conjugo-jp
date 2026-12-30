@@ -100,7 +100,7 @@
     "causative_passive": "映画のために、何枚もお皿を落とさせられる。",
     "conditional_ba": "暗い所で小さな鍵を落とせば、見つけるのは大変だ。",
     "conditional_tara": "鍵を落としたら困る。",
-    "volitional": "少し速度を落とそう。",
+    "volitional": "池に小さな石を一つ落とそう。",
     "imperative": "ペンキを早く落とせ！"
   },
   "落ちる": {
@@ -170,7 +170,7 @@
     "causative_passive": "母に大事な漫画を捨てさせられる。",
     "conditional_ba": "これを捨てれば部屋が広くなる。",
     "conditional_tara": "いらない物は捨てたら楽だ。",
-    "volitional": "古い服を捨てよう。",
+    "volitional": "この牛乳は古いから、もう捨てよう。",
     "imperative": "そのごみを早く捨てろ！"
   },
   "育てる": {
@@ -186,7 +186,7 @@
     "causative_passive": "夏休みの宿題で花を育てさせられる。",
     "conditional_ba": "毎日水をやって育てれば大きくなる。",
     "conditional_tara": "野菜を育てたら楽しいよ。",
-    "volitional": "一緒に犬を育てよう。",
+    "volitional": "二人で、この子を優しい人に育てよう。",
     "imperative": "この木を大切に育てろ！"
   },
   "助ける": {
@@ -303,7 +303,7 @@
     "causative_passive": "うそを本当だと信じさせられる。",
     "conditional_ba": "君を信じれば安心だ。",
     "conditional_tara": "彼を信じたら裏切られた。",
-    "volitional": "彼の言葉を信じよう。",
+    "volitional": "試験の日は、自分の力を信じよう。",
     "imperative": "私を信じろ！"
   },
   "続く": {
@@ -425,7 +425,7 @@
     "causative_passive": "強い相手に負ける辛さを味わわせられる。",
     "conditional_ba": "よく味わえば違いがわかる。",
     "conditional_tara": "一度味わったら忘れない。",
-    "volitional": "ゆっくり味を味わおう。",
+    "volitional": "急がないで、最後の一口まで味わおう。",
     "imperative": "よく味わえ！"
   },
   "受ける": {
@@ -681,7 +681,7 @@
     "causative": "運転手は、バスを時間通りに到着させる。",
     "conditional_ba": "早く到着すれば休める。",
     "conditional_tara": "到着したら教えてください。",
-    "volitional": "明るいうちに到着しよう。",
+    "volitional": "会議の十分前に到着しようと、早く出た。",
     "imperative": "六時までに到着しろ！"
   },
   "安心する": {
@@ -696,7 +696,7 @@
     "causative_passive": "母の「大丈夫」に、いつも安心させられる。",
     "conditional_ba": "君が安心すれば私も嬉しい。",
     "conditional_tara": "問題が解決して安心したら連絡してね。",
-    "volitional": "もう心配しないで安心しよう。",
+    "volitional": "母の写真を見て、安心しようとした。",
     "imperative": "全部終わったから安心しろ。"
   },
   "心配する": {
@@ -712,7 +712,7 @@
     "causative_passive": "帰りが遅い息子に、毎晩心配させられる。",
     "conditional_ba": "そんなに心配すれば疲れるよ。",
     "conditional_tara": "帰りが遅くて母が心配したら、どうするの。",
-    "volitional": "一緒に弟のことを心配しよう。",
+    "volitional": "明日のことは、明日心配しよう。",
     "imperative": "自分のことを少しは心配しろ。"
   },
   "賛成する": {
@@ -804,7 +804,7 @@
     "causative_passive": "母に、二度とうそをつかないと約束させられる。",
     "conditional_ba": "あなたが約束すれば信じる。",
     "conditional_tara": "約束したら必ず守ってね。",
-    "volitional": "また会おうと約束しよう。",
+    "volitional": "けんかをしないと約束しよう。",
     "imperative": "二度と遅れないと約束しろ。"
   },
   "連絡する": {
@@ -942,7 +942,7 @@
     "causative_passive": "母に、家族全員の夕飯を温めさせられる。",
     "conditional_ba": "温めればもっとおいしい。",
     "conditional_tara": "温めたら教えてね。",
-    "volitional": "寒いからスープを温めよう。",
+    "volitional": "寒いから、お風呂で体を温めよう。",
     "imperative": "早くご飯を温めろ！"
   },
   "願う": {
@@ -956,7 +956,7 @@
     "passive": "子供の日には、子供の幸せが願われる。",
     "conditional_ba": "強く願えばかなう。",
     "conditional_tara": "神社で合格を願ったら、本当に受かった。",
-    "volitional": "みんなの健康を願おう。",
+    "volitional": "明日晴れるように、みんなで願おう。",
     "imperative": "幸せを強く願え！"
   },
   "遅れる": {
@@ -982,7 +982,7 @@
     "causative_passive": "弟とのゲームで、わざと間違えさせられる。",
     "conditional_ba": "答えを間違えれば点が引かれる。",
     "conditional_tara": "間違えたら言ってね。",
-    "volitional": "わざと間違えよう。"
+    "volitional": "子供が喜ぶから、わざと歌を間違えよう。"
   },
   "見せる": {
     "masu": "写真を見せます。",
@@ -1181,7 +1181,7 @@
     "causative_passive": "まだ痛いのに、もう退院させられる。",
     "conditional_ba": "早く退院すれば安心だ。",
     "conditional_tara": "退院したら旅行に行きたい。",
-    "volitional": "元気になったから、もう退院しよう。",
+    "volitional": "母は早く退院しようと、毎日歩いている。",
     "imperative": "もう治ったから早く退院しろ。"
   },
   "入院する": {
@@ -1196,7 +1196,7 @@
     "causative_passive": "軽い病気なのに、一週間も入院させられる。",
     "conditional_ba": "入院すれば安心して治せる。",
     "conditional_tara": "入院したら毎日会いに行く。",
-    "volitional": "心配だから一度入院しよう。",
+    "volitional": "先生がそう言うなら、入院しよう。",
     "imperative": "体が悪いなら入院しろ。"
   },
   "輸出する": {
@@ -1243,7 +1243,7 @@
     "causative_passive": "子供たちの歌に、いつも感動させられる。",
     "conditional_ba": "見た人が感動すれば、それはいい映画だ。",
     "conditional_tara": "あの映画を見て感動したら泣くだろう。",
-    "volitional": "いい音楽を聞いて感動しよう。",
+    "volitional": "無理に感動しようとしなくてもいいよ。",
     "imperative": "この映画を見て感動しろ。"
   },
   "拾う": {
@@ -1259,7 +1259,7 @@
     "causative_passive": "学校の帰りに、道のごみを拾わせられる。",
     "conditional_ba": "海で貝を拾えば楽しい。",
     "conditional_tara": "お金を拾ったら交番に届ける。",
-    "volitional": "みんなで公園のごみを拾おう。",
+    "volitional": "きれいな赤い葉を、一枚拾おう。",
     "imperative": "その紙を早く拾え。"
   },
   "触れる": {
@@ -1355,7 +1355,7 @@
     "causative_passive": "朝早く起きて、お湯を沸かさせられる。",
     "conditional_ba": "お湯を沸かせばすぐ飲める。",
     "conditional_tara": "お風呂を沸かしたら教えて。",
-    "volitional": "お湯を沸かそう。",
+    "volitional": "ラーメンを作るから、お湯を沸かそう。",
     "imperative": "早くお湯を沸かせ。"
   },
   "焼く": {
@@ -1457,7 +1457,7 @@
     "causative_passive": "映画の役のために、十キロも太らせられる。",
     "conditional_ba": "これ以上太れば、このズボンがはけなくなる。",
     "conditional_tara": "太ったら運動しよう。",
-    "volitional": "今年は少し太ろう。",
+    "volitional": "病気でやせたから、少し太ろう。",
     "imperative": "ちゃんと食べて太れ！"
   },
   "痩せる": {
@@ -1485,7 +1485,7 @@
     "passive": "後ろから人にぶつかられる。",
     "conditional_ba": "車にぶつかれば大けがをする。",
     "conditional_tara": "壁にぶつかったら止まって。",
-    "volitional": "勇気を出して問題にぶつかろう。",
+    "volitional": "二つの船がぶつかろうとしている。",
     "imperative": "正面からぶつかれ！"
   },
   "ぶつける": {
@@ -1530,7 +1530,7 @@
     "causative_passive": "決まるまで、何時間も話し合わせられる。",
     "conditional_ba": "ちゃんと話し合えば、分かってくれる。",
     "conditional_tara": "よく話し合ったら、答えが見つかった。",
-    "volitional": "この問題をみんなで話し合おう。",
+    "volitional": "誰がどの仕事をするか、話し合おう。",
     "imperative": "けんかせず、ちゃんと話し合え。"
   },
   "思い出す": {
@@ -1646,7 +1646,7 @@
     "causative_passive": "劇の練習で、何度も大声で怒鳴らせられる。",
     "conditional_ba": "そんなに怒鳴れば、みんな驚くよ。",
     "conditional_tara": "そんなに怒鳴ったら、近所に聞こえるよ。",
-    "volitional": "大きな声で怒鳴ろうとした。",
+    "volitional": "祖父は怒鳴ろうとして、急に笑い出した。",
     "imperative": "文句があるなら、ここで怒鳴れ！"
   },
   "囁く": {
@@ -1708,7 +1708,7 @@
     "causative_passive": "祭りの前に、明かりを高い所に吊らせられる。",
     "conditional_ba": "ここに吊れば、よく見えるよ。",
     "conditional_tara": "洗濯物を吊ったら、出かけよう。",
-    "volitional": "壁に絵を吊ろう。",
+    "volitional": "庭の木の間に、ハンモックを吊ろう。",
     "imperative": "その服を早くここに吊れ！"
   },
   "磨く": {
@@ -1772,7 +1772,7 @@
     "causative_passive": "夕飯のために、川で魚を釣らせられる。",
     "conditional_ba": "朝早く釣れば大物が来る。",
     "conditional_tara": "魚を釣ったら写真を撮ろう。",
-    "volitional": "明日、海で魚を釣ろう。",
+    "volitional": "夕方まで、あの橋の下で釣ろう。",
     "imperative": "大きい魚を釣れ。"
   },
   "沈める": {
@@ -1848,7 +1848,7 @@
     "causative": "学生に自分で案を思い付かせる。",
     "conditional_ba": "何かいい方法を思い付けば、仕事が早く終わるのに。",
     "conditional_tara": "何か思い付いたら言ってね。",
-    "volitional": "もっといい方法を思い付こうとした。",
+    "volitional": "眠い頭で何か思い付こうとしても無理だ。",
     "imperative": "早くいい案を思い付け。"
   },
   "気に入る": {
@@ -1915,7 +1915,7 @@
     "nai": "新しい考えが生まれない。",
     "conditional_ba": "子供が生まれれば家がにぎやかになる。",
     "conditional_tara": "生まれたら名前を考える。",
-    "volitional": "次も人間に生まれよう。",
+    "volitional": "今、子馬が生まれようとしています。",
     "imperative": "元気に生まれろ。"
   },
   "育つ": {
@@ -1927,7 +1927,7 @@
     "nai": "水がないと木は育たない。",
     "conditional_ba": "うまく育てば実がなる。",
     "conditional_tara": "大きく育ったら売ります。",
-    "volitional": "丈夫に育とう。",
+    "volitional": "小さな草が、石の間で育とうとしている。",
     "imperative": "強く育て。"
   },
   "咲く": {
@@ -1973,7 +1973,7 @@
     "causative": "弟を先生のお宅に伺わせる。",
     "conditional_ba": "先生に伺えば分かる。",
     "conditional_tara": "お客様に伺ったら教えて。",
-    "volitional": "先生のお宅に伺おう。"
+    "volitional": "来週、お礼に伺おうと思っています。"
   },
   "仰る": {
     "masu": "先生は何と仰いますか。",
@@ -2009,7 +2009,7 @@
     "causative_passive": "工場では、昼食を十五分で終えさせられる。",
     "conditional_ba": "今終えればまだ間に合う。",
     "conditional_tara": "仕事を終えたら帰ろう。",
-    "volitional": "早く宿題を終えよう。",
+    "volitional": "今日の会議は、五時までに終えよう。",
     "imperative": "早く仕事を終えろ。"
   },
   "続ける": {
@@ -2117,7 +2117,7 @@
     "causative_passive": "姉に、同じような靴を何足も比べさせられる。",
     "conditional_ba": "比べれば違いが分かる。",
     "conditional_tara": "比べたらこっちが安かった。",
-    "volitional": "値段を比べよう。",
+    "volitional": "どちらが甘いか、食べて比べよう。",
     "imperative": "両方を比べろ！"
   },
   "拝む": {
@@ -2197,7 +2197,7 @@
     "causative_passive": "三階まで重い箱を運ばせられる。",
     "conditional_ba": "二人で運べばすぐ終わる。",
     "conditional_tara": "荷物を運んだら休もう。",
-    "volitional": "この箱を一緒に運ぼう。",
+    "volitional": "雨が降る前に、いすを中へ運ぼう。",
     "imperative": "早くその荷物を運べ。"
   },
   "片寄る": {
@@ -2349,7 +2349,7 @@
     "causative_passive": "体育の授業で、棒にぶら下がらせられる。",
     "conditional_ba": "枝にぶら下がれば、折れるかもしれない。",
     "conditional_tara": "鉄ぼうにぶら下がったら、手がいたくなった。",
-    "volitional": "あの木の枝にぶら下がろう。",
+    "volitional": "あのロープに、一緒にぶら下がろう。",
     "imperative": "この鉄ぼうにぶら下がれ！"
   },
   "ぶら下げる": {
@@ -2365,7 +2365,7 @@
     "causative_passive": "首から大きな名札をぶら下げさせられる。",
     "conditional_ba": "ここにかぎをぶら下げれば、なくさない。",
     "conditional_tara": "かばんを肩にぶら下げたら、楽になった。",
-    "volitional": "かべに絵をぶら下げよう。",
+    "volitional": "かばんに小さい人形をぶら下げよう。",
     "imperative": "そのふだをドアにぶら下げろ！"
   },
   "しゃがむ": {
@@ -2397,7 +2397,7 @@
     "causative_passive": "友達に、大事な授業をさぼらせられる。",
     "conditional_ba": "授業をさぼれば、先生におこられる。",
     "conditional_tara": "仕事をさぼったら、しかられた。",
-    "volitional": "今日は学校をさぼろう。",
+    "volitional": "今日は寒いから、朝の散歩をさぼろう。",
     "imperative": "つかれたなら、たまにはさぼれ！"
   },
   "ふざける": {
@@ -2412,7 +2412,7 @@
     "causative": "弟を笑わせて、もっとふざけさせる。",
     "conditional_ba": "授業中にふざければ、しかられるよ。",
     "conditional_tara": "ここでふざけたら、おこられる。",
-    "volitional": "休み時間にみんなでふざけよう。",
+    "volitional": "最後の写真は、みんなでふざけよう。",
     "imperative": "そんなに笑わせるなら、もっとふざけろ！"
   },
   "はしゃぐ": {
@@ -2576,7 +2576,7 @@
     "causative_passive": "警官に、道の横に車を止めさせられる。",
     "conditional_ba": "ここに止めれば便利です。",
     "conditional_tara": "車を止めたら電話してください。",
-    "volitional": "あそこに車を止めよう。",
+    "volitional": "けんかになる前に、二人を止めよう。",
     "imperative": "すぐに車を止めろ。"
   },
   "行う": {
@@ -2592,7 +2592,7 @@
     "causative_passive": "社長の一言で、休日に会議を行わせられる。",
     "conditional_ba": "練習を行えば上手になる。",
     "conditional_tara": "テストを行ったら結果を知らせます。",
-    "volitional": "来月、パーティーを行おう。",
+    "volitional": "今年の入学式は、体育館で行おう。",
     "imperative": "すぐに点検を行え。"
   },
   "無くなる": {
@@ -2662,7 +2662,7 @@
     "causative_passive": "祭りで、知らない人たちと踊らせられる。",
     "conditional_ba": "毎日踊れば上手になる。",
     "conditional_tara": "踊ったらおなかが空いた。",
-    "volitional": "音楽に合わせて一緒に踊ろう。",
+    "volitional": "次の曲が始まったら、一緒に踊ろう。",
     "imperative": "もっと楽しそうに踊れ。"
   },
   "連れる": {
@@ -2706,7 +2706,7 @@
     "causative_passive": "祖父に、古い手紙を全部写させられる。",
     "conditional_ba": "答えを写せば早く終わるが、意味がない。",
     "conditional_tara": "黒板を写したら消します。",
-    "volitional": "この風景を写真に写そう。",
+    "volitional": "バスの時間を、小さい紙に写そう。",
     "imperative": "この文を全部写せ。"
   },
   "済む": {
@@ -2742,7 +2742,7 @@
     "causative_passive": "危ないと言われて、後ろに下がらせられる。",
     "conditional_ba": "値段が下がれば買う。",
     "conditional_tara": "この店の人気が下がったら、並ばずに入れるかな。",
-    "volitional": "危ないから少し下がろう。",
+    "volitional": "写真に全員入らないから、少し下がろう。",
     "imperative": "危ないから下がれ。"
   },
   "合う": {
@@ -2935,7 +2935,7 @@
     "causative_passive": "人数が多いと、いつも私が遠慮させられる。",
     "conditional_ba": "君が遠慮すれば、みんなも食べにくくなる。",
     "conditional_tara": "こちらが遠慮したら、彼女はすぐに別の日を提案してくれた。",
-    "volitional": "今夜はお酒を遠慮しよう。",
+    "volitional": "夜遅い時間だから、電話は遠慮しよう。",
     "imperative": "人の家ではもう少し遠慮しろ。"
   },
   "けんかする": {
@@ -2994,7 +2994,7 @@
     "causative_passive": "工場で、休みなく部品を生産させられる。",
     "conditional_ba": "国内で生産すれば、輸送の時間を短縮できる。",
     "conditional_tara": "予定数を生産したら、機械を点検してください。",
-    "volitional": "まず試作品を生産しよう。",
+    "volitional": "来年から、電気で走る車を生産しよう。",
     "imperative": "需要が伸びたら増産だ。今月中に一万台生産しろ。"
   }
 }
