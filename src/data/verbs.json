@@ -6423,7 +6423,7 @@
     "reading": "なくす",
     "group": "godan",
     "godanRow": "su",
-    "translation": "to lose (something)",
+    "translation": "to lose (something), to get rid of",
     "jlpt": "N5",
     "transitive": true,
     "examples": [
@@ -9122,7 +9122,7 @@
     "reading": "つっこむ",
     "group": "godan",
     "godanRow": "mu",
-    "translation": "to thrust into, to make a witty retort",
+    "translation": "to thrust into, to make a witty retort, to press or challenge a point",
     "jlpt": "N3",
     "transitive": true,
     "examples": [{ "ja": "手をポケットに突っ込む。", "en": "I thrust my hand into my pocket." }]
@@ -16343,7 +16343,7 @@
     "reading": "さがる",
     "group": "godan",
     "godanRow": "ru",
-    "translation": "to go down, to fall",
+    "translation": "to go down, to fall, to step back",
     "jlpt": "N4",
     "transitive": false,
     "examples": [
@@ -17822,7 +17822,7 @@
     "reading": "とく",
     "group": "godan",
     "godanRow": "ku",
-    "translation": "to dissolve, to mix (into a liquid)",
+    "translation": "to dissolve, to mix (into a liquid), to beat (an egg)",
     "jlpt": "N2",
     "transitive": true,
     "examples": [
