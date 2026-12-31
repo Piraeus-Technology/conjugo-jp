@@ -44,7 +44,10 @@ describe('verbs added from the JLPT lists', () => {
     ['問う', 'masu', '問います', 'といます'],
     ['愛する', 'potential', '愛せる', 'あいせる'],
     ['達する', 'causative', '達させる', 'たっさせる'],
+    ['決する', 'passive', '決せられる', 'けっせられる'],
+    ['察する', 'passive', '察せられる', 'さっせられる'],
     ['罰する', 'passive', '罰せられる', 'ばっせられる'],
+    ['罰する', 'imperative', '罰しろ', 'ばっしろ'],
   ];
 
   it.each(truth)('conjugates %s (%s) as %s', (verb, form, display, reading) => {

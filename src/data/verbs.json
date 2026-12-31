@@ -9840,7 +9840,10 @@
     "excludeForms": ["potential"],
     "unavailableForms": ["potential"],
     "transitive": true,
-    "examples": [{ "ja": "気持ちを察する。", "en": "I sense the feelings." }]
+    "examples": [{ "ja": "気持ちを察する。", "en": "I sense the feelings." }],
+    "overrides": {
+      "passive": "さっせられる"
+    }
   },
   "適する": {
     "reading": "てきする",
@@ -12714,7 +12717,10 @@
     "excludeForms": ["potential"],
     "unavailableForms": ["potential"],
     "transitive": true,
-    "examples": [{ "ja": "勝敗を決する。", "en": "I determine the outcome." }]
+    "examples": [{ "ja": "勝敗を決する。", "en": "I determine the outcome." }],
+    "overrides": {
+      "passive": "けっせられる"
+    }
   },
   "こぼす": {
     "reading": "こぼす",
@@ -18700,8 +18706,7 @@
     ],
     "overrides": {
       "potential": "ばっせる",
-      "passive": "ばっせられる",
-      "imperative": "ばっせ"
+      "passive": "ばっせられる"
     }
   },
   "下りる": {

@@ -97,6 +97,7 @@ function blockedReadings(data: VerbData, form: ConjugationForm, hinted: string |
   if (data.group === 'irregular' && data.reading.endsWith('する')) {
     const prefix = data.reading.slice(0, -2);
     for (const ending of suruVariants[form] ?? []) blocked.add(prefix + ending);
+    if (data.reading === 'さっする' && form === 'passive') blocked.add('さっしられる');
     // Single-kanji サ変 verbs may also inflect as a regular す verb.
     const godanSuru: VerbData = { ...data, reading: prefix + 'す', group: 'godan', godanRow: 'su', overrides: undefined };
     blocked.add(conjugateReading(godanSuru, form));

@@ -121,6 +121,7 @@ describe('generateQuestion', () => {
     ['見る', 'potential', ['みれる']],
     ['来る', 'potential', ['これる', 'これれる']],
     ['行く', 'potential', ['いけれる', 'いかれる']],
+    ['察する', 'passive', ['さっしられる']],
     ['飲む', 'causative_passive', ['のまされる']],
     ['食べる', 'causative_passive', ['たべさされる']],
     ['飲む', 'causative', ['のます']],
