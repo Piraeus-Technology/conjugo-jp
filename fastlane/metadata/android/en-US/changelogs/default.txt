@@ -1,8 +1,7 @@
-Many more example sentences, and clearer ones.
+Example sentences for the last three verb forms that had none.
 
-• Polite negative and polite past (飲みません, 飲みました): more than 3,800 new sentences, from N5 to N1
-• Almost 3,000 older sentences rewritten to show the form in a clearer scene
-• Clearer English meanings for about 40 verbs
-• Home no longer shows an empty Favorites or Recent heading when a saved word has left the app
+• Polite past negative (飲みませんでした), past negative (飲まなかった) and prohibitive (飲むな, "don't drink"): more than 5,300 new sentences, from N5 to N1
+• If a form sounds unnatural for a verb, its card has no example
+• Three corrected forms: 罰しろ (command), 決せられる and 察せられる (passive)
 
 Thanks for studying with ConjuGo!
