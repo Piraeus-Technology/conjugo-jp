@@ -18700,8 +18700,7 @@
     ],
     "overrides": {
       "potential": "ばっせる",
-      "passive": "ばっせられる",
-      "imperative": "ばっせ"
+      "passive": "ばっせられる"
     }
   },
   "下りる": {
